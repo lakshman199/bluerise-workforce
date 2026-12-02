@@ -95,6 +95,13 @@ export const EMPLOYERS_INCLUSION_TITLE =
 export const EMPLOYERS_INCLUSION_BODY =
   'BlueRise Workforce treats inclusion as a commitment, not a program. That includes accessible employment pathways and support for neurodiverse talent and individuals with special needs.';
 
+export const EMPLOYERS_PRICE_EYEBROW = 'Employer price check';
+export const EMPLOYERS_PRICE_TITLE = 'What would BlueRise cost for your team?';
+export const EMPLOYERS_PRICE_BODY =
+  'Enter your team size, pay, and hours to see an estimate of wages, employer taxes and insurance, and the BlueRise service fee in one monthly invoice.';
+export const EMPLOYERS_PRICE_CTA = 'Check Your Price';
+export const EMPLOYERS_PRICE_HREF = '/cost-calculator';
+
 export const EMPLOYERS_CTA_TITLE = 'See how the platform comes together';
 export const EMPLOYERS_CTA_BODY =
   'Review the coordinated solution areas, or reach the team to talk about workforce operations.';

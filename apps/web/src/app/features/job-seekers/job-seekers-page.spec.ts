@@ -14,6 +14,7 @@ describe('JobSeekersPage', () => {
         provideRouter([
           { path: 'contact', children: [] },
           { path: 'inclusion', children: [] },
+          { path: 'job-seekers/apply', children: [] },
         ]),
       ],
     });
@@ -34,9 +35,10 @@ describe('JobSeekersPage', () => {
     expect(text).toContain('career development');
     expect(text).toContain('Inclusive employment pathways');
     for (const area of SEEKERS_AREAS) {
-      expect(text).toContain(area);
+      expect(text).toContain(area.label);
     }
-    expect(text).toContain('not available on this site yet');
+    expect(text).toContain('talent pool');
+    expect(text).not.toContain('resume cannot be submitted');
     expect(text).not.toMatch(/apply now|view opening|now hiring/i);
     expect(text).not.toMatch(/Gusto|ADP/);
   });
@@ -50,6 +52,17 @@ describe('JobSeekersPage', () => {
     );
     expect(root.querySelector('a[href="/inclusion"]')?.textContent).toContain(
       'inclusion commitment',
+    );
+  });
+
+  it('sends Find Jobs and Submit Resume to the talent pool form', () => {
+    const root = render();
+    const links = [...root.querySelectorAll('a[href="/job-seekers/apply"]')].map((a) =>
+      a.textContent?.trim(),
+    );
+
+    expect(links).toEqual(
+      expect.arrayContaining(['Find Jobs', 'Submit Resume', 'Join the Talent Pool']),
     );
   });
 });

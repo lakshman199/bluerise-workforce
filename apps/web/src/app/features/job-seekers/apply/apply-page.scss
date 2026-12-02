@@ -1,0 +1,183 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.apply__hero {
+  text-align: center;
+  padding-block: clamp(3.25rem, 2rem + 6vw, 6.5rem) calc(var(--br-section-y) * 0.45);
+  background:
+    radial-gradient(ellipse 70% 70% at 50% 0%, rgb(217 232 255 / 52%), transparent 60%),
+    var(--br-color-page);
+}
+
+.apply__hero-inner {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.apply__hero .br-eyebrow,
+.apply__hero h1,
+.apply__hero .br-lead {
+  margin-inline: auto;
+}
+
+.apply__hero h1 {
+  max-width: 16ch;
+  overflow-wrap: break-word;
+}
+
+.apply__body {
+  padding-top: 0;
+}
+
+.apply__card {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-2xl);
+  background: var(--br-color-surface);
+  box-shadow: var(--br-shadow-sm);
+}
+
+.apply__form,
+.apply__success {
+  display: grid;
+  gap: var(--br-space-8);
+}
+
+.apply__section {
+  display: grid;
+  gap: var(--br-space-6);
+  min-width: 0;
+
+  & + & {
+    padding-top: var(--br-space-8);
+    border-top: 1px solid var(--br-color-border);
+  }
+}
+
+.apply__section-title {
+  margin: 0;
+  font-size: var(--br-text-2xl);
+}
+
+.apply__short {
+  max-width: 12rem;
+}
+
+.apply__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+}
+
+// Chip-style checkboxes and radios: the real input stays in the DOM for keyboard and
+// screen-reader use; the label is the visible target.
+.apply__chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--br-space-4);
+    border: 1px solid var(--br-color-border-strong, var(--br-color-border));
+    border-radius: var(--br-radius-md);
+    background: var(--br-color-surface);
+    color: var(--br-color-text);
+    font-size: var(--br-text-sm);
+    font-weight: var(--br-weight-medium, 500);
+    transition:
+      background-color var(--br-duration-fast, 120ms) ease,
+      border-color var(--br-duration-fast, 120ms) ease;
+  }
+
+  &:hover span {
+    border-color: var(--br-color-primary);
+  }
+
+  input:checked + span {
+    background: var(--br-color-primary);
+    border-color: var(--br-color-primary);
+    color: var(--br-color-on-primary, #fff);
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--br-color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.apply__money {
+  position: relative;
+  max-width: 12rem;
+
+  &::before {
+    content: '$';
+    position: absolute;
+    left: var(--br-space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--br-color-text-muted);
+    pointer-events: none;
+  }
+
+  .br-input {
+    padding-left: var(--br-space-8);
+  }
+}
+
+.apply__file {
+  max-width: 100%;
+  padding: var(--br-space-4);
+  border: 1px dashed var(--br-color-border-strong, var(--br-color-border));
+  border-radius: var(--br-radius-md);
+  background: var(--br-color-surface-sunken);
+  font: inherit;
+  font-size: var(--br-text-sm);
+  cursor: pointer;
+}
+
+.apply__file-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-3);
+  align-items: center;
+  margin: 0;
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text);
+  overflow-wrap: anywhere;
+}
+
+.apply__summary {
+  margin: 0;
+}
+
+.apply__actions {
+  display: flex;
+  justify-content: flex-end;
+
+  .br-button {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apply__chip span {
+    transition: none;
+  }
+}

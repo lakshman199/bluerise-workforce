@@ -1,0 +1,201 @@
+<article class="calc">
+  <header class="br-section calc__hero">
+    <div class="br-container calc__hero-inner">
+      <p class="br-eyebrow">{{ eyebrow }}</p>
+      <h1 [innerHTML]="headlineHtml"></h1>
+      <p class="br-lead">{{ intro }}</p>
+    </div>
+  </header>
+
+  <section class="br-section br-section--sunken calc__body" aria-label="Cost calculator">
+    <div class="br-container calc__grid">
+      <form class="calc__panel calc__form" (submit)="$event.preventDefault()" novalidate>
+        <h2 class="calc__panel-title">{{ formTitle }}</h2>
+        <p class="br-hint">{{ formNote }}</p>
+
+        <div class="br-field">
+          <label class="br-label" for="calc-business">What kind of business?</label>
+          <select
+            id="calc-business"
+            class="br-select"
+            [value]="businessType()"
+            (change)="onBusinessType($event)"
+          >
+            @for (type of businessTypes; track type.value) {
+              <option [value]="type.value" [selected]="type.value === businessType()">
+                {{ type.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (businessType() === 'other') {
+          <div class="br-field">
+            <label class="br-label" for="calc-other">{{ otherLabel }}</label>
+            <input
+              id="calc-other"
+              class="br-input"
+              type="text"
+              maxlength="80"
+              autocomplete="off"
+              [placeholder]="otherPlaceholder"
+              [value]="otherBusiness()"
+              (input)="onOther($event)"
+            />
+          </div>
+        }
+
+        <div class="br-field">
+          <label class="br-label" for="calc-workers">How many workers?</label>
+          <div class="calc__stepper">
+            <button
+              type="button"
+              class="br-button br-button--secondary calc__step-btn"
+              aria-label="Fewer workers"
+              (click)="stepWorkers(-1)"
+            >
+              −
+            </button>
+            <input
+              id="calc-workers"
+              class="br-input calc__num"
+              type="number"
+              inputmode="numeric"
+              [min]="limits.workers.min"
+              [max]="limits.workers.max"
+              [value]="workers()"
+              (input)="onNumber('workers', $event)"
+            />
+            <button
+              type="button"
+              class="br-button br-button--secondary calc__step-btn"
+              aria-label="More workers"
+              (click)="stepWorkers(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div class="calc__pair">
+          <div class="br-field">
+            <label class="br-label" for="calc-hourly">Average hourly pay</label>
+            <div class="calc__money">
+              <input
+                id="calc-hourly"
+                class="br-input"
+                type="number"
+                inputmode="decimal"
+                step="0.5"
+                [min]="limits.hourlyPay.min"
+                [max]="limits.hourlyPay.max"
+                [value]="hourlyPay()"
+                (input)="onNumber('hourlyPay', $event)"
+              />
+            </div>
+          </div>
+          <div class="br-field">
+            <label class="br-label" for="calc-hours">Hours per worker per week</label>
+            <input
+              id="calc-hours"
+              class="br-input"
+              type="number"
+              inputmode="decimal"
+              [min]="limits.hoursPerWeek.min"
+              [max]="limits.hoursPerWeek.max"
+              [value]="hoursPerWeek()"
+              (input)="onNumber('hoursPerWeek', $event)"
+            />
+          </div>
+        </div>
+      </form>
+
+      <div class="calc__panel calc__result" aria-live="polite">
+        <h2 class="calc__panel-title">{{ resultTitle }}</h2>
+        <p class="br-hint calc__context">{{ businessLabel() }} · {{ workers() }} workers</p>
+
+        <div class="calc__line">
+          <p class="calc__label">{{ wagesLabel }}</p>
+          <div class="calc__amounts">
+            <p class="calc__amount" data-testid="calc-wages">
+              {{ money(estimate().monthlyWages) }}
+            </p>
+          </div>
+        </div>
+
+        <details class="calc__burden" (toggle)="toggleBurden($event)">
+          <summary class="calc__line">
+            <div>
+              <p class="calc__label">{{ burdenLabel }}</p>
+              <p class="calc__formula">
+                <span class="calc__toggle">{{ burdenOpen() ? burdenHide : burdenShow }}</span>
+              </p>
+            </div>
+            <div class="calc__amounts">
+              <p class="calc__amount" data-testid="calc-burden">
+                {{ money(estimate().hardCostMonthly) }}
+              </p>
+            </div>
+          </summary>
+          <ul class="calc__covered">
+            @for (line of estimate().burdenLines; track line.key) {
+              <li>{{ line.label }}</li>
+            }
+          </ul>
+        </details>
+
+        <div class="calc__line">
+          <p class="calc__label">{{ feeLabel }}</p>
+          <div class="calc__amounts">
+            <p class="calc__amount" data-testid="calc-fee">
+              {{ money(estimate().serviceFeeMonthly) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="calc__line calc__total">
+          <div>
+            <p class="calc__label">{{ totalLabel }}</p>
+            <p class="calc__formula">{{ totalNote }}</p>
+          </div>
+          <div class="calc__amounts">
+            <p class="calc__amount" data-testid="calc-total">
+              {{ money(estimate().totalMonthly) }}
+            </p>
+          </div>
+        </div>
+
+        <p class="calc__disclaimer">{{ disclaimer }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="br-section" aria-labelledby="calc-included">
+    <div class="br-container">
+      <h2 id="calc-included" class="calc__section-title">{{ includedTitle }}</h2>
+      <ul class="calc__included">
+        @for (item of included; track item.title) {
+          <li>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.body }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="br-section br-section--sunken" aria-labelledby="calc-cta">
+    <div class="br-container calc__cta">
+      <h2 id="calc-cta">{{ ctaTitle }}</h2>
+      <p class="br-lead">{{ ctaBody }}</p>
+      <div class="br-cluster calc__actions">
+        <a class="br-button br-button--primary br-button--lg" [routerLink]="primaryHref">
+          {{ primaryCta }}
+        </a>
+        <a class="br-button br-button--secondary br-button--lg" [routerLink]="secondaryHref">
+          {{ secondaryCta }}
+        </a>
+      </div>
+    </div>
+  </section>
+</article>

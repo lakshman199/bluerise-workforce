@@ -1,5 +1,5 @@
 /**
- * Job Seekers page copy. Career themes are approved; job-board and resume tools are
+ * Job Seekers page copy. Find Jobs and Submit Resume lead to the talent pool form; other tools are
  * described as intended service areas because they are not live on this site.
  */
 
@@ -34,12 +34,16 @@ export const SEEKERS_AREAS_EYEBROW = 'Service areas';
 export const SEEKERS_AREAS_TITLE =
   'Find Jobs, Career Resources, Training Programs, and Submit Resume';
 export const SEEKERS_AREAS_BODY =
-  'These are service areas BlueRise Workforce intends to support. A live job board and resume processing are not available on this site yet. No openings are listed here, and a resume cannot be submitted through this page.';
-export const SEEKERS_AREAS: readonly string[] = [
-  'Find Jobs',
-  'Career Resources',
-  'Training Programs',
-  'Submit Resume',
+  'Join the BlueRise talent pool: tell us the work you do, when you can work, and upload your resume. When a local business needs someone like you, the BlueRise team will reach out. Career resources and training programs are coming soon.';
+export const SEEKERS_APPLY_HREF = '/job-seekers/apply';
+export const SEEKERS_APPLY_CTA = 'Join the Talent Pool';
+
+/** Areas with an href are live and link to the application form. */
+export const SEEKERS_AREAS: readonly { label: string; href?: string }[] = [
+  { label: 'Find Jobs', href: SEEKERS_APPLY_HREF },
+  { label: 'Career Resources' },
+  { label: 'Training Programs' },
+  { label: 'Submit Resume', href: SEEKERS_APPLY_HREF },
 ] as const;
 
 export const SEEKERS_CTA_TITLE = 'Talk with BlueRise Workforce';
@@ -52,4 +56,4 @@ export const SEEKERS_SECONDARY_HREF = '/inclusion';
 
 export const SEEKERS_SEO_TITLE = 'Job Seekers';
 export const SEEKERS_SEO_DESCRIPTION =
-  'BlueRise Workforce supports people seeking meaningful employment, career development, training, inclusive pathways, and employee support. A live job board is not available on this site yet.';
+  'BlueRise Workforce supports people seeking meaningful employment, career development, training, inclusive pathways, and employee support. Join the talent pool and submit your resume.';
