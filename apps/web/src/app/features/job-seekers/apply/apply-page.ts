@@ -10,18 +10,12 @@ import {
 } from '@angular/forms';
 import {
   type CreateJobSeekerRequest,
-  JOB_SEEKER_CERTIFICATIONS,
-  JOB_SEEKER_DAYS,
   JOB_SEEKER_JOB_TYPES,
   JOB_SEEKER_ROLES,
-  JOB_SEEKER_SHIFTS,
   JOB_SEEKER_TRAVEL_MILES,
   JOB_SEEKER_WORK_STATUSES,
-  type JobSeekerCertification,
-  type JobSeekerDay,
   type JobSeekerJobType,
   type JobSeekerRole,
-  type JobSeekerShift,
   type JobSeekerTravelMiles,
   type JobSeekerWorkStatus,
   RESUME_ALLOWED_EXTENSIONS,
@@ -54,7 +48,7 @@ import {
 const PHONE_PATTERN = /^[+\d().\-\s]{7,32}$/;
 const ZIP_PATTERN = /^\d{5}$/;
 
-type ListField = 'roles' | 'certifications' | 'days' | 'shifts';
+type ListField = 'roles';
 
 const atLeastOne: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   Array.isArray(control.value) && control.value.length > 0 ? null : { atLeastOne: true };
@@ -100,9 +94,6 @@ export class ApplyPage {
 
   protected readonly workStatuses = JOB_SEEKER_WORK_STATUSES;
   protected readonly roleOptions = JOB_SEEKER_ROLES;
-  protected readonly certificationOptions = JOB_SEEKER_CERTIFICATIONS;
-  protected readonly dayOptions = JOB_SEEKER_DAYS;
-  protected readonly shiftOptions = JOB_SEEKER_SHIFTS;
   protected readonly jobTypeOptions = JOB_SEEKER_JOB_TYPES;
   protected readonly travelOptions = JOB_SEEKER_TRAVEL_MILES;
   protected readonly resumeAccept = RESUME_ALLOWED_EXTENSIONS.join(',');
@@ -125,11 +116,7 @@ export class ApplyPage {
     roleOther: ['', Validators.maxLength(80)],
     experienceYears: ['', optionalNumber(0, 60)],
     expectedHourlyPay: ['', optionalNumber(0, 500)],
-    certifications: [[] as JobSeekerCertification[]],
-    certificationOther: ['', Validators.maxLength(100)],
     languages: ['', Validators.maxLength(100)],
-    days: [[] as JobSeekerDay[], atLeastOne],
-    shifts: [[] as JobSeekerShift[], atLeastOne],
     jobType: ['either' as JobSeekerJobType, Validators.required],
     earliestStart: [''],
     travelMiles: [''],
@@ -174,13 +161,7 @@ export class ApplyPage {
     }
     const errors = this.form.controls[name].errors;
     if (!errors) return '';
-    if (errors['atLeastOne']) {
-      return name === 'roles'
-        ? 'Choose at least one job you can do.'
-        : name === 'days'
-          ? 'Choose the days you can work.'
-          : 'Choose the shifts you can work.';
-    }
+    if (errors['atLeastOne']) return 'Choose at least one job you can do.';
     if (errors['requiredTrue'])
       return 'Tick the box so we can keep your details and contact you.';
     if (errors['required']) {
@@ -292,11 +273,7 @@ export class ApplyPage {
       roleOther: v.roles.includes('other') ? optionalText(v.roleOther) : undefined,
       experienceYears: optionalNum(v.experienceYears),
       expectedHourlyPay: optionalNum(v.expectedHourlyPay),
-      certifications: v.certifications,
-      certificationOther: optionalText(v.certificationOther),
       languages: optionalText(v.languages),
-      days: v.days,
-      shifts: v.shifts,
       jobType: v.jobType,
       earliestStart: optionalText(v.earliestStart),
       travelMiles: v.travelMiles

@@ -98,7 +98,7 @@ export const EMPLOYERS_INCLUSION_BODY =
 export const EMPLOYERS_PRICE_EYEBROW = 'Employer price check';
 export const EMPLOYERS_PRICE_TITLE = 'What would BlueRise cost for your team?';
 export const EMPLOYERS_PRICE_BODY =
-  'Enter your team size, pay, and hours to see an estimate of wages, employer taxes and insurance, and the BlueRise service fee in one monthly invoice.';
+  'Enter your team size, pay, and hours to see an estimate of your wages and employer costs in one monthly invoice.';
 export const EMPLOYERS_PRICE_CTA = 'Check Your Price';
 export const EMPLOYERS_PRICE_HREF = '/cost-calculator';
 

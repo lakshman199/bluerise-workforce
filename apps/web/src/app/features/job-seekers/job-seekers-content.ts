@@ -1,5 +1,5 @@
 /**
- * Job Seekers page copy. Find Jobs and Submit Resume lead to the talent pool form; other tools are
+ * Job Seekers page copy. Submit Resume leads to the talent pool form; other tools are
  * described as intended service areas because they are not live on this site.
  */
 
@@ -34,13 +34,13 @@ export const SEEKERS_AREAS_EYEBROW = 'Service areas';
 export const SEEKERS_AREAS_TITLE =
   'Find Jobs, Career Resources, Training Programs, and Submit Resume';
 export const SEEKERS_AREAS_BODY =
-  'Join the BlueRise talent pool: tell us the work you do, when you can work, and upload your resume. When a local business needs someone like you, the BlueRise team will reach out. Career resources and training programs are coming soon.';
+  'Join the BlueRise talent pool: tell us the work you do, when you can work, and upload your resume. When a local business needs someone like you, the BlueRise team will reach out. Job listings, career resources, and training programs are coming soon.';
 export const SEEKERS_APPLY_HREF = '/job-seekers/apply';
 export const SEEKERS_APPLY_CTA = 'Join the Talent Pool';
 
-/** Areas with an href are live and link to the application form. */
+/** Areas with an href are live and link to the application form; the rest show "Coming soon". */
 export const SEEKERS_AREAS: readonly { label: string; href?: string }[] = [
-  { label: 'Find Jobs', href: SEEKERS_APPLY_HREF },
+  { label: 'Find Jobs' },
   { label: 'Career Resources' },
   { label: 'Training Programs' },
   { label: 'Submit Resume', href: SEEKERS_APPLY_HREF },

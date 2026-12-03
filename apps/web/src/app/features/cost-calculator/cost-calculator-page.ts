@@ -3,14 +3,11 @@ import { RouterLink } from '@angular/router';
 
 import { emphasize } from '../../shared/emphasize';
 import {
-  CALC_BURDEN_HIDE,
-  CALC_BURDEN_LABEL,
-  CALC_BURDEN_SHOW,
+  CALC_EMPLOYER_COSTS_LABEL,
   CALC_CTA_BODY,
   CALC_CTA_TITLE,
   CALC_DISCLAIMER,
   CALC_EYEBROW,
-  CALC_FEE_LABEL,
   CALC_FORM_NOTE,
   CALC_FORM_TITLE,
   CALC_HEADLINE,
@@ -59,10 +56,7 @@ export class CostCalculatorPage {
   protected readonly otherPlaceholder = CALC_OTHER_PLACEHOLDER;
   protected readonly resultTitle = CALC_RESULT_TITLE;
   protected readonly wagesLabel = CALC_WAGES_LABEL;
-  protected readonly burdenLabel = CALC_BURDEN_LABEL;
-  protected readonly burdenShow = CALC_BURDEN_SHOW;
-  protected readonly burdenHide = CALC_BURDEN_HIDE;
-  protected readonly feeLabel = CALC_FEE_LABEL;
+  protected readonly employerCostsLabel = CALC_EMPLOYER_COSTS_LABEL;
   protected readonly totalLabel = CALC_TOTAL_LABEL;
   protected readonly totalNote = CALC_TOTAL_NOTE;
   protected readonly disclaimer = CALC_DISCLAIMER;
@@ -83,7 +77,6 @@ export class CostCalculatorPage {
   protected readonly workers = signal<number>(DEFAULT_INPUTS.workers);
   protected readonly hourlyPay = signal<number>(DEFAULT_INPUTS.hourlyPay);
   protected readonly hoursPerWeek = signal<number>(DEFAULT_INPUTS.hoursPerWeek);
-  protected readonly burdenOpen = signal(false);
 
   protected readonly businessLabel = computed(() => {
     const type = this.businessType();
@@ -129,9 +122,5 @@ export class CostCalculatorPage {
   protected stepWorkers(delta: number): void {
     const { min, max } = INPUT_LIMITS.workers;
     this.workers.update((n) => Math.min(max, Math.max(min, Math.round(n) + delta)));
-  }
-
-  protected toggleBurden(event: Event): void {
-    this.burdenOpen.set((event.target as HTMLDetailsElement).open);
   }
 }

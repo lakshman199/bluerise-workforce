@@ -24,6 +24,7 @@ describe('cost calculator math', () => {
     expect(e.hardCostMonthly).toBeCloseTo(3618.08, 2);
     expect(e.serviceFeePercent).toBe(9);
     expect(e.serviceFeeMonthly).toBeCloseTo(1695.97, 2);
+    expect(e.employerCostsMonthly).toBeCloseTo(5314.05, 2);
     expect(e.totalMonthly).toBeCloseTo(24158.21, 2);
     expect(e.totalPercentOfWages).toBeCloseTo(128.2, 6);
   });

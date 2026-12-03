@@ -160,45 +160,6 @@
   color: var(--br-color-text);
 }
 
-.calc__burden {
-  border-radius: var(--br-radius-md);
-  background: var(--br-color-surface-sunken);
-
-  > summary {
-    cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--br-color-focus);
-      outline-offset: 2px;
-    }
-  }
-}
-
-.calc__covered {
-  display: grid;
-  gap: var(--br-space-2);
-  margin: 0;
-  padding: 0 var(--br-space-5) var(--br-space-5)
-    calc(var(--br-space-5) + var(--br-space-5));
-  color: var(--br-color-text);
-  line-height: var(--br-leading-relaxed);
-
-  li::marker {
-    color: var(--br-color-text-muted);
-  }
-}
-
-.calc__toggle {
-  color: var(--br-color-text-link);
-  text-decoration: underline;
-  white-space: nowrap;
-}
-
 .calc__total {
   background: var(--br-success-surface);
   border: 1px solid var(--br-success-border);

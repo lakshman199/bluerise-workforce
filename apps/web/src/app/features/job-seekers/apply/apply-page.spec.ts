@@ -59,8 +59,6 @@ describe('ApplyPage', () => {
     type('apply-phone', '201-555-0147');
     type('apply-zip', '07306');
     chip('Dishwasher');
-    chip('Sat');
-    chip('Evening');
     const authorizedYes = [
       ...root.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
     ].find(
@@ -81,10 +79,7 @@ describe('ApplyPage', () => {
       'Jobs you can do',
       'Years of experience',
       'Hourly pay you’re looking for',
-      'Certificates or licenses',
       'Languages you speak',
-      'Days you can work',
-      'Shifts you can work',
       'Full-time or part-time?',
       'Earliest start date',
       'How far can you travel?',
@@ -99,12 +94,24 @@ describe('ApplyPage', () => {
     );
   });
 
+  it('no longer asks about certificates, days, or shifts', () => {
+    const text = root.textContent ?? '';
+    for (const label of [
+      'Certificates or licenses',
+      'Other certificates',
+      'Days you can work',
+      'Shifts you can work',
+    ]) {
+      expect(text).not.toContain(label);
+    }
+    expect(text).toContain('When and where');
+  });
+
   it('shows what is missing instead of sending an incomplete form', async () => {
     await submit();
 
     const text = root.textContent ?? '';
     expect(text).toContain('Choose at least one job you can do.');
-    expect(text).toContain('Choose the days you can work.');
     expect(text).toContain('Please answer this question.');
     expect(text).toContain('Please check the highlighted answers above.');
     http.expectNone('/api/v1/job-seekers');
@@ -129,8 +136,6 @@ describe('ApplyPage', () => {
         firstName: 'Maria',
         zip: '07306',
         roles: ['dish'],
-        days: ['sat'],
-        shifts: ['evening'],
         jobType: 'either',
         workStatus: 'looking',
         workAuthorized: true,
@@ -138,6 +143,9 @@ describe('ApplyPage', () => {
       }),
     );
     expect(sent.email).toBeUndefined();
+    expect(sent.days).toBeUndefined();
+    expect(sent.shifts).toBeUndefined();
+    expect(sent.certifications).toBeUndefined();
 
     request.flush({
       data: { id: 'x', receivedAt: '', stored: true, resumeStored: false },
@@ -160,16 +168,14 @@ describe('ApplyPage', () => {
     await fillRequired();
     await submit();
 
-    http
-      .expectOne('/api/v1/job-seekers')
-      .flush(
-        {
-          statusCode: 400,
-          message: ['zip must be a 5-digit ZIP code'],
-          requestId: 'req-1',
-        },
-        { status: 400, statusText: 'Bad Request' },
-      );
+    http.expectOne('/api/v1/job-seekers').flush(
+      {
+        statusCode: 400,
+        message: ['zip must be a 5-digit ZIP code'],
+        requestId: 'req-1',
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
     await fixture.whenStable();
 
     expect(root.textContent).toContain('Your application was not sent');

@@ -55,14 +55,17 @@ describe('JobSeekersPage', () => {
     );
   });
 
-  it('sends Find Jobs and Submit Resume to the talent pool form', () => {
+  it('sends Submit Resume to the talent pool form and keeps Find Jobs as coming soon', () => {
     const root = render();
     const links = [...root.querySelectorAll('a[href="/job-seekers/apply"]')].map((a) =>
       a.textContent?.trim(),
     );
-
-    expect(links).toEqual(
-      expect.arrayContaining(['Find Jobs', 'Submit Resume', 'Join the Talent Pool']),
+    const findJobs = [...root.querySelectorAll('.seekers__note li')].find((li) =>
+      li.textContent?.includes('Find Jobs'),
     );
+
+    expect(links).toEqual(['Submit Resume', 'Join the Talent Pool']);
+    expect(findJobs?.querySelector('a')).toBeNull();
+    expect(findJobs?.textContent).toContain('Coming soon');
   });
 });

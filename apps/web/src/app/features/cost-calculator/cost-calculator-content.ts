@@ -6,7 +6,7 @@
 export const CALC_EYEBROW = 'Employer price check';
 export const CALC_HEADLINE = 'Estimate your monthly cost with BlueRise.';
 export const CALC_INTRO =
-  'Enter your team size, pay, and hours to see an estimate of your monthly wages, employer costs, and the BlueRise service fee in one Net 30 invoice.';
+  'Enter your team size, pay, and hours to see an estimate of your monthly wages and employer costs in one Net 30 invoice.';
 
 export const CALC_FORM_TITLE = 'Your business';
 export const CALC_FORM_NOTE = 'Example numbers are filled in. Change them to yours.';
@@ -15,17 +15,14 @@ export const CALC_OTHER_PLACEHOLDER = 'e.g. Bakery, Auto repair, Daycare';
 
 export const CALC_RESULT_TITLE = 'Your estimate';
 export const CALC_WAGES_LABEL = 'Monthly cash wages';
-export const CALC_BURDEN_LABEL = 'Employer hard costs';
-export const CALC_BURDEN_SHOW = 'See cost breakdown';
-export const CALC_BURDEN_HIDE = 'Hide cost breakdown';
-export const CALC_FEE_LABEL = 'BlueRise service fee';
+export const CALC_EMPLOYER_COSTS_LABEL = 'Employer costs';
 export const CALC_TOTAL_LABEL = 'Total monthly cost';
 export const CALC_TOTAL_NOTE = 'Net 30 invoice';
 
 export const CALC_DISCLAIMER =
   'These figures are estimates based on the BlueRise cost model and New Jersey employer rates, not a final quote. Your exact price is confirmed after we review your payroll details. Payroll taxes and workers’ compensation are required by law whether or not you use BlueRise.';
 
-export const CALC_INCLUDED_TITLE = 'What the service fee covers';
+export const CALC_INCLUDED_TITLE = 'What’s included';
 export const CALC_INCLUDED: readonly { title: string; body: string }[] = [
   {
     title: 'Payroll done for you',
@@ -52,4 +49,4 @@ export const CALC_SECONDARY_HREF = '/employers';
 
 export const CALC_SEO_TITLE = 'Cost Calculator';
 export const CALC_SEO_DESCRIPTION =
-  'Estimate your monthly cost with BlueRise Workforce: cash wages, employer taxes and insurance, and the BlueRise service fee in one Net 30 invoice.';
+  'Estimate your monthly cost with BlueRise Workforce: cash wages and employer costs in one Net 30 invoice.';

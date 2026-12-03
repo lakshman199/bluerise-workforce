@@ -133,12 +133,13 @@ export class CreateJobSeekerDto implements CreateJobSeekerRequest {
   @Max(500)
   expectedHourlyPay?: number;
 
-  @ApiProperty({ enum: values(JOB_SEEKER_CERTIFICATIONS), isArray: true })
+  @ApiPropertyOptional({ enum: values(JOB_SEEKER_CERTIFICATIONS), isArray: true })
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(JOB_SEEKER_CERTIFICATIONS.length)
   @ArrayUnique()
   @IsIn(values(JOB_SEEKER_CERTIFICATIONS), { each: true })
-  certifications: JobSeekerCertification[];
+  certifications?: JobSeekerCertification[];
 
   @ApiPropertyOptional({ maxLength: 100 })
   @Transform(({ value }) => trimOptionalString(value))
@@ -154,21 +155,21 @@ export class CreateJobSeekerDto implements CreateJobSeekerRequest {
   @MaxLength(100)
   languages?: string;
 
-  @ApiProperty({ enum: values(JOB_SEEKER_DAYS), isArray: true })
+  @ApiPropertyOptional({ enum: values(JOB_SEEKER_DAYS), isArray: true })
+  @IsOptional()
   @IsArray()
-  @ArrayNotEmpty({ message: 'choose the days you can work' })
   @ArrayMaxSize(JOB_SEEKER_DAYS.length)
   @ArrayUnique()
   @IsIn(values(JOB_SEEKER_DAYS), { each: true })
-  days: JobSeekerDay[];
+  days?: JobSeekerDay[];
 
-  @ApiProperty({ enum: values(JOB_SEEKER_SHIFTS), isArray: true })
+  @ApiPropertyOptional({ enum: values(JOB_SEEKER_SHIFTS), isArray: true })
+  @IsOptional()
   @IsArray()
-  @ArrayNotEmpty({ message: 'choose the shifts you can work' })
   @ArrayMaxSize(JOB_SEEKER_SHIFTS.length)
   @ArrayUnique()
   @IsIn(values(JOB_SEEKER_SHIFTS), { each: true })
-  shifts: JobSeekerShift[];
+  shifts?: JobSeekerShift[];
 
   @ApiProperty({ enum: values(JOB_SEEKER_JOB_TYPES) })
   @IsIn(values(JOB_SEEKER_JOB_TYPES))

@@ -5,7 +5,8 @@
  *   monthly wages  = workers × hourly pay × hours per week × weeks per month
  *   hard cost      = monthly wages × (sum of hard cost rates + workers' comp rate) ÷ 100
  *   service fee    = monthly wages × service fee % ÷ 100
- *   monthly total  = monthly wages + hard cost + service fee   (the Net 30 invoice)
+ *   employer costs = hard cost + service fee                   (shown as one line)
+ *   monthly total  = monthly wages + employer costs            (the Net 30 invoice)
  *
  * The numbers themselves live in cost-calculator-rates.ts.
  */
@@ -47,6 +48,8 @@ export interface CostEstimate {
   hardCostMonthly: number;
   serviceFeePercent: number;
   serviceFeeMonthly: number;
+  /** What the page shows as "Employer costs": hard costs + the service fee, combined. */
+  employerCostsMonthly: number;
   totalMonthly: number;
   /** Total as % of cash wages, e.g. 128.2. */
   totalPercentOfWages: number;
@@ -168,6 +171,7 @@ export function estimateCost(
     hardCostMonthly,
     serviceFeePercent: rates.serviceFeePercent,
     serviceFeeMonthly,
+    employerCostsMonthly: hardCostMonthly + serviceFeeMonthly,
     totalMonthly: wages + hardCostMonthly + serviceFeeMonthly,
     totalPercentOfWages: 100 + burdenPercent + rates.serviceFeePercent,
   };

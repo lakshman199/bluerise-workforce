@@ -125,6 +125,18 @@ describe('POST /api/v1/job-seekers', () => {
     expect(saved[0]?.resumeData).toBeNull();
   });
 
+  it('stores an application without certificates, days, or shifts', async () => {
+    const { certifications: _c, days: _d, shifts: _s, ...withoutThem } = validApplication;
+    await request(app.getHttpServer())
+      .post('/api/v1/job-seekers')
+      .field('application', JSON.stringify(withoutThem))
+      .expect(201);
+
+    expect(saved[0]).toEqual(
+      expect.objectContaining({ certifications: [], days: [], shifts: [] }),
+    );
+  });
+
   it('rejects a file that only pretends to be a PDF', async () => {
     await request(app.getHttpServer())
       .post('/api/v1/job-seekers')

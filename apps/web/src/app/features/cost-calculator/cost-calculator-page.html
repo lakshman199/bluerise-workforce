@@ -123,32 +123,11 @@
           </div>
         </div>
 
-        <details class="calc__burden" (toggle)="toggleBurden($event)">
-          <summary class="calc__line">
-            <div>
-              <p class="calc__label">{{ burdenLabel }}</p>
-              <p class="calc__formula">
-                <span class="calc__toggle">{{ burdenOpen() ? burdenHide : burdenShow }}</span>
-              </p>
-            </div>
-            <div class="calc__amounts">
-              <p class="calc__amount" data-testid="calc-burden">
-                {{ money(estimate().hardCostMonthly) }}
-              </p>
-            </div>
-          </summary>
-          <ul class="calc__covered">
-            @for (line of estimate().burdenLines; track line.key) {
-              <li>{{ line.label }}</li>
-            }
-          </ul>
-        </details>
-
         <div class="calc__line">
-          <p class="calc__label">{{ feeLabel }}</p>
+          <p class="calc__label">{{ employerCostsLabel }}</p>
           <div class="calc__amounts">
-            <p class="calc__amount" data-testid="calc-fee">
-              {{ money(estimate().serviceFeeMonthly) }}
+            <p class="calc__amount" data-testid="calc-employer-costs">
+              {{ money(estimate().employerCostsMonthly) }}
             </p>
           </div>
         </div>

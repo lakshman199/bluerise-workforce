@@ -259,37 +259,7 @@
                 </div>
               </div>
 
-              <fieldset class="br-fieldset">
-                <legend class="br-label">Certificates or licenses (optional)</legend>
-                <div class="apply__chips">
-                  @for (option of certificationOptions; track option.value) {
-                    <label class="apply__chip">
-                      <input
-                        type="checkbox"
-                        [checked]="isChecked('certifications', option.value)"
-                        (change)="
-                          toggle('certifications', option.value, $any($event.target).checked)
-                        "
-                      />
-                      <span>{{ option.label }}</span>
-                    </label>
-                  }
-                </div>
-              </fieldset>
-
               <div class="br-form-grid">
-                <div class="br-field">
-                  <label class="br-label" for="apply-certificationOther">
-                    Other certificates (optional)
-                  </label>
-                  <input
-                    id="apply-certificationOther"
-                    class="br-input"
-                    type="text"
-                    maxlength="100"
-                    formControlName="certificationOther"
-                  />
-                </div>
                 <div class="br-field">
                   <label class="br-label" for="apply-languages">
                     Languages you speak (optional)
@@ -309,46 +279,6 @@
             <!-- When and where -->
             <section class="apply__section" aria-labelledby="apply-when">
               <h2 id="apply-when" class="apply__section-title">{{ sectionWhen }}</h2>
-
-              <fieldset class="br-fieldset">
-                <legend class="br-label">
-                  Days you can work
-                  <ng-container *ngTemplateOutlet="required" />
-                </legend>
-                <div class="apply__chips">
-                  @for (option of dayOptions; track option.value) {
-                    <label class="apply__chip">
-                      <input
-                        type="checkbox"
-                        [checked]="isChecked('days', option.value)"
-                        (change)="toggle('days', option.value, $any($event.target).checked)"
-                      />
-                      <span>{{ option.label }}</span>
-                    </label>
-                  }
-                </div>
-                <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'days' }" />
-              </fieldset>
-
-              <fieldset class="br-fieldset">
-                <legend class="br-label">
-                  Shifts you can work
-                  <ng-container *ngTemplateOutlet="required" />
-                </legend>
-                <div class="apply__chips">
-                  @for (option of shiftOptions; track option.value) {
-                    <label class="apply__chip">
-                      <input
-                        type="checkbox"
-                        [checked]="isChecked('shifts', option.value)"
-                        (change)="toggle('shifts', option.value, $any($event.target).checked)"
-                      />
-                      <span>{{ option.label }}</span>
-                    </label>
-                  }
-                </div>
-                <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'shifts' }" />
-              </fieldset>
 
               <fieldset class="br-fieldset">
                 <legend class="br-label">

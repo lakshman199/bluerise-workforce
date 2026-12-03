@@ -104,11 +104,13 @@ export interface CreateJobSeekerRequest {
   roleOther?: string;
   experienceYears?: number;
   expectedHourlyPay?: number;
-  certifications: JobSeekerCertification[];
+  /** Not asked on the form since Dec 2026; kept optional for future use. */
+  certifications?: JobSeekerCertification[];
   certificationOther?: string;
   languages?: string;
-  days: JobSeekerDay[];
-  shifts: JobSeekerShift[];
+  /** Not asked on the form since Dec 2026; kept optional for future use. */
+  days?: JobSeekerDay[];
+  shifts?: JobSeekerShift[];
   jobType: JobSeekerJobType;
   /** YYYY-MM-DD */
   earliestStart?: string;

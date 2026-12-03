@@ -35,8 +35,10 @@ describe('CostCalculatorPage', () => {
       CALC_HEADLINE.replace('.', ''),
     );
     expect(text(root, 'calc-wages')).toBe('$18,844');
-    expect(text(root, 'calc-burden')).toBe('$3,618');
-    expect(text(root, 'calc-fee')).toBe('$1,696');
+    // Employer costs = hard costs ($3,618) + service fee ($1,696), shown as one line.
+    expect(text(root, 'calc-employer-costs')).toBe('$5,314');
+    expect(text(root, 'calc-burden')).toBeUndefined();
+    expect(text(root, 'calc-fee')).toBeUndefined();
     expect(text(root, 'calc-total')).toBe('$24,158');
     // No formula or percentage lines under the amounts.
     expect(root.textContent).not.toContain('hrs/week');
@@ -44,17 +46,15 @@ describe('CostCalculatorPage', () => {
     expect(root.textContent).not.toContain('/yr');
   });
 
-  it('lists what the hard costs cover without rates or amounts', async () => {
+  it('shows one Employer costs line with no breakdown or separate service fee', async () => {
     const { root } = await render();
-    const items = [...root.querySelectorAll('.calc__covered li')].map((li) =>
-      li.textContent?.trim(),
-    );
+    const text = root.textContent ?? '';
 
-    expect(items).toContain('Employer FICA (Social Security & Medicare)');
-    expect(items).toContain('Workers’ compensation (Restaurant)');
-    expect(items.join(' ')).not.toMatch(/[$%]|\d/);
-    expect(root.querySelector('.calc__burden table')).toBeNull();
-    expect(root.textContent).toContain('not a final quote');
+    expect(text).toContain('Employer costs');
+    expect(text).not.toContain('Employer hard costs');
+    expect(text).not.toContain('See cost breakdown');
+    expect(text).not.toContain('BlueRise service fee');
+    expect(root.querySelector('details')).toBeNull();
   });
 
   it('recalculates when the visitor changes an input', async () => {

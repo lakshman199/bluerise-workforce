@@ -66,7 +66,6 @@ describe('CreateJobSeekerDto', () => {
     ).toEqual(
       [
         'consent',
-        'days',
         'earliestStart',
         'email',
         'expectedHourlyPay',
@@ -82,6 +81,11 @@ describe('CreateJobSeekerDto', () => {
         'zip',
       ].sort(),
     );
+  });
+
+  it('accepts an application without certificates, days, or shifts', async () => {
+    const { certifications: _c, days: _d, shifts: _s, ...withoutThem } = valid;
+    expect(await errorsFor(withoutThem)).toEqual([]);
   });
 
   it('requires a description only when Other is a chosen role', async () => {
