@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   type AbstractControl,
   FormBuilder,
@@ -11,7 +18,6 @@ import {
 import {
   type CreateJobSeekerRequest,
   JOB_SEEKER_JOB_TYPES,
-  JOB_SEEKER_ROLES,
   JOB_SEEKER_TRAVEL_MILES,
   JOB_SEEKER_WORK_STATUSES,
   type JobSeekerJobType,
@@ -44,6 +50,7 @@ import {
   APPLY_SUCCESS_BODY,
   APPLY_SUCCESS_TITLE,
 } from './apply-content';
+import { ROLE_CATEGORIES, type RoleCategory, roleLabel } from './role-categories';
 
 const PHONE_PATTERN = /^[+\d().\-\s]{7,32}$/;
 const ZIP_PATTERN = /^\d{5}$/;
@@ -75,6 +82,19 @@ export class ApplyPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly jobSeekers = inject(JobSeekerService);
 
+  /**
+   * Hover opens categories only on devices with a real pointer (laptops, desktops).
+   * Phones and tablets have no hover, so there a tap opens a category instead.
+   */
+  private readonly canHover =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverTimer));
+  }
+
   protected readonly eyebrow = APPLY_EYEBROW;
   protected readonly headlineHtml = emphasize(APPLY_HEADLINE, 'work you do.');
   protected readonly intro = APPLY_INTRO;
@@ -93,10 +113,22 @@ export class ApplyPage {
   protected readonly successAgain = APPLY_SUCCESS_AGAIN;
 
   protected readonly workStatuses = JOB_SEEKER_WORK_STATUSES;
-  protected readonly roleOptions = JOB_SEEKER_ROLES;
   protected readonly jobTypeOptions = JOB_SEEKER_JOB_TYPES;
   protected readonly travelOptions = JOB_SEEKER_TRAVEL_MILES;
   protected readonly resumeAccept = RESUME_ALLOWED_EXTENSIONS.join(',');
+
+  protected readonly roleCategories = ROLE_CATEGORIES;
+  protected readonly roleLabel = roleLabel;
+  protected readonly categoryHint = this.canHover
+    ? 'Point to a category to see its jobs, then tick the ones that fit.'
+    : 'Tap a category to see its jobs, then tick the ones that fit.';
+
+  /** The category whose jobs are showing. It stays open until another is chosen. */
+  protected readonly activeCategory = signal<string | null>(null);
+  protected readonly activeRoleCategory = computed(
+    () => ROLE_CATEGORIES.find((c) => c.key === this.activeCategory()) ?? null,
+  );
+  private hoverTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly submitting = signal(false);
   protected readonly submitted = signal(false);
@@ -138,6 +170,28 @@ export class ApplyPage {
     if (field === 'roles') {
       this.form.controls.roleOther.updateValueAndValidity();
     }
+  }
+
+  /** A short pause before switching, so brushing past a category doesn't swap the list. */
+  protected onCategoryEnter(key: string): void {
+    if (!this.canHover) return;
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => this.activeCategory.set(key), 150);
+  }
+
+  protected onCategoryLeave(): void {
+    clearTimeout(this.hoverTimer);
+  }
+
+  /** Click or tap works on every device, and is how keyboard users open a category. */
+  protected onCategoryClick(key: string): void {
+    clearTimeout(this.hoverTimer);
+    this.activeCategory.set(key);
+  }
+
+  protected countIn(category: RoleCategory): number {
+    const picked = this.form.controls.roles.value;
+    return category.roles.filter((role) => picked.includes(role)).length;
   }
 
   protected otherRoleChosen(): boolean {

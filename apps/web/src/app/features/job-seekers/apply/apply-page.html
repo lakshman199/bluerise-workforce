@@ -179,18 +179,81 @@
                   Jobs you can do (pick all that fit)
                   <ng-container *ngTemplateOutlet="required" />
                 </legend>
-                <div class="apply__chips">
-                  @for (option of roleOptions; track option.value) {
-                    <label class="apply__chip">
-                      <input
-                        type="checkbox"
-                        [checked]="isChecked('roles', option.value)"
-                        (change)="toggle('roles', option.value, $any($event.target).checked)"
-                      />
-                      <span>{{ option.label }}</span>
-                    </label>
+                <p class="br-hint apply__roles-hint">{{ categoryHint }}</p>
+
+                <div class="apply__categories" role="group" aria-label="Job categories">
+                  @for (category of roleCategories; track category.key) {
+                    <button
+                      type="button"
+                      class="apply__category"
+                      [class.apply__category--active]="activeCategory() === category.key"
+                      [attr.aria-expanded]="activeCategory() === category.key"
+                      aria-controls="apply-category-jobs"
+                      (mouseenter)="onCategoryEnter(category.key)"
+                      (mouseleave)="onCategoryLeave()"
+                      (click)="onCategoryClick(category.key)"
+                    >
+                      {{ category.label }}
+                      @if (countIn(category); as count) {
+                        <span class="apply__category-count">{{ count }}</span>
+                      }
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
                   }
                 </div>
+
+                @if (activeRoleCategory(); as category) {
+                  <div
+                    id="apply-category-jobs"
+                    class="apply__category-jobs"
+                    role="group"
+                    [attr.aria-label]="category.label + ' jobs'"
+                  >
+                    @for (role of category.roles; track role) {
+                      <label class="apply__job">
+                        <input
+                          type="checkbox"
+                          [checked]="isChecked('roles', role)"
+                          (change)="toggle('roles', role, $any($event.target).checked)"
+                        />
+                        <span>{{ roleLabel(role) }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+
+                @if (form.controls.roles.value.length) {
+                  <div class="apply__picked" aria-live="polite">
+                    <span class="apply__picked-label">Selected:</span>
+                    @for (role of form.controls.roles.value; track role) {
+                      <button
+                        type="button"
+                        class="apply__picked-chip"
+                        [attr.aria-label]="'Remove ' + roleLabel(role)"
+                        (click)="toggle('roles', role, false)"
+                      >
+                        {{ roleLabel(role) }}
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                }
                 <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'roles' }" />
               </fieldset>
 
