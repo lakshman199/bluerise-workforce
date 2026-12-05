@@ -17,11 +17,11 @@
   <div class="br-container header__frame">
     <div class="header__shell">
       <div class="header__bar">
-        <a class="brand" routerLink="/" (click)="closeMenu()">
+        <a class="brand" routerLink="/" aria-label="BlueRise Workforce home" (click)="closeMenu()">
           <br-brand-logo />
         </a>
 
-        <nav class="nav br-hide-below-xl" aria-label="Primary">
+        <nav class="nav br-hide-below-md" aria-label="Primary">
           <ul class="nav__list">
             @for (item of navItems; track item.path) {
               <li>
@@ -44,7 +44,7 @@
           <button
             #menuToggle
             type="button"
-            class="br-button br-button--ghost br-button--icon br-hide-from-xl"
+            class="br-button br-button--ghost br-button--icon br-hide-from-md"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-menu"
             (click)="toggleMenu()"
@@ -76,7 +76,7 @@
       </div>
 
       @if (menuOpen()) {
-        <div id="mobile-menu" class="mobile-menu br-hide-from-xl">
+        <div id="mobile-menu" class="mobile-menu br-hide-from-md">
           <nav aria-label="Primary, mobile">
             <ul class="mobile-menu__list">
               @for (item of navItems; track item.path) {

@@ -101,7 +101,7 @@ export const SUPPORT_KNOWLEDGE: readonly SupportKnowledgeEntry[] = [
     id: 'job-seeker-help',
     question: 'How can job seekers get help?',
     answer:
-      'Job seekers can reach BlueRise through Contact Us or by emailing info@blueriseworkforce.com. BlueRise is designed to support people looking for meaningful work, career development, training, and inclusive employment pathways. A live job board and resume processing are not available on this site yet.',
+      'Job seekers can reach BlueRise through Contact Us or by emailing info@blueriseworkforce.com. BlueRise is designed to support people looking for meaningful work, career development, training, and inclusive employment pathways. To be considered for local jobs, join the BlueRise talent pool: share the work you do, your availability, and your resume on the Join the Talent Pool page.',
     keywords: [
       'job seekers',
       'job seeker',
@@ -110,7 +110,7 @@ export const SUPPORT_KNOWLEDGE: readonly SupportKnowledgeEntry[] = [
       'resume',
       'career help',
     ],
-    link: { href: '/job-seekers', label: 'Job Seekers' },
+    link: { href: '/job-seekers/apply', label: 'Join the Talent Pool' },
   },
   {
     id: 'payroll',
@@ -213,9 +213,9 @@ export const SUPPORT_KNOWLEDGE: readonly SupportKnowledgeEntry[] = [
     id: 'job-board',
     question: 'Is there a live job board?',
     answer:
-      'A live job board and resume processing are not available on this site yet. Find Jobs, Career Resources, Training Programs, and Submit Resume are service areas BlueRise Workforce intends to support. No openings are listed here, and a resume cannot be submitted through the Job Seekers page.',
+      'Job openings are not listed on this site yet. Instead, you can join the BlueRise talent pool and submit your resume: tell us the work you do and when you can work, and the BlueRise team will reach out when a local business needs someone like you. Career resources and training programs are coming soon.',
     keywords: ['job board', 'openings', 'apply', 'submit resume', 'find jobs'],
-    link: { href: '/job-seekers', label: 'Job Seekers' },
+    link: { href: '/job-seekers/apply', label: 'Join the Talent Pool' },
   },
   {
     id: 'resources',

@@ -36,10 +36,23 @@
         <h2 id="seekers-areas">{{ areasTitle }}</h2>
         <p>{{ areasBody }}</p>
         <ul>
-          @for (item of areas; track item) {
-            <li>{{ item }}</li>
+          @for (item of areas; track item.label) {
+            <li>
+              @if (item.href) {
+                <a [routerLink]="item.href">{{ item.label }}</a>
+              } @else {
+                {{ item.label }}
+                <span class="seekers__soon">Coming soon</span>
+              }
+            </li>
           }
         </ul>
+        <a
+          class="br-button br-button--primary br-button--lg seekers__apply"
+          [routerLink]="applyHref"
+        >
+          {{ applyCta }}
+        </a>
       </aside>
     </div>
   </section>

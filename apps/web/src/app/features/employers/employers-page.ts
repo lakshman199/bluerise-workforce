@@ -25,6 +25,11 @@ import {
   EMPLOYERS_INTRO,
   EMPLOYERS_PRIMARY_CTA,
   EMPLOYERS_PRIMARY_HREF,
+  EMPLOYERS_PRICE_BODY,
+  EMPLOYERS_PRICE_CTA,
+  EMPLOYERS_PRICE_EYEBROW,
+  EMPLOYERS_PRICE_HREF,
+  EMPLOYERS_PRICE_TITLE,
   EMPLOYERS_SECONDARY_CTA,
   EMPLOYERS_SECONDARY_HREF,
   EMPLOYERS_UNIFIED_EMPLOYER,
@@ -63,6 +68,11 @@ export class EmployersPage {
   protected readonly unifiedWorker = EMPLOYERS_UNIFIED_WORKER;
   protected readonly inclusionTitle = EMPLOYERS_INCLUSION_TITLE;
   protected readonly inclusionBody = EMPLOYERS_INCLUSION_BODY;
+  protected readonly priceEyebrow = EMPLOYERS_PRICE_EYEBROW;
+  protected readonly priceTitle = EMPLOYERS_PRICE_TITLE;
+  protected readonly priceBody = EMPLOYERS_PRICE_BODY;
+  protected readonly priceCta = EMPLOYERS_PRICE_CTA;
+  protected readonly priceHref = EMPLOYERS_PRICE_HREF;
   protected readonly ctaTitle = EMPLOYERS_CTA_TITLE;
   protected readonly ctaBody = EMPLOYERS_CTA_BODY;
   protected readonly primaryCta = EMPLOYERS_PRIMARY_CTA;
