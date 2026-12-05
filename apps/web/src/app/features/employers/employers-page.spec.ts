@@ -13,6 +13,7 @@ describe('EmployersPage', () => {
         provideZonelessChangeDetection(),
         provideRouter([
           { path: 'our-solutions', children: [] },
+          { path: 'cost-calculator', children: [] },
           { path: 'contact', children: [] },
           { path: 'inclusion', children: [] },
           { path: 'industries', children: [] },
@@ -52,9 +53,9 @@ describe('EmployersPage', () => {
       root.querySelector('img[src="/images/workforce/industrial-team.png"]'),
     ).not.toBeNull();
     expect(
-      root.querySelector('img[src="/images/workforce/industrial-team.png"]')?.getAttribute(
-        'alt',
-      ),
+      root
+        .querySelector('img[src="/images/workforce/industrial-team.png"]')
+        ?.getAttribute('alt'),
     ).toBe('A group of industrial and frontline workers showing teamwork.');
     expect(
       root.querySelector('img[src="/images/workforce/small-business-team.jpg"]'),
@@ -81,5 +82,13 @@ describe('EmployersPage', () => {
     expect(root.querySelector('a[href="/industries"]')?.textContent?.trim()).toBe(
       'Industries We Serve',
     );
+  });
+
+  it('sends employers to the cost calculator from the price check section', () => {
+    const root = render();
+    const link = root.querySelector('a[href="/cost-calculator"]');
+
+    expect(root.textContent).toContain('Employer price check');
+    expect(link?.textContent?.trim()).toBe('Check Your Price');
   });
 });
