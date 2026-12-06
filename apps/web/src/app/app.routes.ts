@@ -35,6 +35,14 @@ import {
   INDUSTRIES_SEO_DESCRIPTION,
   INDUSTRIES_SEO_TITLE,
 } from './features/industries/industries-content';
+import {
+  APPLY_SEO_DESCRIPTION,
+  APPLY_SEO_TITLE,
+} from './features/job-seekers/apply/apply-content';
+import {
+  CALC_SEO_DESCRIPTION,
+  CALC_SEO_TITLE,
+} from './features/cost-calculator/cost-calculator-content';
 
 /**
  * Every route is lazy-loaded, including the home page. The initial bundle then carries the
@@ -159,6 +167,32 @@ export const routes: Routes = [
       seo: {
         title: CONTACT_SEO_TITLE,
         description: CONTACT_SEO_DESCRIPTION,
+      },
+    },
+  },
+  {
+    path: 'job-seekers/apply',
+    loadComponent: () =>
+      import('./features/job-seekers/apply/apply-page').then((m) => m.ApplyPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: APPLY_SEO_TITLE,
+        description: APPLY_SEO_DESCRIPTION,
+      },
+    },
+  },
+  {
+    path: 'cost-calculator',
+    loadComponent: () =>
+      import('./features/cost-calculator/cost-calculator-page').then(
+        (m) => m.CostCalculatorPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: CALC_SEO_TITLE,
+        description: CALC_SEO_DESCRIPTION,
       },
     },
   },
