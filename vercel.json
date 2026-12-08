@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://bluerise-workforce-production.up.railway.app/api/:path*"
+      "destination": "https://bluerise-workforce-api-nu.vercel.app/api/:path*"
     },
     {
       "source": "/((?!api/).*)",

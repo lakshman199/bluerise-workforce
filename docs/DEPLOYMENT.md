@@ -1,11 +1,11 @@
 # Deployment
 
-GitHub → Vercel frontend → Railway API target → PostgreSQL.
+GitHub → Vercel frontend → Vercel API project (NestJS) → Supabase PostgreSQL.
 
 Treat GitHub `main` as the production branch policy. The repository's
-[Vercel configuration](../vercel.json) forwards `/api/:path*` to a Railway hostname and
-rewrites frontend routes to `/index.html`. The Angular production bundle uses the
-relative API base `/api/v1`. Its static browser files are generated under
+[Vercel configuration](../vercel.json) forwards `/api/:path*` to the API's Vercel
+project and rewrites frontend routes to `/index.html`. The Angular production bundle
+uses the relative API base `/api/v1`. Its static browser files are generated under
 `apps/web/dist/bluerise-web/browser`.
 
 The linked Vercel project, connected repository, production branch, build command,
@@ -13,21 +13,26 @@ output-directory setting, and domains: Requires platform dashboard verification.
 
 ## Backend and database
 
-The repository supplies an [API Dockerfile](../infrastructure/docker/api.Dockerfile) for
-a NestJS Node process, a
-[container entrypoint](../infrastructure/docker/api-entrypoint.sh) that runs pending
-TypeORM migrations by default, and a [Compose configuration](../docker-compose.yml) that
-runs PostgreSQL 16 alongside the API. The
-[Nginx configuration](../infrastructure/docker/nginx.conf) is the container reference
-for serving the static frontend and proxying API requests. These files describe
-repository-supported build and runtime behavior.
+The API deploys as its own Vercel project with the Root Directory set to `apps/api` and
+the NestJS framework preset. [apps/api/vercel.json](../apps/api/vercel.json) installs
+the workspace from the repository root and builds the shared packages before the API,
+because the API imports them. Vercel runs the whole NestJS app as a single function.
 
-The Railway service's source, branch, runtime or Dockerfile selection, start command,
-deployment health checks, and variable bindings: Requires platform dashboard
-verification.
+The database is PostgreSQL on Supabase. The API connects through Supabase's transaction
+pooler (port 6543), which suits short-lived serverless connections, with
+`DATABASE_SSL=true` and a small `DATABASE_POOL_MAX`. Migrations run as a separate step
+from a developer machine over the session pooler (port 5432) with
+`npm run migration:run`; the API never migrates on boot. Row level security is enabled
+on every table so Supabase's public Data API cannot read them; the API connects as the
+database owner and is not affected.
 
-The hosted PostgreSQL provider or Railway service attachment, server version, network
-path, TLS settings, backup schedule, and restore checks: Requires platform dashboard
+The repository also keeps an [API Dockerfile](../infrastructure/docker/api.Dockerfile),
+a [container entrypoint](../infrastructure/docker/api-entrypoint.sh), a
+[Compose configuration](../docker-compose.yml) and an
+[Nginx configuration](../infrastructure/docker/nginx.conf) for running the stack in
+containers.
+
+Backup schedule, restore checks and the Supabase plan: Requires platform dashboard
 verification.
 
 ## Runtime readiness
