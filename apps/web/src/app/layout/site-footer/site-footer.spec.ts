@@ -78,9 +78,18 @@ describe('SiteFooter', () => {
     expect(hrefs).toContain('/benefits');
     expect(hrefs).toContain('/job-seekers');
     expect(hrefs).toContain('/contact');
-    expect(hrefs).not.toContain('/industries');
-    expect(hrefs).not.toContain('/resources');
+    expect(hrefs).toContain('/industries');
+    expect(hrefs).toContain('/resources');
     expect(hrefs).not.toContain('/design-system');
+  });
+
+  it('lists Industries We Serve and Resources next to About Us under Company', () => {
+    const company = FOOTER_COLUMNS.find((column) => column.heading === 'Company');
+    expect(company?.items.map((item) => item.label).slice(0, 3)).toEqual([
+      'About Us',
+      'Industries We Serve',
+      'Resources',
+    ]);
   });
 
   it('groups footer links as Company, Employers, Job Seekers, and Connect', () => {
