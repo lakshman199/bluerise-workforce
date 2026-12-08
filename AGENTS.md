@@ -2,8 +2,8 @@
 
 BlueRise Workforce is an npm workspace monorepo with an Angular 22 frontend, a NestJS 11
 API, and TypeORM backed by PostgreSQL 16 in the reference Compose setup. The Vercel
-configuration routes frontend API requests to a Railway hostname. Confirm hosted service
-and database settings in the platform dashboards.
+configuration routes frontend API requests to the API's Vercel project. Confirm hosted
+service and database settings in the platform dashboards.
 
 ## Workflow
 

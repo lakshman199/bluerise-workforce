@@ -16,6 +16,10 @@ import { dataSourceOptions } from './data-source';
         url: config.database.url,
         ssl: config.database.ssl ? { rejectUnauthorized: false } : false,
         extra: { max: config.database.poolMax },
+        // Registers every entity listed in a module's `TypeOrmModule.forFeature`. The
+        // `entities` glob above only finds files on disk, which a bundled serverless
+        // build (Vercel) may not keep, so the app does not rely on it at runtime.
+        autoLoadEntities: true,
         logging: config.database.logQueries
           ? (['query', 'error'] as const)
           : (['error'] as const),
