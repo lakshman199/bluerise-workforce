@@ -243,35 +243,94 @@
                     <div class="builder__grid">
                       <div class="br-field">
                         <label class="br-label" for="rb-category">Job category</label>
-                        <select
-                          id="rb-category"
-                          class="br-select"
-                          (change)="setText('category', $event)"
-                        >
-                          <option value="" [selected]="!resume().category">
+                        <select id="rb-category" class="br-select" (change)="setCategory($event)">
+                          <option value="" [selected]="!customCategory() && !resume().category">
                             Select a category…
                           </option>
                           @for (group of categoryGroups; track group.label) {
                             <optgroup [label]="group.label">
                               @for (option of group.options; track option) {
-                                <option [value]="option" [selected]="resume().category === option">
+                                <option
+                                  [value]="option"
+                                  [selected]="!customCategory() && resume().category === option"
+                                >
                                   {{ option }}
                                 </option>
                               }
                             </optgroup>
                           }
+                          <option [value]="other" [selected]="customCategory()">
+                            Other (type your own)
+                          </option>
                         </select>
+                        @if (customCategory()) {
+                          <label class="br-sr-only" for="rb-category-other">
+                            Your job category
+                          </label>
+                          <input
+                            id="rb-category-other"
+                            class="br-input builder__other"
+                            maxlength="80"
+                            placeholder="Type your job category"
+                            [value]="resume().category"
+                            (input)="setText('category', $event)"
+                          />
+                        }
                       </div>
                       <div class="br-field">
                         <label class="br-label" for="rb-ptype">Desired position type</label>
-                        <input
-                          id="rb-ptype"
-                          class="br-input"
-                          maxlength="80"
-                          placeholder="Type a position"
-                          [value]="resume().positionType"
-                          (input)="setText('positionType', $event)"
-                        />
+                        @if (customCategory()) {
+                          <input
+                            id="rb-ptype"
+                            class="br-input"
+                            maxlength="80"
+                            placeholder="Type your position"
+                            [value]="resume().positionType"
+                            (input)="setText('positionType', $event)"
+                          />
+                        } @else {
+                          <select
+                            id="rb-ptype"
+                            class="br-select"
+                            [disabled]="!positionOptions().length"
+                            (change)="setPosition($event)"
+                          >
+                            <option
+                              value=""
+                              [selected]="!customPosition() && !resume().positionType"
+                            >
+                              {{
+                                positionOptions().length
+                                  ? 'Select a position…'
+                                  : 'Pick a job category first'
+                              }}
+                            </option>
+                            @for (option of positionOptions(); track option) {
+                              <option
+                                [value]="option"
+                                [selected]="!customPosition() && resume().positionType === option"
+                              >
+                                {{ option }}
+                              </option>
+                            }
+                            @if (positionOptions().length) {
+                              <option [value]="other" [selected]="customPosition()">
+                                Other (type your own)
+                              </option>
+                            }
+                          </select>
+                          @if (customPosition()) {
+                            <label class="br-sr-only" for="rb-ptype-other">Your position</label>
+                            <input
+                              id="rb-ptype-other"
+                              class="br-input builder__other"
+                              maxlength="80"
+                              placeholder="Type your position"
+                              [value]="resume().positionType"
+                              (input)="setText('positionType', $event)"
+                            />
+                          }
+                        }
                       </div>
                     </div>
 

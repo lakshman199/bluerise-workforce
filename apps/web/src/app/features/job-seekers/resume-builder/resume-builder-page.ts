@@ -13,6 +13,7 @@ import {
   FORM_SECTIONS,
   JOB_CATEGORY_GROUPS,
   PHOTO_MAX_BYTES,
+  POSITION_TYPES,
   type Resume,
   type ResumeFlagField,
   type ResumeTextField,
@@ -52,6 +53,7 @@ const BLANK_ITEM: { [K in ListKey]: (id: number) => Resume[K][number] } = {
 };
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png'];
+const OTHER = '__other__';
 
 /**
  * Job seeker resume builder: the form on the left, the live BlueRise resume on the right.
@@ -97,6 +99,16 @@ export class ResumeBuilderPage {
     () => SKILL_SUGGESTIONS.find((c) => c.label === this.skillCategory())?.skills ?? [],
   );
 
+  /** Dropdown value for "Other (type your own)"; the typed text is what gets saved. */
+  protected readonly other = OTHER;
+  protected readonly customCategory = signal(false);
+  protected readonly customPosition = signal(false);
+
+  /** Positions for the chosen job category; empty until a listed category is picked. */
+  protected readonly positionOptions = computed(() =>
+    this.customCategory() ? [] : (POSITION_TYPES[this.resume().category] ?? []),
+  );
+
   protected readonly missing = computed(() => missingRequired(this.resume()));
   protected readonly hasVideoLink = computed(() => !!this.resume().videoLink.trim());
 
@@ -122,11 +134,13 @@ export class ResumeBuilderPage {
 
   protected fillSample(): void {
     this.resume.set(sampleResume());
+    this.resetCustomChoices();
     this.previewOnly.set(false);
   }
 
   protected clearAll(): void {
     this.resume.set(blankResume());
+    this.resetCustomChoices();
     this.removePhoto();
     this.removeVideo();
     this.customSkill.set('');
@@ -157,6 +171,35 @@ export class ResumeBuilderPage {
   protected setText(field: ResumeTextField, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.resume.update((r) => ({ ...r, [field]: value }));
+  }
+
+  /** A new category clears the position unless that position is also in the new list. */
+  protected setCategory(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    const keepPosition = !this.customPosition();
+    this.customCategory.set(value === OTHER);
+    this.customPosition.set(false);
+    // "Other" starts both boxes empty, ready for the person to type.
+    const category = value === OTHER ? '' : value;
+    this.resume.update((r) => ({
+      ...r,
+      category,
+      positionType:
+        keepPosition && POSITION_TYPES[category]?.includes(r.positionType)
+          ? r.positionType
+          : '',
+    }));
+  }
+
+  protected setPosition(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.customPosition.set(value === OTHER);
+    this.resume.update((r) => ({ ...r, positionType: value === OTHER ? '' : value }));
+  }
+
+  private resetCustomChoices(): void {
+    this.customCategory.set(false);
+    this.customPosition.set(false);
   }
 
   /** Digits only (years, salary). The box is corrected too, so letters never show. */

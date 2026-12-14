@@ -265,6 +265,11 @@ $stack-below: 1100px;
   grid-column: 1 / -1;
 }
 
+// Text box that appears under a dropdown when "Other (type your own)" is chosen.
+.builder__other {
+  margin-top: var(--br-space-2);
+}
+
 .builder__missing {
   margin: var(--br-space-3) 0 0;
 }
@@ -473,6 +478,13 @@ $stack-below: 1100px;
   border: 1px solid var(--br-color-border);
   border-radius: var(--br-radius-sm);
   background: var(--br-color-surface-sunken);
+
+  // The legend is floated (so it sits inside the box, not on the border). Clear it so the
+  // fields always start on a new line below it; without this Safari squeezes the grid
+  // into the space beside the float.
+  > .builder__grid {
+    clear: both;
+  }
 }
 
 .builder__item-head {

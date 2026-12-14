@@ -141,6 +141,69 @@ describe('ResumeBuilderPage', () => {
     expect(custom.value).toBe('');
   });
 
+  it('lists positions for the chosen job category and resets a position that does not fit', async () => {
+    await openSection('Job Preferences');
+    const category = root.querySelector<HTMLSelectElement>('#rb-category')!;
+    const position = () => root.querySelector<HTMLSelectElement>('#rb-ptype')!;
+    const choose = async (select: HTMLSelectElement, value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    expect(position().value).toBe('Shift Supervisor');
+    expect([...position().options].map((o) => o.value)).toContain('Line Cook');
+
+    await choose(category, 'Driving & Delivery');
+    expect(position().value).toBe('');
+    expect([...position().options].map((o) => o.value)).toEqual([
+      '',
+      'Delivery Driver (Van / Box Truck)',
+      'CDL Truck Driver (Class A / Class B)',
+      'Courier',
+      'Route Driver',
+      'Rideshare / Shuttle Driver',
+      'Mover / Helper',
+      '__other__',
+    ]);
+
+    await choose(position(), 'Courier');
+    expect(previewText()).toContain('Courier');
+
+    await choose(category, '');
+    expect(position().disabled).toBe(true);
+    expect(position().options[0].textContent?.trim()).toBe('Pick a job category first');
+  });
+
+  it('lets people type their own category and position with "Other"', async () => {
+    await openSection('Job Preferences');
+    const choose = async (selector: string, value: string) => {
+      const select = root.querySelector<HTMLSelectElement>(selector)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    // Listed category, own position.
+    await choose('#rb-category', 'Driving & Delivery');
+    await choose('#rb-ptype', '__other__');
+    await type('#rb-ptype-other', 'Tow Truck Driver');
+    expect(previewText()).toContain('Tow Truck Driver');
+
+    // Own category: the position becomes a plain text box.
+    await choose('#rb-category', '__other__');
+    expect(root.querySelector('#rb-ptype-other')).toBeNull();
+    expect(root.querySelector('#rb-ptype')?.tagName).toBe('INPUT');
+    await type('#rb-category-other', 'Event Staffing');
+    await type('#rb-ptype', 'Usher');
+    expect(previewText()).toContain('Event Staffing · Usher');
+
+    // Fill sample goes back to the dropdowns.
+    await click('Fill sample');
+    expect(root.querySelector('#rb-category-other')).toBeNull();
+    expect(root.querySelector('#rb-ptype')?.tagName).toBe('SELECT');
+  });
+
   it('adds and removes work experience entries', async () => {
     await openSection('Work Experience');
     await click('+ Add work experience');
