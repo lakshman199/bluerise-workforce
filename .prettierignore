@@ -4,3 +4,5 @@ dist/
 coverage/
 package-lock.json
 *.tsbuildinfo
+# Design-tool mockups (template syntax, not plain HTML)
+docs/design/**/*.dc.html
