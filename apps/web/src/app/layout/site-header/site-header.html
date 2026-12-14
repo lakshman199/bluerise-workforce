@@ -41,6 +41,22 @@
         </nav>
 
         <div class="header__actions">
+          @if (signedIn()) {
+            <a
+              class="account-link"
+              routerLink="/account"
+              routerLinkActive="account-link--active"
+              ariaCurrentWhenActive="page"
+              (click)="closeMenu()"
+            >
+              <span class="account-link__avatar" aria-hidden="true">{{ initials() }}</span>
+              <span class="account-link__label">My account</span>
+            </a>
+          } @else {
+            <a class="account-link account-link--login" routerLink="/log-in" (click)="closeMenu()">
+              Log in
+            </a>
+          }
           <button
             #menuToggle
             type="button"

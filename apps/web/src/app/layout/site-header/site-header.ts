@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   type ElementRef,
+  inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
+import { AuthService } from '../../core/auth/auth.service';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import {
   PRIMARY_NAV,
@@ -34,6 +37,18 @@ export class SiteHeader {
   protected readonly utilityContactLabel = UTILITY_CONTACT_LABEL;
   protected readonly hasSocial = VERIFIED_SOCIAL_PROFILES.length > 0;
   protected readonly menuOpen = signal(false);
+
+  private readonly auth = inject(AuthService);
+  protected readonly signedIn = this.auth.isSignedIn;
+  /** Initials for the profile button, from the name given at sign-up, else the email. */
+  protected readonly initials = computed(() => {
+    const profile = this.auth.profile();
+    if (!profile) {
+      return '';
+    }
+    const fromName = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`;
+    return (fromName || profile.email.charAt(0)).toUpperCase();
+  });
 
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 

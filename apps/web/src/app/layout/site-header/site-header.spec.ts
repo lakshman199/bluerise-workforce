@@ -1,7 +1,9 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { computed, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import type { AccountProfile } from '../../core/auth/auth.models';
+import { AuthService } from '../../core/auth/auth.service';
 import { PRIMARY_NAV } from '../navigation';
 import { SiteHeader } from './site-header';
 
@@ -19,10 +21,20 @@ const STUB_ROUTES = [
   { path: 'design-system', children: [] },
 ];
 
+const profileState = signal<AccountProfile | null>(null);
+const authStub = {
+  profile: profileState.asReadonly(),
+  isSignedIn: computed(() => profileState() !== null),
+};
+
 async function renderAt(path: string) {
   TestBed.configureTestingModule({
     imports: [SiteHeader],
-    providers: [provideZonelessChangeDetection(), provideRouter(STUB_ROUTES)],
+    providers: [
+      provideZonelessChangeDetection(),
+      provideRouter(STUB_ROUTES),
+      { provide: AuthService, useValue: authStub },
+    ],
   });
 
   await TestBed.inject(Router).navigateByUrl(path);
@@ -197,5 +209,31 @@ describe('SiteHeader', () => {
     expect(text).not.toContain('linkedin.com');
     expect(text).not.toContain('facebook.com');
     expect(text).not.toContain('instagram.com');
+  });
+});
+
+describe('SiteHeader profile button', () => {
+  afterEach(() => profileState.set(null));
+
+  it('offers Log in to a visitor who is signed out', async () => {
+    const fixture = await renderAt('/');
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.account-link');
+    expect(link?.textContent?.trim()).toBe('Log in');
+    expect(link?.getAttribute('href')).toBe('/log-in');
+  });
+
+  it('shows initials and links to the account once signed in', async () => {
+    profileState.set({
+      email: 'ana@example.com',
+      firstName: 'Ana',
+      lastName: 'Lopez',
+      accountType: 'job_seeker',
+      companyName: '',
+      phone: '',
+    });
+    const fixture = await renderAt('/');
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.account-link');
+    expect(link?.getAttribute('href')).toBe('/account');
+    expect(link?.querySelector('.account-link__avatar')?.textContent?.trim()).toBe('AL');
   });
 });

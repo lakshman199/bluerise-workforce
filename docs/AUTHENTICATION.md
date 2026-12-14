@@ -1,0 +1,46 @@
+# Authentication
+
+Employers and job seekers create accounts on the website with Supabase Auth. Each email
+step uses a 6-digit code, never a link, so people stay on the site.
+
+## Flows
+
+| Page               | What happens                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `/sign-up`         | Account type (employer or job seeker), name, company name for employers, email and password.    |
+| `/verify-email`    | The 6-digit code from the sign-up email confirms the address and signs the person in.           |
+| `/log-in`          | Email and password. An unverified account is offered a new code.                                |
+| `/forgot-password` | A 6-digit code by email, then a new password. Supabase answers the same way for unknown emails. |
+| `/account`         | Signed-in only: shows the email and account type, edits name, company and phone, and logs out.  |
+
+The header shows **Log in** to signed-out visitors and the person's initials with **My
+account** once they are signed in. Every account page is `noIndex`.
+
+## Where things live
+
+- `apps/web/src/app/core/auth/`: the Supabase client token, `AuthService`, the guards
+  and the error messages shown to visitors.
+- `apps/web/src/app/features/auth/`: the five pages and their shared card styles.
+- Name, account type, company and phone are stored in the Supabase user's metadata.
+- The Supabase project URL and publishable key are in `apps/web/src/environments/`. The
+  publishable key is designed to ship in browser code. The secret key never goes into
+  the repository.
+
+## Supabase settings (dashboard)
+
+- Email provider on, sign-ups allowed, **Confirm email** on.
+- Passwords: at least 8 characters with lowercase, uppercase letters and digits. The
+  sign-up form checks the same rule.
+- Email OTP length 6, expiry 600 seconds.
+- URL configuration: the production site, `http://localhost:4310/**` and the Vercel
+  preview pattern are allowed redirect URLs.
+- Custom SMTP (Resend) sends the email; the **Confirm sign up** and **Reset password**
+  templates print `{{ .Token }}`. Until a company domain is verified in Resend, test
+  mail from `onboarding@resend.dev` reaches only the Resend account owner's address.
+
+## Not built yet
+
+- The NestJS API does not check Supabase tokens yet. The first private endpoint (for
+  example saving a resume) adds a guard that verifies the token against Supabase's
+  signing keys.
+- Phone verification by SMS.
