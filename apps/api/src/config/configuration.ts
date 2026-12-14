@@ -30,7 +30,13 @@ export interface RateLimitConfig {
   limit: number;
 }
 
+export interface AiConfig {
+  /** Null when no key is configured, which switches AI features off. */
+  anthropicApiKey: string | null;
+}
+
 export interface Configuration {
+  ai: AiConfig;
   app: AppConfig;
   database: DatabaseConfig;
   logging: LoggingConfig;
@@ -47,6 +53,9 @@ export function buildConfiguration(env: ValidatedEnvironment): Configuration {
   const isProductionLike = env.APP_ENV === 'production' || env.APP_ENV === 'staging';
 
   return {
+    ai: {
+      anthropicApiKey: env.ANTHROPIC_API_KEY ?? null,
+    },
     app: {
       environment: env.APP_ENV,
       name: env.APP_NAME,

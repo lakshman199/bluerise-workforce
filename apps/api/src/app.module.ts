@@ -11,6 +11,7 @@ import { ContactModule } from './contact/contact.module';
 import { HealthModule } from './health/health.module';
 import { JobSeekerModule } from './job-seeker/job-seeker.module';
 import { LoggerModule } from './logger/logger.module';
+import { ResumePitchModule } from './resume-pitch/resume-pitch.module';
 import { SupportModule } from './support/support.module';
 
 @Module({
@@ -33,6 +34,7 @@ import { SupportModule } from './support/support.module';
     HealthModule,
     ContactModule,
     JobSeekerModule,
+    ResumePitchModule,
     SupportModule,
   ],
   providers: [

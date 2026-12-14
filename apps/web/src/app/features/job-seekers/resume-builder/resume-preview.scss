@@ -1,0 +1,281 @@
+// The resume itself is a "paper" document: white, navy and blue as in the approved mockup,
+// so it reads the same on screen as it will when exported to PDF.
+:host {
+  display: block;
+
+  --paper-navy: #0b2a5b;
+  --paper-blue: var(--br-blue-600);
+  --paper-ink: #0f1e36;
+  --paper-text: #2a3b55;
+  --paper-muted: #5a6b85;
+  --paper-hint: #8a98ad;
+  --paper-rule: #dce4ef;
+}
+
+.preview {
+  overflow: hidden;
+  border-radius: var(--br-radius-xs);
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(11 42 91 / 14%);
+  color: var(--paper-ink);
+  font-family: var(--br-font-sans);
+}
+
+.preview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 1.625rem 1.75rem 1.25rem;
+  border-bottom: 3px solid var(--paper-navy);
+}
+
+.preview__photo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 6rem;
+  height: 6rem;
+  overflow: hidden;
+  border: 3px solid var(--br-blue-300);
+  border-radius: 50%;
+  background: var(--br-blue-100);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  span {
+    font-size: 2rem;
+    font-weight: var(--br-weight-bold);
+    color: var(--paper-blue);
+  }
+}
+
+.preview__who {
+  flex: 1 1 12.5rem;
+  min-width: 0;
+}
+
+.preview__name {
+  margin: 0;
+  font-family: var(--br-font-sans);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: var(--br-tracking-snug);
+  color: var(--paper-navy);
+  overflow-wrap: anywhere;
+}
+
+.preview__title {
+  margin: var(--br-space-1) 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: var(--br-weight-semibold);
+  color: var(--paper-blue);
+}
+
+.preview__contact {
+  margin: var(--br-space-2) 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  color: #44556f;
+}
+
+.preview__links {
+  margin: var(--br-space-1) 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  color: var(--paper-blue);
+}
+
+.preview__video {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.preview__media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--br-space-1);
+  margin: 0;
+
+  video {
+    display: block;
+    width: 10.5rem;
+    height: 6rem;
+    border-radius: 8px;
+    background: var(--paper-navy);
+    object-fit: cover;
+  }
+
+  figcaption {
+    font-size: 0.6875rem;
+    font-weight: var(--br-weight-semibold);
+    color: #44556f;
+  }
+}
+
+.preview__qr {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+
+  path {
+    fill: var(--paper-navy);
+  }
+}
+
+.preview__body {
+  padding: 0.375rem 1.75rem 1.5rem;
+}
+
+.preview__section {
+  padding-top: var(--br-space-4);
+
+  h3 {
+    margin: 0 0 var(--br-space-2);
+    padding-bottom: var(--br-space-1);
+    border-bottom: 1px solid var(--paper-rule);
+    font-family: var(--br-font-sans);
+    font-size: 0.8125rem;
+    font-weight: var(--br-weight-bold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-navy);
+  }
+}
+
+.preview__empty {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--paper-hint);
+}
+
+.preview__prefs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem var(--br-space-4);
+  margin: 0;
+  font-size: 0.8125rem;
+
+  div {
+    min-width: 0;
+  }
+
+  dt,
+  dd {
+    display: inline;
+    margin: 0;
+  }
+
+  dt {
+    margin-right: 0.3em;
+    color: var(--paper-muted);
+  }
+
+  dd {
+    font-weight: var(--br-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+}
+
+.preview__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--paper-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.preview__entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.preview__entry {
+  min-width: 0;
+}
+
+.preview__entry-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+
+  span {
+    flex: none;
+    font-size: var(--br-text-xs);
+    color: var(--paper-muted);
+  }
+}
+
+.preview__entry-head {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: var(--br-weight-bold);
+}
+
+.preview__entry-sub {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  color: var(--paper-muted);
+}
+
+.preview__entry-desc {
+  margin: var(--br-space-1) 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--paper-text);
+  white-space: pre-line;
+}
+
+.preview__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: var(--br-space-1) 0.625rem;
+    border-radius: var(--br-radius-full);
+    background: var(--br-blue-50);
+    color: var(--br-blue-800);
+    font-size: var(--br-text-xs);
+    font-weight: var(--br-weight-semibold);
+  }
+}
+
+.preview__logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  margin: 1.375rem 0 0;
+  padding-top: 0.625rem;
+  border-top: 1px solid #eef2f7;
+  font-size: 0.6875rem;
+  color: var(--paper-hint);
+
+  span {
+    font-size: 0.8125rem;
+    font-weight: var(--br-weight-bold);
+    color: var(--paper-navy);
+  }
+}

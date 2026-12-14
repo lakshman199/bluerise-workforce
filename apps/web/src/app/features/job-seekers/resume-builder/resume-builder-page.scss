@@ -1,0 +1,634 @@
+@use 'breakpoints' as bp;
+
+// The spec stacks the two columns below about 1100px wide.
+$stack-below: 1100px;
+
+:host {
+  display: block;
+}
+
+.builder {
+  background: var(--br-color-page);
+}
+
+// ---- Top bar ---------------------------------------------------------------------------
+
+.builder__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--br-space-4);
+  padding: var(--br-space-4) var(--br-gutter);
+  border-bottom: 1px solid var(--br-color-border);
+  background: var(--br-color-surface);
+}
+
+.builder__crumbs {
+  margin: 0 0 var(--br-space-1);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.builder__crumb-current {
+  margin-left: 0.3em;
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-color-text);
+}
+
+.builder__title {
+  margin: 0;
+  font-size: var(--br-text-2xl);
+}
+
+.builder__note {
+  max-width: 62ch;
+  margin: var(--br-space-1) 0 0;
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.builder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+}
+
+// Red even on hover, where the secondary button style would turn it dark.
+.builder__clear,
+.builder__clear:hover:not(:disabled) {
+  border-color: var(--br-danger-border);
+  color: var(--br-danger);
+}
+
+// ---- Two columns -----------------------------------------------------------------------
+
+// Each column scrolls on its own; the page itself does not scroll on wide screens.
+.builder__cols {
+  display: flex;
+  height: calc(100dvh - 7rem);
+  min-height: 36rem;
+
+  // Stacked: each column takes its natural height (a flex-basis would become a height).
+  @include bp.until($stack-below) {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+
+    > .builder__col {
+      flex: none;
+    }
+  }
+}
+
+.builder__col {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--br-space-4) var(--br-space-5) var(--br-space-10);
+
+  @include bp.until($stack-below) {
+    overflow: visible;
+    padding-inline: var(--br-gutter);
+  }
+}
+
+.builder__form {
+  display: flex;
+  flex: 1 1 32rem;
+  flex-direction: column;
+  gap: var(--br-space-3);
+}
+
+.builder__preview {
+  flex: 1 1 35rem;
+  background: var(--br-color-surface-sunken);
+}
+
+.builder__cols--preview .builder__preview {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.builder__preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+  margin-bottom: var(--br-space-3);
+}
+
+.builder__preview-label {
+  margin: 0;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-bold);
+  letter-spacing: var(--br-tracking-wide);
+  text-transform: uppercase;
+  color: var(--br-color-text-muted);
+}
+
+.builder__preview-template {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-success);
+
+  span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--br-success);
+  }
+}
+
+// ---- Accordion sections ----------------------------------------------------------------
+
+// flex: none keeps sections at full height when several are open (bug fixed in the mockup).
+.builder__section {
+  flex: none;
+  overflow: hidden;
+  scroll-margin-top: var(--br-space-3);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-md);
+  background: var(--br-color-surface);
+}
+
+.builder__section-heading {
+  margin: 0;
+}
+
+.builder__section-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--br-space-3);
+  width: 100%;
+  min-height: var(--br-touch-target);
+  padding: var(--br-space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--br-color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--br-color-focus);
+    outline-offset: -3px;
+  }
+
+  &[aria-expanded='true'] .builder__chevron {
+    transform: rotate(180deg);
+    color: var(--br-color-primary);
+  }
+}
+
+.builder__section-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--br-color-primary-surface);
+  color: var(--br-color-primary);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-bold);
+}
+
+.builder__section-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.builder__section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-2);
+  font-size: var(--br-text-base);
+  font-weight: var(--br-weight-bold);
+}
+
+.builder__count {
+  padding: 2px var(--br-space-2);
+  border-radius: var(--br-radius-full);
+  background: var(--br-color-surface-muted);
+  color: var(--br-color-text-muted);
+  font-size: var(--br-text-xs);
+  font-weight: var(--br-weight-semibold);
+}
+
+.builder__section-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-regular);
+  color: var(--br-color-text-muted);
+}
+
+.builder__chevron {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--br-color-text-muted);
+}
+
+.builder__panel {
+  padding: var(--br-space-4) var(--br-space-4) var(--br-space-5);
+  border-top: 1px solid var(--br-color-border);
+}
+
+// ---- Fields ----------------------------------------------------------------------------
+
+.builder__grid {
+  display: grid;
+  gap: var(--br-space-3);
+
+  @include bp.from(bp.$bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.builder__grid--wide-first {
+  @include bp.from(bp.$bp-sm) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
+}
+
+.builder__full {
+  grid-column: 1 / -1;
+}
+
+.builder__missing {
+  margin: var(--br-space-3) 0 0;
+}
+
+.builder__sublabel {
+  margin: var(--br-space-4) 0 var(--br-space-2);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+}
+
+.builder__check {
+  margin-top: var(--br-space-3);
+}
+
+// Segmented buttons (work mode, Annual/Hourly): pressed state is aria-pressed, not colour alone.
+.builder__segments {
+  display: flex;
+  gap: var(--br-space-1);
+  padding: var(--br-space-1);
+  border-radius: var(--br-radius-sm);
+  background: var(--br-color-surface-muted);
+}
+
+.builder__segments--four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include bp.from(bp.$bp-sm) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.builder__segment {
+  min-height: 2.4rem;
+  padding: 0 var(--br-space-4);
+  border: 0;
+  border-radius: var(--br-radius-xs);
+  background: transparent;
+  color: var(--br-color-text-muted);
+  font: inherit;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-bold);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--br-color-text);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--br-color-primary);
+    color: #fff;
+  }
+}
+
+.builder__salary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-3);
+}
+
+// Same "$" prefix as the talent-pool form's pay field.
+.builder__money {
+  position: relative;
+  width: 8rem;
+
+  &::before {
+    content: '$';
+    position: absolute;
+    left: var(--br-space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--br-color-text-muted);
+    pointer-events: none;
+  }
+
+  .br-input {
+    padding-left: var(--br-space-8);
+  }
+}
+
+.builder__to {
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-color-text-muted);
+}
+
+// ---- Digital profile -------------------------------------------------------------------
+
+.builder__uploads {
+  display: grid;
+  gap: var(--br-space-4);
+
+  @include bp.from(bp.$bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.builder__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--br-space-2);
+  min-width: 0;
+  padding: var(--br-space-4);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-sm);
+  background: var(--br-color-surface-sunken);
+
+  .br-hint {
+    margin: 0;
+  }
+}
+
+.builder__box-title {
+  margin: 0;
+  font-weight: var(--br-weight-bold);
+}
+
+.builder__file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-2);
+}
+
+// A styled label opens the file picker; the real input stays focusable for keyboards.
+.builder__file {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
+}
+
+.builder__file-note {
+  margin: 0;
+  font-size: var(--br-text-xs);
+  color: var(--br-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.builder__file-note--ok {
+  color: var(--br-success);
+}
+
+.builder__file-note--warn {
+  color: var(--br-danger);
+}
+
+.builder__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--br-color-primary-surface);
+  color: var(--br-color-primary);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+}
+
+.builder__prefs {
+  display: grid;
+  gap: var(--br-space-2);
+
+  @include bp.from(bp.$bp-sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.builder__pref {
+  padding: var(--br-space-3);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-sm);
+  font-size: var(--br-text-sm);
+}
+
+// ---- Repeatable items ------------------------------------------------------------------
+
+.builder__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--br-space-3);
+}
+
+.builder__item {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: var(--br-space-4);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-sm);
+  background: var(--br-color-surface-sunken);
+}
+
+.builder__item-head {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--br-space-3);
+  padding: 0;
+  font-size: var(--br-text-xs);
+  font-weight: var(--br-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--br-color-text-muted);
+}
+
+.builder__remove,
+.builder__skill-remove {
+  border: 0;
+  border-radius: var(--br-radius-xs);
+  background: transparent;
+  color: var(--br-danger);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--br-danger-surface);
+  }
+}
+
+.builder__remove {
+  position: absolute;
+  top: var(--br-space-2);
+  right: var(--br-space-2);
+  min-height: 2rem;
+  padding: 0 var(--br-space-2);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+}
+
+.builder__add {
+  align-self: flex-start;
+}
+
+// ---- Skills ----------------------------------------------------------------------------
+
+.builder__skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--br-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.builder__skill {
+  display: flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  padding: var(--br-space-1) var(--br-space-1) var(--br-space-1) var(--br-space-3);
+  border: 1px solid var(--br-color-primary-border);
+  border-radius: var(--br-radius-xs);
+  background: var(--br-color-primary-surface);
+}
+
+.builder__skill-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-blue-800);
+  overflow-wrap: anywhere;
+}
+
+.builder__skill-level {
+  width: 9rem;
+  min-height: 2.25rem;
+  padding-block: 0;
+  font-size: var(--br-text-sm);
+}
+
+.builder__skill-remove {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.25rem;
+}
+
+.builder__custom {
+  display: flex;
+  gap: var(--br-space-2);
+  margin-top: var(--br-space-3);
+
+  .br-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.builder__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+}
+
+.builder__suggestions {
+  margin-top: var(--br-space-3);
+}
+
+.builder__cat,
+.builder__suggestion {
+  min-height: 2.25rem;
+  padding: 0 var(--br-space-3);
+  border-radius: var(--br-radius-full);
+  font: inherit;
+  font-size: var(--br-text-sm);
+  cursor: pointer;
+}
+
+.builder__cat {
+  border: 1px solid var(--br-color-border-strong);
+  background: var(--br-color-surface);
+  color: var(--br-color-text);
+  font-weight: var(--br-weight-semibold);
+
+  &:hover {
+    border-color: var(--br-color-primary);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--br-color-cta);
+    background: var(--br-color-cta);
+    color: var(--br-color-text-inverse);
+  }
+}
+
+.builder__suggestion {
+  border: 1px dashed var(--br-blue-300);
+  background: var(--br-color-surface);
+  color: var(--br-blue-800);
+
+  &:hover:not(:disabled) {
+    border-style: solid;
+  }
+
+  &:disabled {
+    color: var(--br-color-text-subtle);
+    cursor: default;
+  }
+}
+
+// One visible keyboard focus ring for every custom control on the page.
+.builder__segment:focus-visible,
+.builder__file:focus-within,
+.builder__remove:focus-visible,
+.builder__skill-remove:focus-visible,
+.builder__cat:focus-visible,
+.builder__suggestion:focus-visible {
+  outline: 3px solid var(--br-color-focus);
+  outline-offset: 2px;
+}

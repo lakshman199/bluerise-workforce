@@ -21,6 +21,7 @@ describe('public route SEO', () => {
       'contact',
       'cost-calculator',
       'job-seekers/apply',
+      'job-seekers/resume-builder',
     ];
     const titles = paths.map((path) => seoFor(path)?.title);
     const descriptions = paths.map((path) => seoFor(path)?.description);

@@ -1,0 +1,74 @@
+<div class="pitch">
+  <div class="pitch__head">
+    <div>
+      <p class="pitch__title" id="rb-pitch-label">Your 90-second pitch</p>
+      <p class="br-hint">
+        What you will say in your video. It scrolls over the camera while you record.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="br-button br-button--primary br-button--sm"
+      [disabled]="writing() || !hasEnoughDetails()"
+      [attr.aria-describedby]="'rb-pitch-ai-note'"
+      (click)="writeWithAi()"
+    >
+      {{ writing() ? 'Writing…' : resume().pitch ? 'Rewrite with AI' : 'Write my pitch with AI' }}
+    </button>
+  </div>
+
+  <p class="pitch__note" id="rb-pitch-ai-note">
+    @if (hasEnoughDetails()) {
+      AI writing sends your answers from sections 1 to 8 to Claude, an AI service from Anthropic.
+      Your email, phone, links, salary and references are not sent. Nothing is saved.
+    } @else {
+      Fill in sections 1 to 8 first, so the AI has something to write about.
+    }
+  </p>
+
+  <div aria-live="polite">
+    @if (source() !== 'you' && resume().pitch) {
+      <p class="pitch__badge">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"
+            stroke-linejoin="round"
+          />
+        </svg>
+        @if (source() === 'ai') {
+          Written by AI ({{ aiModel() }}). Read it through and change anything that is not true
+          before you record.
+        } @else {
+          Written by AI, edited by you.
+        }
+      </p>
+    }
+    @if (error()) {
+      <p class="br-error-text pitch__error" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <textarea
+    class="br-textarea pitch__text"
+    rows="8"
+    maxlength="3000"
+    aria-labelledby="rb-pitch-label"
+    aria-describedby="rb-pitch-length"
+    placeholder="Hi, I'm … I have … years of experience in …"
+    [value]="resume().pitch"
+    [attr.aria-busy]="writing()"
+    (input)="onInput($event)"
+  ></textarea>
+  <p class="pitch__length" id="rb-pitch-length" [class.pitch__length--long]="seconds() > 95">
+    {{ words() }} words · about {{ seconds() }} seconds to read aloud
+    @if (seconds() > 95) {
+      (aim for about 90 seconds)
+    }
+  </p>
+</div>

@@ -1,0 +1,957 @@
+<article class="builder">
+  <header class="builder__bar">
+    <div class="builder__bar-text">
+      <nav aria-label="Breadcrumb">
+        <p class="builder__crumbs">
+          My Resumes
+          <span aria-hidden="true">›</span>
+          <span class="builder__crumb-current">Create New Resume</span>
+        </p>
+      </nav>
+      <h1 class="builder__title">Resume Builder</h1>
+      <p class="builder__note">{{ notSavedNote }}</p>
+    </div>
+    <div class="builder__actions">
+      <button
+        type="button"
+        class="br-button br-button--secondary br-button--sm"
+        (click)="fillSample()"
+      >
+        Fill sample
+      </button>
+      <button
+        type="button"
+        class="br-button br-button--secondary br-button--sm builder__clear"
+        (click)="clearAll()"
+      >
+        Clear all
+      </button>
+      <button
+        type="button"
+        class="br-button br-button--sm"
+        [class.br-button--primary]="previewOnly()"
+        [class.br-button--secondary]="!previewOnly()"
+        [attr.aria-pressed]="previewOnly()"
+        (click)="togglePreview()"
+      >
+        {{ previewOnly() ? 'Back to editor' : 'Preview Mode' }}
+      </button>
+    </div>
+  </header>
+
+  <ng-template #required>
+    <span class="br-label__required" aria-hidden="true">*</span>
+    <span class="br-sr-only">(required)</span>
+  </ng-template>
+
+  <div class="builder__cols" [class.builder__cols--preview]="previewOnly()">
+    @if (!previewOnly()) {
+      <div class="builder__col builder__form" aria-label="Resume form" role="region">
+        @for (section of sections; track section.id; let n = $index) {
+          <section class="builder__section" [id]="'rb-sec-' + section.id">
+            <h2 class="builder__section-heading">
+              <button
+                type="button"
+                class="builder__section-toggle"
+                [attr.aria-expanded]="isOpen(section.id)"
+                [attr.aria-controls]="'rb-panel-' + section.id"
+                (click)="toggleSection(section.id)"
+              >
+                <span class="builder__section-num" aria-hidden="true">{{ n + 1 }}</span>
+                <span class="builder__section-text">
+                  <span class="builder__section-title">
+                    {{ section.title }}
+                    @if (counts()[section.id] !== undefined) {
+                      <span class="builder__count">
+                        {{ counts()[section.id] }}
+                        {{ counts()[section.id] === 1 ? 'item' : 'items' }}
+                      </span>
+                    }
+                  </span>
+                  <span class="builder__section-sub">{{ section.sub }}</span>
+                </span>
+                <svg
+                  class="builder__chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </h2>
+
+            @if (isOpen(section.id)) {
+              <div class="builder__panel" [id]="'rb-panel-' + section.id">
+                @switch (section.id) {
+                  @case ('personal') {
+                    <div class="builder__grid">
+                      <div class="br-field">
+                        <label class="br-label" for="rb-first">
+                          First name
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <input
+                          id="rb-first"
+                          class="br-input"
+                          autocomplete="given-name"
+                          maxlength="80"
+                          [value]="resume().first"
+                          (input)="setText('first', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-last">
+                          Last name
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <input
+                          id="rb-last"
+                          class="br-input"
+                          autocomplete="family-name"
+                          maxlength="80"
+                          [value]="resume().last"
+                          (input)="setText('last', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-title">Professional title</label>
+                        <input
+                          id="rb-title"
+                          class="br-input"
+                          maxlength="80"
+                          placeholder="e.g. Shift Supervisor"
+                          [value]="resume().title"
+                          (input)="setText('title', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-years">Years of experience</label>
+                        <input
+                          id="rb-years"
+                          class="br-input"
+                          inputmode="numeric"
+                          maxlength="2"
+                          placeholder="0"
+                          [value]="resume().years"
+                          (input)="setDigits('years', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-email">
+                          Email
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <input
+                          id="rb-email"
+                          class="br-input"
+                          type="email"
+                          autocomplete="email"
+                          maxlength="254"
+                          placeholder="you@email.com"
+                          [value]="resume().email"
+                          (input)="setText('email', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-phone">
+                          Phone
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <input
+                          id="rb-phone"
+                          class="br-input"
+                          type="tel"
+                          autocomplete="tel"
+                          maxlength="32"
+                          placeholder="(201) 555-0100"
+                          [value]="resume().phone"
+                          (input)="setText('phone', $event)"
+                        />
+                      </div>
+                      <div class="br-field builder__full">
+                        <label class="br-label" for="rb-location">
+                          Location
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <input
+                          id="rb-location"
+                          class="br-input"
+                          autocomplete="address-level2"
+                          maxlength="80"
+                          placeholder="City, State"
+                          [value]="resume().location"
+                          (input)="setText('location', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-linkedin">LinkedIn</label>
+                        <input
+                          id="rb-linkedin"
+                          class="br-input"
+                          maxlength="120"
+                          placeholder="linkedin.com/in/yourname"
+                          [value]="resume().linkedin"
+                          (input)="setText('linkedin', $event)"
+                        />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-github">GitHub</label>
+                        <input
+                          id="rb-github"
+                          class="br-input"
+                          maxlength="120"
+                          placeholder="github.com/yourname"
+                          [value]="resume().github"
+                          (input)="setText('github', $event)"
+                        />
+                      </div>
+                      <div class="br-field builder__full">
+                        <label class="br-label" for="rb-portfolio">Portfolio website</label>
+                        <input
+                          id="rb-portfolio"
+                          class="br-input"
+                          maxlength="120"
+                          placeholder="yourname.com"
+                          [value]="resume().portfolio"
+                          (input)="setText('portfolio', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div aria-live="polite">
+                      @if (missing().length) {
+                        <p class="br-error-text builder__missing">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v6M12 16h.01" stroke-linecap="round" />
+                          </svg>
+                          Please complete all required fields ({{ missing().join(', ') }})
+                        </p>
+                      }
+                    </div>
+                  }
+
+                  @case ('prefs') {
+                    <div class="builder__grid">
+                      <div class="br-field">
+                        <label class="br-label" for="rb-category">Job category</label>
+                        <select
+                          id="rb-category"
+                          class="br-select"
+                          (change)="setText('category', $event)"
+                        >
+                          <option value="" [selected]="!resume().category">
+                            Select a category…
+                          </option>
+                          @for (group of categoryGroups; track group.label) {
+                            <optgroup [label]="group.label">
+                              @for (option of group.options; track option) {
+                                <option [value]="option" [selected]="resume().category === option">
+                                  {{ option }}
+                                </option>
+                              }
+                            </optgroup>
+                          }
+                        </select>
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-ptype">Desired position type</label>
+                        <input
+                          id="rb-ptype"
+                          class="br-input"
+                          maxlength="80"
+                          placeholder="Type a position"
+                          [value]="resume().positionType"
+                          (input)="setText('positionType', $event)"
+                        />
+                      </div>
+                    </div>
+
+                    <p class="builder__sublabel" id="rb-modes-label">
+                      Desired work mode (pick all that fit)
+                    </p>
+                    <div
+                      class="builder__segments builder__segments--four"
+                      role="group"
+                      aria-labelledby="rb-modes-label"
+                    >
+                      @for (mode of workModes; track mode) {
+                        <button
+                          type="button"
+                          class="builder__segment"
+                          [attr.aria-pressed]="resume().modes.includes(mode)"
+                          (click)="toggleMode(mode)"
+                        >
+                          {{ mode }}
+                        </button>
+                      }
+                    </div>
+
+                    <p class="builder__sublabel" id="rb-salary-label">Target salary (optional)</p>
+                    <div class="builder__salary">
+                      <div class="builder__segments" role="group" aria-label="Salary period">
+                        <button
+                          type="button"
+                          class="builder__segment"
+                          [attr.aria-pressed]="resume().salaryUnit === 'year'"
+                          (click)="setSalaryUnit('year')"
+                        >
+                          Annual
+                        </button>
+                        <button
+                          type="button"
+                          class="builder__segment"
+                          [attr.aria-pressed]="resume().salaryUnit === 'hour'"
+                          (click)="setSalaryUnit('hour')"
+                        >
+                          Hourly
+                        </button>
+                      </div>
+                      <div class="builder__money">
+                        <input
+                          class="br-input"
+                          inputmode="numeric"
+                          aria-label="Salary from, in dollars"
+                          placeholder="from"
+                          [value]="resume().salaryMin"
+                          (input)="setDigits('salaryMin', $event)"
+                        />
+                      </div>
+                      <span class="builder__to">to</span>
+                      <div class="builder__money">
+                        <input
+                          class="br-input"
+                          inputmode="numeric"
+                          aria-label="Salary to, in dollars"
+                          placeholder="to"
+                          [value]="resume().salaryMax"
+                          (input)="setDigits('salaryMax', $event)"
+                        />
+                      </div>
+                    </div>
+
+                    <label class="br-checkbox builder__check">
+                      <input
+                        type="checkbox"
+                        [checked]="resume().relocate"
+                        (change)="setFlag('relocate', $event)"
+                      />
+                      <span>Willing to relocate</span>
+                    </label>
+                  }
+
+                  @case ('digital') {
+                    <div class="builder__uploads">
+                      <div class="builder__box">
+                        <p class="builder__box-title">90-second video introduction</p>
+                        <p class="br-hint">
+                          Upload your video or paste a YouTube, Vimeo or Loom link. It shows on the
+                          right side of your resume.
+                        </p>
+                        <div class="builder__file-row">
+                          <label class="br-button br-button--secondary br-button--sm builder__file">
+                            Upload video
+                            <input
+                              type="file"
+                              accept="video/mp4,video/quicktime,video/*"
+                              (change)="onVideo($event)"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            class="br-button br-button--secondary br-button--sm"
+                            (click)="openRecorder($event)"
+                          >
+                            Record video
+                          </button>
+                          @if (videoUrl()) {
+                            <button
+                              type="button"
+                              class="br-button br-button--ghost br-button--sm"
+                              (click)="removeVideo()"
+                            >
+                              Remove video
+                            </button>
+                          }
+                        </div>
+                        <p
+                          class="builder__file-note"
+                          [class.builder__file-note--warn]="videoWarn()"
+                          [class.builder__file-note--ok]="videoUrl() && !videoWarn()"
+                          aria-live="polite"
+                        >
+                          {{ videoNote() || 'MP4 or MOV, about 90 seconds, up to 100 MB' }}
+                        </p>
+                        <div class="br-field">
+                          <label class="br-label" for="rb-video-link">Or paste a link</label>
+                          <input
+                            id="rb-video-link"
+                            class="br-input"
+                            type="url"
+                            maxlength="300"
+                            placeholder="https://youtube.com/…"
+                            [value]="resume().videoLink"
+                            (input)="setText('videoLink', $event)"
+                          />
+                        </div>
+                        <p
+                          class="builder__file-note"
+                          [class.builder__file-note--ok]="hasVideoLink()"
+                        >
+                          {{
+                            hasVideoLink()
+                              ? 'QR code ready, shown next to your name'
+                              : 'No video link added yet'
+                          }}
+                        </p>
+                      </div>
+
+                      <div class="builder__box">
+                        <p class="builder__box-title">Profile photo</p>
+                        <p class="br-hint">
+                          Face clearly visible, plain background. JPG or PNG, max 5 MB.
+                        </p>
+                        <div class="builder__file-row">
+                          <div class="builder__avatar">
+                            @if (photo()) {
+                              <img [src]="photo()" alt="Your photo" />
+                            } @else {
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                              >
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                              </svg>
+                            }
+                          </div>
+                          <label class="br-button br-button--secondary br-button--sm builder__file">
+                            Upload photo
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png"
+                              (change)="onPhoto($event)"
+                            />
+                          </label>
+                          @if (photo()) {
+                            <button
+                              type="button"
+                              class="br-button br-button--ghost br-button--sm"
+                              (click)="removePhoto()"
+                            >
+                              Remove photo
+                            </button>
+                          }
+                        </div>
+                        <p
+                          class="builder__file-note"
+                          [class.builder__file-note--warn]="photoError()"
+                          aria-live="polite"
+                        >
+                          {{ photoNote() || 'No photo uploaded yet' }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <br-pitch-box [resume]="resume()" (pitchChange)="setPitch($event)" />
+
+                    <p class="builder__sublabel">Display preferences</p>
+                    <div class="builder__prefs">
+                      <label class="br-checkbox builder__pref">
+                        <input
+                          type="checkbox"
+                          [checked]="resume().showPhoto"
+                          (change)="setFlag('showPhoto', $event)"
+                        />
+                        <span>
+                          <strong>Profile photo</strong>
+                          <br />
+                          Show on resume
+                        </span>
+                      </label>
+                      <label class="br-checkbox builder__pref">
+                        <input
+                          type="checkbox"
+                          [checked]="resume().showVideo"
+                          (change)="setFlag('showVideo', $event)"
+                        />
+                        <span>
+                          <strong>Video intro</strong>
+                          <br />
+                          Right side of header
+                        </span>
+                      </label>
+                      <label class="br-checkbox builder__pref">
+                        <input
+                          type="checkbox"
+                          [checked]="resume().showLogo"
+                          (change)="setFlag('showLogo', $event)"
+                        />
+                        <span>
+                          <strong>BlueRise logo</strong>
+                          <br />
+                          At the bottom
+                        </span>
+                      </label>
+                    </div>
+                  }
+
+                  @case ('summary') {
+                    <div class="br-field">
+                      <label class="br-label" for="rb-summary">Summary</label>
+                      <textarea
+                        id="rb-summary"
+                        class="br-textarea"
+                        rows="4"
+                        maxlength="1200"
+                        placeholder="2–3 sentences about your experience, strengths and the job you want"
+                        [value]="resume().summary"
+                        (input)="setText('summary', $event)"
+                      ></textarea>
+                    </div>
+                  }
+
+                  @case ('work') {
+                    <div class="builder__items">
+                      @for (job of resume().jobs; track job.id; let i = $index) {
+                        <fieldset class="builder__item">
+                          <legend class="builder__item-head">
+                            <span>Job {{ i + 1 }}</span>
+                          </legend>
+                          <button
+                            type="button"
+                            class="builder__remove"
+                            (click)="removeItem('jobs', i)"
+                          >
+                            Remove
+                            <span class="br-sr-only">job {{ i + 1 }}</span>
+                          </button>
+                          <div class="builder__grid">
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-job-' + job.id + '-title'">
+                                Job title
+                              </label>
+                              <input
+                                [id]="'rb-job-' + job.id + '-title'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="job.title"
+                                (input)="setItem('jobs', i, 'title', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-job-' + job.id + '-company'">
+                                Company
+                              </label>
+                              <input
+                                [id]="'rb-job-' + job.id + '-company'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="job.company"
+                                (input)="setItem('jobs', i, 'company', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-job-' + job.id + '-place'">
+                                Location
+                              </label>
+                              <input
+                                [id]="'rb-job-' + job.id + '-place'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="job.place"
+                                (input)="setItem('jobs', i, 'place', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-job-' + job.id + '-dates'">
+                                Dates
+                              </label>
+                              <input
+                                [id]="'rb-job-' + job.id + '-dates'"
+                                class="br-input"
+                                maxlength="40"
+                                placeholder="2021 – Present"
+                                [value]="job.dates"
+                                (input)="setItem('jobs', i, 'dates', $event)"
+                              />
+                            </div>
+                            <div class="br-field builder__full">
+                              <label class="br-label" [for]="'rb-job-' + job.id + '-desc'">
+                                What you did
+                              </label>
+                              <textarea
+                                [id]="'rb-job-' + job.id + '-desc'"
+                                class="br-textarea"
+                                rows="2"
+                                maxlength="800"
+                                [value]="job.desc"
+                                (input)="setItem('jobs', i, 'desc', $event)"
+                              ></textarea>
+                            </div>
+                          </div>
+                        </fieldset>
+                      }
+                      <button
+                        type="button"
+                        class="br-button br-button--secondary br-button--sm builder__add"
+                        (click)="addItem('jobs')"
+                      >
+                        + Add work experience
+                      </button>
+                    </div>
+                  }
+
+                  @case ('edu') {
+                    <div class="builder__items">
+                      @for (ed of resume().education; track ed.id; let i = $index) {
+                        <fieldset class="builder__item">
+                          <legend class="builder__item-head">
+                            <span>Education {{ i + 1 }}</span>
+                          </legend>
+                          <button
+                            type="button"
+                            class="builder__remove"
+                            (click)="removeItem('education', i)"
+                          >
+                            Remove
+                            <span class="br-sr-only">education {{ i + 1 }}</span>
+                          </button>
+                          <div class="builder__grid">
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-edu-' + ed.id + '-school'">
+                                School or college
+                              </label>
+                              <input
+                                [id]="'rb-edu-' + ed.id + '-school'"
+                                class="br-input"
+                                maxlength="100"
+                                [value]="ed.school"
+                                (input)="setItem('education', i, 'school', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-edu-' + ed.id + '-degree'">
+                                Degree or program
+                              </label>
+                              <input
+                                [id]="'rb-edu-' + ed.id + '-degree'"
+                                class="br-input"
+                                maxlength="100"
+                                [value]="ed.degree"
+                                (input)="setItem('education', i, 'degree', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-edu-' + ed.id + '-place'">
+                                Location
+                              </label>
+                              <input
+                                [id]="'rb-edu-' + ed.id + '-place'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="ed.place"
+                                (input)="setItem('education', i, 'place', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-edu-' + ed.id + '-year'">
+                                Year finished
+                              </label>
+                              <input
+                                [id]="'rb-edu-' + ed.id + '-year'"
+                                class="br-input"
+                                maxlength="20"
+                                [value]="ed.year"
+                                (input)="setItem('education', i, 'year', $event)"
+                              />
+                            </div>
+                          </div>
+                        </fieldset>
+                      }
+                      <button
+                        type="button"
+                        class="br-button br-button--secondary br-button--sm builder__add"
+                        (click)="addItem('education')"
+                      >
+                        + Add education
+                      </button>
+                    </div>
+                  }
+
+                  @case ('skills') {
+                    <label class="br-checkbox builder__check">
+                      <input
+                        type="checkbox"
+                        [checked]="resume().showLevels"
+                        (change)="setFlag('showLevels', $event)"
+                      />
+                      <span>
+                        Show skill level on resume (Beginner → Intermediate → Advanced → Expert)
+                      </span>
+                    </label>
+
+                    <p class="builder__sublabel">Your skills</p>
+                    @if (!resume().skills.length) {
+                      <p class="br-hint">No skills yet. Tap a suggestion below or add your own.</p>
+                    }
+                    <ul class="builder__skills">
+                      @for (skill of resume().skills; track skill.name; let i = $index) {
+                        <li class="builder__skill">
+                          <span class="builder__skill-name">{{ skill.name }}</span>
+                          <select
+                            class="br-select builder__skill-level"
+                            [attr.aria-label]="'Level for ' + skill.name"
+                            (change)="setSkillLevel(i, $event)"
+                          >
+                            @for (level of skillLevels; track level) {
+                              <option [value]="level" [selected]="skill.level === level">
+                                {{ level }}
+                              </option>
+                            }
+                          </select>
+                          <button
+                            type="button"
+                            class="builder__skill-remove"
+                            [attr.aria-label]="'Remove ' + skill.name"
+                            (click)="removeSkill(i)"
+                          >
+                            ×
+                          </button>
+                        </li>
+                      }
+                    </ul>
+
+                    <div class="builder__custom">
+                      <input
+                        class="br-input"
+                        aria-label="Add your own skill"
+                        maxlength="60"
+                        placeholder="Add your own skill and press Enter"
+                        [value]="customSkill()"
+                        (input)="onCustomSkillInput($event)"
+                        (keydown.enter)="addCustomSkill($event)"
+                      />
+                      <button
+                        type="button"
+                        class="br-button br-button--secondary br-button--sm"
+                        (click)="addCustomSkill()"
+                      >
+                        Add
+                      </button>
+                    </div>
+
+                    <p class="builder__sublabel" id="rb-suggest-label">Suggestions</p>
+                    <div class="builder__chips" role="group" aria-labelledby="rb-suggest-label">
+                      @for (cat of skillSuggestions; track cat.label) {
+                        <button
+                          type="button"
+                          class="builder__cat"
+                          [attr.aria-pressed]="skillCategory() === cat.label"
+                          (click)="skillCategory.set(cat.label)"
+                        >
+                          {{ cat.label }} · {{ cat.skills.length }}
+                        </button>
+                      }
+                    </div>
+                    <div class="builder__chips builder__suggestions">
+                      @for (name of activeSuggestions(); track name) {
+                        <button
+                          type="button"
+                          class="builder__suggestion"
+                          [disabled]="hasSkill(name)"
+                          (click)="addSkill(name)"
+                        >
+                          <span aria-hidden="true">{{ hasSkill(name) ? '✓' : '+' }}</span>
+                          {{ name }}
+                          @if (hasSkill(name)) {
+                            <span class="br-sr-only">(added)</span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+
+                  @case ('ach') {
+                    <div class="builder__items">
+                      @for (ac of resume().achievements; track ac.id; let i = $index) {
+                        <fieldset class="builder__item">
+                          <legend class="builder__item-head">
+                            <span>Achievement {{ i + 1 }}</span>
+                          </legend>
+                          <button
+                            type="button"
+                            class="builder__remove"
+                            (click)="removeItem('achievements', i)"
+                          >
+                            Remove
+                            <span class="br-sr-only">achievement {{ i + 1 }}</span>
+                          </button>
+                          <div class="builder__grid builder__grid--wide-first">
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ach-' + ac.id + '-title'">
+                                Title
+                              </label>
+                              <input
+                                [id]="'rb-ach-' + ac.id + '-title'"
+                                class="br-input"
+                                maxlength="100"
+                                placeholder="e.g. Employee of the Month"
+                                [value]="ac.title"
+                                (input)="setItem('achievements', i, 'title', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ach-' + ac.id + '-year'">
+                                Year
+                              </label>
+                              <input
+                                [id]="'rb-ach-' + ac.id + '-year'"
+                                class="br-input"
+                                maxlength="20"
+                                [value]="ac.year"
+                                (input)="setItem('achievements', i, 'year', $event)"
+                              />
+                            </div>
+                            <div class="br-field builder__full">
+                              <label class="br-label" [for]="'rb-ach-' + ac.id + '-desc'">
+                                Details (optional)
+                              </label>
+                              <input
+                                [id]="'rb-ach-' + ac.id + '-desc'"
+                                class="br-input"
+                                maxlength="200"
+                                [value]="ac.desc"
+                                (input)="setItem('achievements', i, 'desc', $event)"
+                              />
+                            </div>
+                          </div>
+                        </fieldset>
+                      }
+                      <button
+                        type="button"
+                        class="br-button br-button--secondary br-button--sm builder__add"
+                        (click)="addItem('achievements')"
+                      >
+                        + Add achievement
+                      </button>
+                    </div>
+                  }
+
+                  @case ('refs') {
+                    <div class="builder__items">
+                      @for (rf of resume().references; track rf.id; let i = $index) {
+                        <fieldset class="builder__item">
+                          <legend class="builder__item-head">
+                            <span>Reference {{ i + 1 }}</span>
+                          </legend>
+                          <button
+                            type="button"
+                            class="builder__remove"
+                            (click)="removeItem('references', i)"
+                          >
+                            Remove
+                            <span class="br-sr-only">reference {{ i + 1 }}</span>
+                          </button>
+                          <div class="builder__grid">
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ref-' + rf.id + '-name'">
+                                Name
+                              </label>
+                              <input
+                                [id]="'rb-ref-' + rf.id + '-name'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="rf.name"
+                                (input)="setItem('references', i, 'name', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ref-' + rf.id + '-role'">
+                                Relationship
+                              </label>
+                              <input
+                                [id]="'rb-ref-' + rf.id + '-role'"
+                                class="br-input"
+                                maxlength="80"
+                                placeholder="e.g. Former manager"
+                                [value]="rf.role"
+                                (input)="setItem('references', i, 'role', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ref-' + rf.id + '-company'">
+                                Company
+                              </label>
+                              <input
+                                [id]="'rb-ref-' + rf.id + '-company'"
+                                class="br-input"
+                                maxlength="80"
+                                [value]="rf.company"
+                                (input)="setItem('references', i, 'company', $event)"
+                              />
+                            </div>
+                            <div class="br-field">
+                              <label class="br-label" [for]="'rb-ref-' + rf.id + '-contact'">
+                                Phone or email
+                              </label>
+                              <input
+                                [id]="'rb-ref-' + rf.id + '-contact'"
+                                class="br-input"
+                                maxlength="120"
+                                [value]="rf.contact"
+                                (input)="setItem('references', i, 'contact', $event)"
+                              />
+                            </div>
+                          </div>
+                        </fieldset>
+                      }
+                      <button
+                        type="button"
+                        class="br-button br-button--secondary br-button--sm builder__add"
+                        (click)="addItem('references')"
+                      >
+                        + Add reference
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    }
+
+    <div class="builder__col builder__preview" role="region" aria-label="Live preview">
+      <div class="builder__preview-bar">
+        <p class="builder__preview-label">Live preview</p>
+        <span class="builder__preview-template">
+          <span aria-hidden="true"></span>
+          BlueRise Classic
+        </span>
+      </div>
+      <br-resume-preview [resume]="resume()" [photo]="photo()" [videoUrl]="videoUrl()" />
+    </div>
+  </div>
+
+  @if (recorderOpen()) {
+    <br-video-recorder
+      [script]="resume().pitch"
+      (recorded)="onRecorded($event)"
+      (closed)="closeRecorder()"
+    />
+  }
+</article>
