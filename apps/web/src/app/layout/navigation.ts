@@ -1,7 +1,7 @@
 export interface NavItem {
   label: string;
   path: string;
-  /** Home is the only item that must match the path exactly. */
+  /** Match the path exactly (only needed for a link to "/"). */
   exact?: boolean;
 }
 
@@ -13,6 +13,10 @@ export interface FooterColumn {
 /**
  * Public header and footer navigation.
  *
+ * The top bar is kept short, in the style of avail.com: the logo is the way home (no
+ * "Home" link), and only Pricing and the main audiences sit in the header (Contact Us is in the footer and the top utility bar). About Us,
+ * Our Solutions, Benefits, Industries We Serve and Resources live in the footer.
+ *
  * Labels follow the approved content-site terminology. Paths are the Phase 2 public
  * routes. Development destinations (design system, live status, architecture, roadmap)
  * are deliberately absent: they are not public navigation.
@@ -22,15 +26,9 @@ export interface FooterColumn {
  * links that have no corresponding page.
  */
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { label: 'Home', path: '/', exact: true },
-  { label: 'About Us', path: '/about' },
+  { label: 'Pricing', path: '/cost-calculator' },
   { label: 'Employers', path: '/employers' },
   { label: 'Job Seekers', path: '/job-seekers' },
-  { label: 'Our Solutions', path: '/our-solutions' },
-  { label: 'Benefits', path: '/benefits' },
-  { label: 'Industries We Serve', path: '/industries' },
-  { label: 'Resources', path: '/resources' },
-  { label: 'Contact Us', path: '/contact' },
 ] as const;
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
@@ -38,6 +36,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     heading: 'Company',
     items: [
       { label: 'About Us', path: '/about' },
+      { label: 'Industries We Serve', path: '/industries' },
+      { label: 'Resources', path: '/resources' },
       { label: 'Inclusion', path: '/inclusion' },
       { label: 'Contact Us', path: '/contact' },
     ],

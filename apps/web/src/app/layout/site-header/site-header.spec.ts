@@ -15,6 +15,7 @@ const STUB_ROUTES = [
   { path: 'industries', children: [] },
   { path: 'resources', children: [] },
   { path: 'contact', children: [] },
+  { path: 'cost-calculator', children: [] },
   { path: 'design-system', children: [] },
 ];
 
@@ -43,18 +44,32 @@ function labelsOf(root: HTMLElement, selector: string): string[] {
 describe('SiteHeader', () => {
   const publicLabels = PRIMARY_NAV.map((item) => item.label);
 
-  it('includes Industries We Serve in desktop and mobile navigation', async () => {
+  it('keeps the top bar short: Pricing, Employers and Job Seekers only', async () => {
     const fixture = await renderAt('/');
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(labelsOf(root, '.nav__link')).toContain('Industries We Serve');
-    expect(root.querySelector('a.nav__link[href="/industries"]')).not.toBeNull();
+    expect(labelsOf(root, '.nav__link')).toEqual(['Pricing', 'Employers', 'Job Seekers']);
 
     root.querySelector<HTMLButtonElement>('button[aria-controls="mobile-menu"]')?.click();
     fixture.detectChanges();
 
-    expect(labelsOf(root, '.mobile-menu__link')).toContain('Industries We Serve');
-    expect(root.querySelector('a.mobile-menu__link[href="/industries"]')).not.toBeNull();
+    expect(labelsOf(root, '.mobile-menu__link')).toEqual([
+      'Pricing',
+      'Employers',
+      'Job Seekers',
+    ]);
+    for (const label of [
+      'Home',
+      'Contact Us',
+      'About Us',
+      'Our Solutions',
+      'Benefits',
+      'Industries We Serve',
+      'Resources',
+    ]) {
+      expect(labelsOf(root, '.nav__link')).not.toContain(label);
+      expect(labelsOf(root, '.mobile-menu__link')).not.toContain(label);
+    }
   });
 
   it('lists the approved public navigation and nothing from the development shell', async () => {
@@ -73,30 +88,27 @@ describe('SiteHeader', () => {
   });
 
   it('marks only the matching route link as the current page', async () => {
-    const fixture = await renderAt('/about');
+    const fixture = await renderAt('/employers');
     const root = fixture.nativeElement as HTMLElement;
 
     const active = Array.from(root.querySelectorAll('.nav__link--active'));
     expect(active.length).toBe(1);
-    expect(active[0]?.textContent?.trim()).toBe('About Us');
+    expect(active[0]?.textContent?.trim()).toBe('Employers');
     expect(active[0]?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('marks Home as current only on the home path', async () => {
+  it('marks no top link as current on the home page or on footer-only pages', async () => {
     const home = await renderAt('/');
     expect(
-      Array.from(
-        (home.nativeElement as HTMLElement).querySelectorAll('.nav__link--active'),
-      ).map((el) => el.textContent?.trim()),
-    ).toEqual(['Home']);
+      (home.nativeElement as HTMLElement).querySelectorAll('.nav__link--active').length,
+    ).toBe(0);
 
     TestBed.resetTestingModule();
 
     const about = await renderAt('/about');
-    const active = Array.from(
-      (about.nativeElement as HTMLElement).querySelectorAll('.nav__link--active'),
-    ).map((el) => el.textContent?.trim());
-    expect(active).not.toContain('Home');
+    expect(
+      (about.nativeElement as HTMLElement).querySelectorAll('.nav__link--active').length,
+    ).toBe(0);
   });
 
   it('does not treat the design-system route as a public current page', async () => {
@@ -177,9 +189,9 @@ describe('SiteHeader', () => {
     expect(text).not.toContain('Connect with us');
     expect(root.querySelector('.utility__connect')).toBeNull();
     expect(root.querySelector('br-social-links')).toBeNull();
-    expect(root.querySelector('a.utility__cta[href="/contact"]')?.textContent?.trim()).toBe(
-      'Contact Us',
-    );
+    expect(
+      root.querySelector('a.utility__cta[href="/contact"]')?.textContent?.trim(),
+    ).toBe('Contact Us');
     expect(text).not.toContain('012 3456 789');
     expect(text).not.toContain('Dubai');
     expect(text).not.toContain('linkedin.com');
