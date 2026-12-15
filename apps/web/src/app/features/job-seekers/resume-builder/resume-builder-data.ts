@@ -4,7 +4,7 @@
  * here is sent to the API. See docs/design/job-seeker/job-seeker-resume-builder-spec.md.
  */
 
-import { DEFAULT_PHONE_COUNTRY } from './phone-countries';
+import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/phone-countries';
 
 export type SalaryUnit = 'year' | 'hour';
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { makeQrCode } from './qr-code';
-import { dialCode } from './phone-countries';
+import { dialCode } from '../../../core/phone/phone-countries';
 import { type Resume } from './resume-builder-data';
 
 /** "+1 (201) 555-0148"; no code is added when the number already starts with "+". */
