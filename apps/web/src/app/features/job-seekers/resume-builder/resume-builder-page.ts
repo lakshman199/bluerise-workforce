@@ -36,6 +36,7 @@ import {
   sampleResume,
 } from './resume-builder-data';
 import { PHONE_COUNTRIES } from './phone-countries';
+import { formatPhoneInput } from './phone-format';
 import { NO_CROP, PhotoEditor, type PhotoCrop } from './photo-editor';
 import { PitchBox } from './pitch-box';
 import { ResumePreview } from './resume-preview';
@@ -231,6 +232,17 @@ export class ResumeBuilderPage {
   }
 
   /** Digits only (years, salary). The box is corrected too, so letters never show. */
+  /** Keeps the phone as 201-555-0148 while typing, without moving the cursor. */
+  protected setPhone(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const next = formatPhoneInput(input.value, input.selectionStart);
+    if (next.value !== input.value) {
+      input.value = next.value;
+      input.setSelectionRange(next.caret, next.caret);
+    }
+    this.resume.update((r) => ({ ...r, phone: next.value }));
+  }
+
   protected setDigits(field: 'years' | 'salaryMin' | 'salaryMax', event: Event): void {
     const input = event.target as HTMLInputElement;
     const value = input.value.replace(/\D/g, '').slice(0, 7);

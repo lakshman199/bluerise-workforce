@@ -474,7 +474,7 @@ export function sampleResume(): Resume {
     title: 'Shift Supervisor',
     years: '7',
     email: 'daniel.rivera@email.com',
-    phone: '(201) 555-0148',
+    phone: '201-555-0148',
     location: 'Jersey City, NJ',
     linkedin: 'linkedin.com/in/danielrivera',
     portfolio: 'danielrivera.com',

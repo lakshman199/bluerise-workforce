@@ -216,9 +216,10 @@
                             type="tel"
                             autocomplete="tel-national"
                             maxlength="32"
-                            placeholder="(201) 555-0100"
+                            inputmode="tel"
+                            placeholder="201-555-0100"
                             [value]="resume().phone"
-                            (input)="setText('phone', $event)"
+                            (input)="setPhone($event)"
                           />
                         </div>
                       </div>

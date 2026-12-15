@@ -300,7 +300,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('puts the country calling code in front of the phone number', async () => {
-    expect(previewText()).toContain('+1 (201) 555-0148');
+    expect(previewText()).toContain('+1 201-555-0148');
 
     const country = root.querySelector<HTMLSelectElement>('#rb-phone-country')!;
     expect(country.options[0].value).toBe('US');
@@ -309,11 +309,16 @@ describe('ResumeBuilderPage', () => {
     await fixture.whenStable();
 
     expect(root.querySelector('.builder__phone-face')?.textContent).toContain('+91');
-    expect(previewText()).toContain('+91 (201) 555-0148');
+    expect(previewText()).toContain('+91 201-555-0148');
+  });
 
-    await type('#rb-phone', '+44 20 7946 0000');
-    expect(previewText()).toContain('+44 20 7946 0000');
-    expect(previewText()).not.toContain('+91 +44');
+  it('formats the phone as 201-555-0148 while typing', async () => {
+    const phone = root.querySelector<HTMLInputElement>('#rb-phone')!;
+    await type('#rb-phone', '2015');
+    expect(phone.value).toBe('201-5');
+    await type('#rb-phone', '(973) 555 0199 ext');
+    expect(phone.value).toBe('973-555-0199');
+    expect(previewText()).toContain('+1 973-555-0199');
   });
 
   it('shows an uploaded photo in the preview', async () => {
