@@ -177,3 +177,57 @@
     overflow-wrap: anywhere;
   }
 }
+
+// Phone: a short "🇺🇸 +1" country code box, then the number (same as the resume builder).
+.auth__phone {
+  display: flex;
+  gap: var(--br-space-2);
+
+  .br-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.auth__phone-code {
+  position: relative;
+  flex: none;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within .auth__phone-face {
+    border-color: var(--br-color-primary);
+    box-shadow: var(--br-shadow-focus);
+  }
+
+  &:hover .auth__phone-face {
+    border-color: var(--br-neutral-400);
+  }
+}
+
+.auth__phone-face {
+  display: flex;
+  align-items: center;
+  gap: var(--br-space-1);
+  height: 100%;
+  min-height: var(--br-touch-target);
+  padding: 0 var(--br-space-3);
+  border: 1px solid var(--br-color-border-strong);
+  border-radius: var(--br-radius-md);
+  background: var(--br-color-surface);
+  color: var(--br-color-text);
+  font-size: var(--br-text-base);
+  white-space: nowrap;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--br-color-text-muted);
+  }
+}

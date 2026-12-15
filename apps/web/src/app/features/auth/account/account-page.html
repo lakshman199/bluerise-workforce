@@ -86,18 +86,39 @@
 
           <div class="br-field">
             <label class="br-label" for="account-phone">Phone number</label>
-            <input
-              id="account-phone"
-              class="br-input"
-              type="tel"
-              autocomplete="tel"
-              inputmode="tel"
-              formControlName="phone"
-              [attr.aria-invalid]="showError('phone')"
-              [attr.aria-describedby]="
-                showError('phone') ? 'account-phone-error' : 'account-phone-hint'
-              "
-            />
+            <div class="auth__phone">
+              <!-- The real select sits invisibly on top of a short "flag +code" face. -->
+              <div class="auth__phone-code">
+                <span class="auth__phone-face" aria-hidden="true">
+                  {{ phoneCountry().flag }} {{ phoneCountry().dial }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <label class="br-sr-only" for="account-phone-country">Country code</label>
+                <select
+                  id="account-phone-country"
+                  autocomplete="tel-country-code"
+                  formControlName="phoneCountry"
+                >
+                  @for (c of phoneCountries; track c.code) {
+                    <option [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.dial }})</option>
+                  }
+                </select>
+              </div>
+              <input
+                id="account-phone"
+                class="br-input"
+                type="tel"
+                autocomplete="tel-national"
+                inputmode="tel"
+                formControlName="phone"
+                [attr.aria-invalid]="showError('phone')"
+                [attr.aria-describedby]="
+                  showError('phone') ? 'account-phone-error' : 'account-phone-hint'
+                "
+              />
+            </div>
             <p id="account-phone-hint" class="br-hint">Optional.</p>
             @if (showError('phone')) {
               <br-field-error errorId="account-phone-error" [message]="errorFor('phone')" />

@@ -23,6 +23,7 @@
     "@bluerise/shared-types": "0.1.0",
     "@bluerise/ui": "0.1.0",
     "@supabase/supabase-js": "^2.120.0",
+    "libphonenumber-js": "^1.13.12",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

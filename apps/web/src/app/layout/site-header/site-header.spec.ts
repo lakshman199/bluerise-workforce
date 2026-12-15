@@ -229,6 +229,7 @@ describe('SiteHeader profile button', () => {
       lastName: 'Lopez',
       accountType: 'job_seeker',
       companyName: '',
+      phoneCountry: 'US',
       phone: '',
     });
     const fixture = await renderAt('/');

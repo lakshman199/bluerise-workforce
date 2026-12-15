@@ -12,6 +12,8 @@ export interface AccountProfile {
   lastName: string;
   accountType: AccountType;
   companyName: string;
+  /** Two-letter country code for the phone's calling code, e.g. "US" for +1. */
+  phoneCountry: string;
   phone: string;
 }
 
@@ -28,6 +30,7 @@ export interface ProfileUpdate {
   firstName: string;
   lastName: string;
   companyName: string;
+  phoneCountry: string;
   phone: string;
 }
 

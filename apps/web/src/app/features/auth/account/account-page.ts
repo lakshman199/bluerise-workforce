@@ -5,11 +5,17 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { map, startWith } from 'rxjs';
 
 import { ACCOUNT_TYPE_LABELS } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
+import {
+  DEFAULT_PHONE_COUNTRY,
+  PHONE_COUNTRIES,
+} from '../../../core/phone/phone-countries';
 import { optionalPhone, validationMessage } from '../auth-validation';
 import { FieldError } from '../field-error';
 import { FormAlert } from '../form-alert';
@@ -43,8 +49,19 @@ export class AccountPage {
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
     lastName: ['', [Validators.required, Validators.maxLength(80)]],
     companyName: ['', Validators.maxLength(120)],
+    phoneCountry: [DEFAULT_PHONE_COUNTRY],
     phone: ['', [Validators.maxLength(32), optionalPhone]],
   });
+
+  protected readonly phoneCountries = PHONE_COUNTRIES;
+  /** The chosen country, shown as "🇺🇸 +1" on the closed dropdown. */
+  protected readonly phoneCountry = toSignal(
+    this.form.controls.phoneCountry.valueChanges.pipe(
+      startWith(this.form.controls.phoneCountry.value),
+      map((code) => PHONE_COUNTRIES.find((c) => c.code === code) ?? PHONE_COUNTRIES[0]),
+    ),
+    { requireSync: true },
+  );
 
   constructor() {
     // Fill the form once the profile is known; later edits stay the visitor's own.
@@ -57,6 +74,7 @@ export class AccountPage {
           firstName: profile.firstName,
           lastName: profile.lastName,
           companyName: profile.companyName,
+          phoneCountry: profile.phoneCountry,
           phone: profile.phone,
         });
       }

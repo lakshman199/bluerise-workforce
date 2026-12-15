@@ -13,17 +13,18 @@ export const authGuard: CanActivateFn = async (_route, state) => {
     : router.createUrlTree(['/log-in'], { queryParams: { returnUrl: state.url } });
 };
 
-/** Sign-up and login pages make no sense once signed in, so they go to the account. */
+/** Sign-up and login pages make no sense once signed in, so they go to the home page. */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.whenReady();
-  return auth.isSignedIn() ? router.createUrlTree(['/account']) : true;
+  return auth.isSignedIn() ? router.createUrlTree(['/']) : true;
 };
 
 /**
- * Only same-site paths are followed after login, so a crafted `returnUrl` cannot send a
- * visitor to another website.
+ * Where to go after login. A members-only page that sent the visitor to log in passes its
+ * path as `returnUrl`; otherwise the home page. Only same-site paths are followed, so a
+ * crafted `returnUrl` cannot send a visitor to another website.
  */
 export function safeReturnUrl(value: string | null | undefined): string {
   if (
@@ -34,5 +35,5 @@ export function safeReturnUrl(value: string | null | undefined): string {
   ) {
     return value;
   }
-  return '/account';
+  return '/';
 }

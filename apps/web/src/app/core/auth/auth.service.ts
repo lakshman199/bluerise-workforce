@@ -9,6 +9,7 @@ import type {
   ProfileUpdate,
   SignUpInput,
 } from './auth.models';
+import { DEFAULT_PHONE_COUNTRY } from '../phone/phone-countries';
 import { SUPABASE_CLIENT } from './supabase-client';
 
 /**
@@ -136,6 +137,7 @@ export class AuthService {
         first_name: update.firstName.trim(),
         last_name: update.lastName.trim(),
         company_name: update.companyName.trim(),
+        phone_country: update.phoneCountry,
         phone: update.phone.trim(),
       },
     });
@@ -172,6 +174,7 @@ export function profileFrom(user: User | null): AccountProfile | null {
     lastName: text(meta['last_name']),
     accountType,
     companyName: text(meta['company_name']),
+    phoneCountry: text(meta['phone_country']) || DEFAULT_PHONE_COUNTRY,
     phone: text(meta['phone']),
   };
 }
