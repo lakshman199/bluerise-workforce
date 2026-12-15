@@ -133,7 +133,66 @@
 .header__actions {
   display: flex;
   align-items: center;
+  gap: var(--br-space-2);
   flex-shrink: 0;
+}
+
+// ---------------------------------------------------------------------------------------
+// Profile button: "Log in" when signed out, initials + "My account" when signed in
+// ---------------------------------------------------------------------------------------
+
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  min-height: var(--br-touch-target);
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-full);
+  color: var(--br-color-nav);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--br-duration-fast) var(--br-ease-out),
+    border-color var(--br-duration-fast) var(--br-ease-out);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--br-color-primary-border);
+    background: var(--br-color-primary-surface);
+    color: var(--br-color-nav-hover);
+  }
+}
+
+.account-link--active {
+  border-color: var(--br-color-primary-border);
+  background: var(--br-color-primary-surface);
+}
+
+.account-link__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.45rem;
+  border-radius: var(--br-radius-full);
+  background: var(--br-color-primary);
+  color: var(--br-color-text-inverse);
+  font-size: var(--br-text-xs);
+  letter-spacing: 0.02em;
+}
+
+.account-link__label {
+  @include bp.until(bp.$bp-sm) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 // ---------------------------------------------------------------------------------------

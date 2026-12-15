@@ -1,0 +1,146 @@
+<section class="auth">
+  <div class="br-container">
+    <div class="auth__card auth__card--wide">
+      @if (profile(); as profile) {
+        <header class="auth__header">
+          <h1>Hi {{ profile.firstName || 'there' }}</h1>
+          <p>Manage your BlueRise account.</p>
+        </header>
+
+        @if (failure(); as message) {
+          <br-form-alert [message]="message" />
+        }
+        @if (notice(); as message) {
+          <br-form-alert tone="success" [message]="message" />
+        }
+
+        <dl class="auth__summary">
+          <div>
+            <dt>Email</dt>
+            <dd>{{ profile.email }}</dd>
+          </div>
+          <div>
+            <dt>Account type</dt>
+            <dd>{{ typeLabels[profile.accountType] }}</dd>
+          </div>
+        </dl>
+
+        <form
+          class="auth__form"
+          [formGroup]="form"
+          (ngSubmit)="save()"
+          novalidate
+          [attr.aria-busy]="saving()"
+        >
+          <div class="auth__row">
+            <div class="br-field">
+              <label class="br-label" for="account-first-name">First name</label>
+              <input
+                id="account-first-name"
+                class="br-input"
+                type="text"
+                autocomplete="given-name"
+                formControlName="firstName"
+                [attr.aria-invalid]="showError('firstName')"
+                [attr.aria-describedby]="showError('firstName') ? 'account-first-name-error' : null"
+              />
+              @if (showError('firstName')) {
+                <br-field-error
+                  errorId="account-first-name-error"
+                  [message]="errorFor('firstName')"
+                />
+              }
+            </div>
+            <div class="br-field">
+              <label class="br-label" for="account-last-name">Last name</label>
+              <input
+                id="account-last-name"
+                class="br-input"
+                type="text"
+                autocomplete="family-name"
+                formControlName="lastName"
+                [attr.aria-invalid]="showError('lastName')"
+                [attr.aria-describedby]="showError('lastName') ? 'account-last-name-error' : null"
+              />
+              @if (showError('lastName')) {
+                <br-field-error
+                  errorId="account-last-name-error"
+                  [message]="errorFor('lastName')"
+                />
+              }
+            </div>
+          </div>
+
+          @if (profile.accountType === 'employer') {
+            <div class="br-field">
+              <label class="br-label" for="account-company">Company name</label>
+              <input
+                id="account-company"
+                class="br-input"
+                type="text"
+                autocomplete="organization"
+                formControlName="companyName"
+              />
+            </div>
+          }
+
+          <div class="br-field">
+            <label class="br-label" for="account-phone">Phone number</label>
+            <div class="auth__phone">
+              <!-- The real select sits invisibly on top of a short "flag +code" face. -->
+              <div class="auth__phone-code">
+                <span class="auth__phone-face" aria-hidden="true">
+                  {{ phoneCountry().flag }} {{ phoneCountry().dial }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <label class="br-sr-only" for="account-phone-country">Country code</label>
+                <select
+                  id="account-phone-country"
+                  autocomplete="tel-country-code"
+                  formControlName="phoneCountry"
+                >
+                  @for (c of phoneCountries; track c.code) {
+                    <option [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.dial }})</option>
+                  }
+                </select>
+              </div>
+              <input
+                id="account-phone"
+                class="br-input"
+                type="tel"
+                autocomplete="tel-national"
+                inputmode="tel"
+                placeholder="201-555-0148"
+                formControlName="phone"
+                (input)="formatPhoneBox($event)"
+                [attr.aria-invalid]="showError('phone')"
+                [attr.aria-describedby]="
+                  showError('phone') ? 'account-phone-error' : 'account-phone-hint'
+                "
+              />
+            </div>
+            <p id="account-phone-hint" class="br-hint">Optional.</p>
+            @if (showError('phone')) {
+              <br-field-error errorId="account-phone-error" [message]="errorFor('phone')" />
+            }
+          </div>
+
+          <div class="auth__actions">
+            <button type="button" class="br-button br-button--secondary" (click)="logOut()">
+              Log out
+            </button>
+            <button
+              type="submit"
+              class="br-button br-button--primary"
+              [disabled]="saving() || form.pristine"
+            >
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+</section>

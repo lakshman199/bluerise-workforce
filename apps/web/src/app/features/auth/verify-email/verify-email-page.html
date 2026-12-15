@@ -1,0 +1,88 @@
+<section class="auth">
+  <div class="br-container">
+    <div class="auth__card">
+      <header class="auth__header">
+        <h1>Check your email</h1>
+        <p>Enter the 6-digit code we sent you. It expires in 10 minutes.</p>
+      </header>
+
+      <form
+        class="auth__form"
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        [attr.aria-busy]="submitting()"
+      >
+        @if (failure(); as message) {
+          <br-form-alert [message]="message" />
+        }
+        @if (notice(); as message) {
+          <br-form-alert tone="success" [message]="message" />
+        }
+
+        <div class="br-field">
+          <label class="br-label" for="verify-email">Email</label>
+          <input
+            id="verify-email"
+            class="br-input"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            formControlName="email"
+            [attr.aria-invalid]="showError('email')"
+            [attr.aria-describedby]="showError('email') ? 'verify-email-error' : null"
+          />
+          @if (showError('email')) {
+            <br-field-error errorId="verify-email-error" [message]="errorFor('email')" />
+          }
+        </div>
+
+        <div class="br-field">
+          <label class="br-label" for="verify-code">6-digit code</label>
+          <input
+            id="verify-code"
+            class="br-input auth__code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            formControlName="code"
+            [attr.aria-invalid]="showError('code')"
+            [attr.aria-describedby]="showError('code') ? 'verify-code-error' : null"
+          />
+          @if (showError('code')) {
+            <br-field-error errorId="verify-code-error" [message]="errorFor('code')" />
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="br-button br-button--primary br-button--block"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'Checking…' : 'Verify email' }}
+        </button>
+      </form>
+
+      <p class="auth__footer">
+        Didn't get it? Check your spam folder, or
+        <button
+          type="button"
+          class="auth__link-button"
+          [disabled]="cooldown.remaining() > 0"
+          (click)="resend()"
+        >
+          @if (cooldown.remaining() > 0) {
+            send a new code in {{ cooldown.remaining() }}s
+          } @else {
+            send a new code
+          }
+        </button>
+        .
+      </p>
+      <p class="auth__footer">
+        <a routerLink="/log-in">Back to login</a>
+      </p>
+    </div>
+  </div>
+</section>

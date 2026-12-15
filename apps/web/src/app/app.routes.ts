@@ -1,5 +1,6 @@
 import { type Routes } from '@angular/router';
 
+import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -211,6 +212,81 @@ export const routes: Routes = [
       seo: {
         title: CALC_SEO_TITLE,
         description: CALC_SEO_DESCRIPTION,
+      },
+    },
+  },
+  // Account pages. Kept out of search results: they are personal, not marketing pages.
+  {
+    path: 'sign-up',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/sign-up/sign-up-page').then((m) => m.SignUpPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Create your account',
+        description: 'Create a BlueRise account as an employer or a job seeker.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'verify-email',
+    loadComponent: () =>
+      import('./features/auth/verify-email/verify-email-page').then(
+        (m) => m.VerifyEmailPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Verify your email',
+        description:
+          'Enter the 6-digit code we emailed you to verify your BlueRise account.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'log-in',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/log-in/log-in-page').then((m) => m.LogInPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Log in',
+        description: 'Log in to your BlueRise account.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password-page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Reset your password',
+        description:
+          'Reset your BlueRise password with a 6-digit code sent to your email.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/auth/account/account-page').then((m) => m.AccountPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'My account',
+        description: 'Manage your BlueRise account details.',
+        noIndex: true,
       },
     },
   },

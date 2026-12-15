@@ -35,6 +35,11 @@ containers.
 Backup schedule, restore checks and the Supabase plan: Requires platform dashboard
 verification.
 
+## Authentication
+
+Accounts use Supabase Auth with 6-digit email codes. See
+[Authentication](AUTHENTICATION.md) for the flows and the dashboard settings they need.
+
 ## Runtime readiness
 
 - Supply the database connection through the hosting platform. See

@@ -1,0 +1,84 @@
+<section class="auth">
+  <div class="br-container">
+    <div class="auth__card">
+      <header class="auth__header">
+        <h1>Log in</h1>
+      </header>
+
+      <form
+        class="auth__form"
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        [attr.aria-busy]="submitting()"
+      >
+        @if (failure(); as failure) {
+          <br-form-alert [message]="failure.message">
+            @if (failure.code === 'email_not_confirmed') {
+              <button type="button" class="auth__link-button" (click)="verifyNow()">
+                Send me a new code
+              </button>
+            }
+          </br-form-alert>
+        }
+
+        <div class="br-field">
+          <label class="br-label" for="login-email">Email</label>
+          <input
+            id="login-email"
+            class="br-input"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            formControlName="email"
+            [attr.aria-invalid]="showError('email')"
+            [attr.aria-describedby]="showError('email') ? 'login-email-error' : null"
+          />
+          @if (showError('email')) {
+            <br-field-error errorId="login-email-error" [message]="errorFor('email')" />
+          }
+        </div>
+
+        <div class="br-field">
+          <div class="auth__label-row">
+            <label class="br-label" for="login-password">Password</label>
+            <a class="br-text-sm" routerLink="/forgot-password">Forgot password?</a>
+          </div>
+          <input
+            id="login-password"
+            class="br-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            [attr.aria-invalid]="showError('password')"
+            [attr.aria-describedby]="showError('password') ? 'login-password-error' : null"
+          />
+          @if (showError('password')) {
+            <br-field-error errorId="login-password-error" [message]="errorFor('password')" />
+          }
+          <label class="br-checkbox">
+            <input
+              type="checkbox"
+              [checked]="showPassword()"
+              (change)="showPassword.set(!showPassword())"
+            />
+            <span>Show password</span>
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="br-button br-button--primary br-button--block"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'Logging in…' : 'Log in' }}
+        </button>
+      </form>
+
+      <p class="auth__footer">
+        New to BlueRise?
+        <a routerLink="/sign-up">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
