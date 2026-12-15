@@ -6,6 +6,8 @@ import {
   SEEKERS_AREAS,
   SEEKERS_AREAS_BODY,
   SEEKERS_AREAS_TITLE,
+  SEEKERS_APPLY_CTA,
+  SEEKERS_APPLY_HREF,
   SEEKERS_CAREER_BODY,
   SEEKERS_CAREER_TITLE,
   SEEKERS_CTA_BODY,
@@ -51,6 +53,8 @@ export class JobSeekersPage {
   protected readonly areasTitle = SEEKERS_AREAS_TITLE;
   protected readonly areasBody = SEEKERS_AREAS_BODY;
   protected readonly areas = SEEKERS_AREAS;
+  protected readonly applyHref = SEEKERS_APPLY_HREF;
+  protected readonly applyCta = SEEKERS_APPLY_CTA;
   protected readonly ctaTitle = SEEKERS_CTA_TITLE;
   protected readonly ctaBody = SEEKERS_CTA_BODY;
   protected readonly primaryCta = SEEKERS_PRIMARY_CTA;

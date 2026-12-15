@@ -117,3 +117,29 @@
     text-align: center;
   }
 }
+
+.seekers__note li a {
+  color: var(--br-color-text-link);
+  font-weight: var(--br-weight-semibold);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.seekers__soon {
+  margin-left: var(--br-space-2);
+  font-size: var(--br-text-xs);
+  font-weight: var(--br-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--br-color-text-muted);
+}
+
+.seekers__note .seekers__apply {
+  margin-top: var(--br-space-8);
+  white-space: normal;
+  text-align: center;
+}

@@ -14,4 +14,6 @@ export const PUBLIC_SITEMAP_PATHS = [
   '/industries',
   '/resources',
   '/contact',
+  '/cost-calculator',
+  '/job-seekers/apply',
 ] as const;

@@ -1,0 +1,236 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.calc__hero {
+  text-align: center;
+  padding-block: clamp(3.25rem, 2rem + 6vw, 7rem) calc(var(--br-section-y) * 0.6);
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 0%, rgb(217 232 255 / 55%), transparent 62%),
+    var(--br-color-page);
+}
+
+.calc__hero-inner {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.calc__hero .br-eyebrow,
+.calc__hero h1,
+.calc__hero .br-lead {
+  margin-inline: auto;
+}
+
+.calc__hero h1 {
+  overflow-wrap: break-word;
+  max-width: 18ch;
+}
+
+.calc__grid {
+  display: grid;
+  gap: var(--br-space-6);
+  align-items: start;
+
+  @include bp.from(bp.$bp-lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--br-space-8);
+  }
+}
+
+.calc__panel {
+  min-width: 0;
+  display: grid;
+  gap: var(--br-space-5);
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-lg);
+  background: var(--br-color-surface);
+  box-shadow: var(--br-shadow-sm);
+}
+
+.calc__panel-title {
+  margin: 0;
+  font-size: var(--br-text-2xl);
+}
+
+.calc__panel-title + .br-hint {
+  margin-top: calc(var(--br-space-3) * -1);
+}
+
+.calc__form {
+  @include bp.from(bp.$bp-lg) {
+    position: sticky;
+    // Clears the sticky site header (utility bar + main bar).
+    top: 8rem;
+  }
+}
+
+.calc__stepper {
+  display: flex;
+  gap: var(--br-space-2);
+  align-items: center;
+}
+
+.calc__step-btn {
+  flex: none;
+  min-width: var(--br-touch-target, 2.75rem);
+  padding-inline: 0;
+  font-size: var(--br-text-xl);
+}
+
+.calc__num {
+  text-align: center;
+  max-width: 8rem;
+}
+
+.calc__pair {
+  display: grid;
+  gap: var(--br-space-5);
+
+  @include bp.from(bp.$bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.calc__money {
+  position: relative;
+
+  &::before {
+    content: '$';
+    position: absolute;
+    left: var(--br-space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--br-color-text-muted);
+    pointer-events: none;
+  }
+
+  .br-input {
+    padding-left: var(--br-space-8);
+  }
+}
+
+.calc__context {
+  margin-top: calc(var(--br-space-3) * -1);
+}
+
+.calc__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2) var(--br-space-6);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: var(--br-space-5);
+  border-radius: var(--br-radius-md);
+  background: var(--br-color-surface-sunken);
+
+  p {
+    margin: 0;
+  }
+}
+
+.calc__label {
+  font-size: var(--br-text-xl);
+  font-weight: var(--br-weight-semibold, 600);
+  line-height: 1.3;
+  color: var(--br-color-text);
+}
+
+.calc__formula {
+  margin-top: var(--br-space-1);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.calc__amounts {
+  text-align: right;
+  margin-left: auto;
+}
+
+.calc__amount {
+  font-family: var(--br-font-sans);
+  font-size: var(--br-text-2xl);
+  font-weight: var(--br-weight-bold, 700);
+  font-style: normal;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--br-color-text);
+}
+
+.calc__total {
+  background: var(--br-success-surface);
+  border: 1px solid var(--br-success-border);
+
+  .calc__amount {
+    color: var(--br-success);
+    font-size: var(--br-text-3xl);
+  }
+}
+
+.calc__disclaimer {
+  margin: 0;
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+  line-height: var(--br-leading-relaxed);
+}
+
+.calc__section-title {
+  margin: 0 0 var(--br-space-8);
+}
+
+.calc__included {
+  display: grid;
+  gap: var(--br-space-8) var(--br-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.from(bp.$bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.from(bp.$bp-xl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  li {
+    min-width: 0;
+    padding-bottom: var(--br-space-6);
+    border-bottom: 1px solid var(--br-color-border);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--br-text-xl);
+  }
+
+  p {
+    margin: var(--br-space-3) 0 0;
+    color: var(--br-color-text-muted);
+    line-height: var(--br-leading-relaxed);
+  }
+}
+
+.calc__cta {
+  max-width: 40rem;
+  margin-inline: auto;
+  text-align: center;
+
+  h2,
+  .br-lead {
+    margin-inline: auto;
+  }
+}
+
+.calc__actions {
+  justify-content: center;
+  margin-top: var(--br-space-8);
+
+  .br-button {
+    white-space: normal;
+    text-align: center;
+  }
+}

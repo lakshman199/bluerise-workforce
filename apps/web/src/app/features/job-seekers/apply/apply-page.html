@@ -1,0 +1,525 @@
+<article class="apply">
+  <header class="br-section apply__hero">
+    <div class="br-container apply__hero-inner">
+      <p class="br-eyebrow">{{ eyebrow }}</p>
+      <h1 [innerHTML]="headlineHtml"></h1>
+      <p class="br-lead">{{ intro }}</p>
+    </div>
+  </header>
+
+  <!-- One error line, reused by every field: icon + text, never colour alone. -->
+  <ng-template #fieldError let-name>
+    @if (showError(name)) {
+      <p [id]="'apply-' + name + '-error'" class="br-error-text" role="alert">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6M12 16h.01" stroke-linecap="round" />
+        </svg>
+        {{ errorFor(name) }}
+      </p>
+    }
+  </ng-template>
+
+  <ng-template #required>
+    <span class="br-label__required" aria-hidden="true">*</span>
+    <span class="br-sr-only">(required)</span>
+  </ng-template>
+
+  <section class="br-section apply__body" aria-label="Job seeker application">
+    <div class="br-container">
+      <div class="apply__card">
+        @if (submitted()) {
+          <div class="apply__success" role="status">
+            <div class="br-alert br-alert--success">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="m20 6-11 11-5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div>
+                <p class="br-alert__title">{{ successTitle }}</p>
+                <p class="br-alert__body">{{ successBody }}</p>
+              </div>
+            </div>
+            <button type="button" class="br-button br-button--secondary" (click)="startAgain()">
+              {{ successAgain }}
+            </button>
+          </div>
+        } @else {
+          <form
+            class="apply__form"
+            [formGroup]="form"
+            (ngSubmit)="onSubmit()"
+            novalidate
+            [attr.aria-busy]="submitting()"
+          >
+            <!-- About you -->
+            <section class="apply__section" aria-labelledby="apply-about">
+              <h2 id="apply-about" class="apply__section-title">{{ sectionAbout }}</h2>
+              <div class="br-form-grid">
+                <div class="br-field">
+                  <label class="br-label" for="apply-firstName">
+                    First name
+                    <ng-container *ngTemplateOutlet="required" />
+                  </label>
+                  <input
+                    id="apply-firstName"
+                    class="br-input"
+                    type="text"
+                    autocomplete="given-name"
+                    formControlName="firstName"
+                    [attr.aria-invalid]="showError('firstName')"
+                  />
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'firstName' }"
+                  />
+                </div>
+
+                <div class="br-field">
+                  <label class="br-label" for="apply-lastName">
+                    Last name
+                    <ng-container *ngTemplateOutlet="required" />
+                  </label>
+                  <input
+                    id="apply-lastName"
+                    class="br-input"
+                    type="text"
+                    autocomplete="family-name"
+                    formControlName="lastName"
+                    [attr.aria-invalid]="showError('lastName')"
+                  />
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'lastName' }"
+                  />
+                </div>
+
+                <div class="br-field">
+                  <label class="br-label" for="apply-phone">
+                    Phone
+                    <ng-container *ngTemplateOutlet="required" />
+                  </label>
+                  <input
+                    id="apply-phone"
+                    class="br-input"
+                    type="tel"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    formControlName="phone"
+                    [attr.aria-invalid]="showError('phone')"
+                  />
+                  <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'phone' }" />
+                </div>
+
+                <div class="br-field">
+                  <label class="br-label" for="apply-email">Email (optional)</label>
+                  <input
+                    id="apply-email"
+                    class="br-input"
+                    type="email"
+                    autocomplete="email"
+                    inputmode="email"
+                    formControlName="email"
+                    [attr.aria-invalid]="showError('email')"
+                  />
+                  <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'email' }" />
+                </div>
+
+                <div class="br-field">
+                  <label class="br-label" for="apply-zip">
+                    ZIP code
+                    <ng-container *ngTemplateOutlet="required" />
+                  </label>
+                  <input
+                    id="apply-zip"
+                    class="br-input apply__short"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="postal-code"
+                    maxlength="5"
+                    placeholder="e.g. 07306"
+                    formControlName="zip"
+                    [attr.aria-invalid]="showError('zip')"
+                  />
+                  <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'zip' }" />
+                </div>
+              </div>
+
+              <fieldset class="br-fieldset">
+                <legend class="br-label">
+                  Are you working right now?
+                  <ng-container *ngTemplateOutlet="required" />
+                </legend>
+                <div class="apply__chips">
+                  @for (option of workStatuses; track option.value) {
+                    <label class="apply__chip">
+                      <input type="radio" formControlName="workStatus" [value]="option.value" />
+                      <span>{{ option.label }}</span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- Work you can do -->
+            <section class="apply__section" aria-labelledby="apply-work">
+              <h2 id="apply-work" class="apply__section-title">{{ sectionWork }}</h2>
+
+              <fieldset class="br-fieldset" [attr.aria-invalid]="showError('roles')">
+                <legend class="br-label">
+                  Jobs you can do (pick all that fit)
+                  <ng-container *ngTemplateOutlet="required" />
+                </legend>
+                <p class="br-hint apply__roles-hint">{{ categoryHint }}</p>
+
+                <div class="apply__categories" role="group" aria-label="Job categories">
+                  @for (category of roleCategories; track category.key) {
+                    <button
+                      type="button"
+                      class="apply__category"
+                      [class.apply__category--active]="activeCategory() === category.key"
+                      [attr.aria-expanded]="activeCategory() === category.key"
+                      aria-controls="apply-category-jobs"
+                      (mouseenter)="onCategoryEnter(category.key)"
+                      (mouseleave)="onCategoryLeave()"
+                      (click)="onCategoryClick(category.key)"
+                    >
+                      {{ category.label }}
+                      @if (countIn(category); as count) {
+                        <span class="apply__category-count">{{ count }}</span>
+                      }
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  }
+                </div>
+
+                @if (activeRoleCategory(); as category) {
+                  <div
+                    id="apply-category-jobs"
+                    class="apply__category-jobs"
+                    role="group"
+                    [attr.aria-label]="category.label + ' jobs'"
+                  >
+                    @for (role of category.roles; track role) {
+                      <label class="apply__job">
+                        <input
+                          type="checkbox"
+                          [checked]="isChecked('roles', role)"
+                          (change)="toggle('roles', role, $any($event.target).checked)"
+                        />
+                        <span>{{ roleLabel(role) }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+
+                @if (form.controls.roles.value.length) {
+                  <div class="apply__picked" aria-live="polite">
+                    <span class="apply__picked-label">Selected:</span>
+                    @for (role of form.controls.roles.value; track role) {
+                      <button
+                        type="button"
+                        class="apply__picked-chip"
+                        [attr.aria-label]="'Remove ' + roleLabel(role)"
+                        (click)="toggle('roles', role, false)"
+                      >
+                        {{ roleLabel(role) }}
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                }
+                <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'roles' }" />
+              </fieldset>
+
+              @if (otherRoleChosen()) {
+                <div class="br-field">
+                  <label class="br-label" for="apply-roleOther">
+                    What other work can you do?
+                    <ng-container *ngTemplateOutlet="required" />
+                  </label>
+                  <input
+                    id="apply-roleOther"
+                    class="br-input"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g. Baker, Mechanic helper"
+                    formControlName="roleOther"
+                    [attr.aria-invalid]="showError('roleOther')"
+                  />
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'roleOther' }"
+                  />
+                </div>
+              }
+
+              <div class="br-form-grid">
+                <div class="br-field">
+                  <label class="br-label" for="apply-experienceYears">Years of experience</label>
+                  <input
+                    id="apply-experienceYears"
+                    class="br-input apply__short"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="60"
+                    step="0.5"
+                    placeholder="e.g. 3"
+                    formControlName="experienceYears"
+                    [attr.aria-invalid]="showError('experienceYears')"
+                  />
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'experienceYears' }"
+                  />
+                </div>
+
+                <div class="br-field">
+                  <label class="br-label" for="apply-expectedHourlyPay">
+                    Hourly pay you’re looking for
+                  </label>
+                  <div class="apply__money">
+                    <input
+                      id="apply-expectedHourlyPay"
+                      class="br-input apply__short"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="500"
+                      step="0.5"
+                      placeholder="e.g. 18"
+                      formControlName="expectedHourlyPay"
+                      [attr.aria-invalid]="showError('expectedHourlyPay')"
+                    />
+                  </div>
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'expectedHourlyPay' }"
+                  />
+                </div>
+              </div>
+
+              <div class="br-form-grid">
+                <div class="br-field">
+                  <label class="br-label" for="apply-languages">
+                    Languages you speak (optional)
+                  </label>
+                  <input
+                    id="apply-languages"
+                    class="br-input"
+                    type="text"
+                    maxlength="100"
+                    placeholder="e.g. English, Spanish"
+                    formControlName="languages"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- When and where -->
+            <section class="apply__section" aria-labelledby="apply-when">
+              <h2 id="apply-when" class="apply__section-title">{{ sectionWhen }}</h2>
+
+              <fieldset class="br-fieldset">
+                <legend class="br-label">
+                  Full-time or part-time?
+                  <ng-container *ngTemplateOutlet="required" />
+                </legend>
+                <div class="apply__chips">
+                  @for (option of jobTypeOptions; track option.value) {
+                    <label class="apply__chip">
+                      <input type="radio" formControlName="jobType" [value]="option.value" />
+                      <span>{{ option.label }}</span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+
+              <div class="br-form-grid">
+                <div class="br-field">
+                  <label class="br-label" for="apply-earliestStart">Earliest start date</label>
+                  <input
+                    id="apply-earliestStart"
+                    class="br-input apply__short"
+                    type="date"
+                    formControlName="earliestStart"
+                  />
+                </div>
+                <div class="br-field">
+                  <label class="br-label" for="apply-travelMiles">How far can you travel?</label>
+                  <select id="apply-travelMiles" class="br-select" formControlName="travelMiles">
+                    <option value="">Choose</option>
+                    @for (option of travelOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <fieldset class="br-fieldset">
+                <legend class="br-label">Do you have a car?</legend>
+                <div class="apply__chips">
+                  <label class="apply__chip">
+                    <input type="radio" formControlName="hasCar" value="yes" />
+                    <span>Yes</span>
+                  </label>
+                  <label class="apply__chip">
+                    <input type="radio" formControlName="hasCar" value="no" />
+                    <span>No</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="br-fieldset">
+                <legend class="br-label">
+                  Are you authorized to work in the U.S.?
+                  <ng-container *ngTemplateOutlet="required" />
+                </legend>
+                <div class="apply__chips">
+                  <label class="apply__chip">
+                    <input type="radio" formControlName="workAuthorized" value="yes" />
+                    <span>Yes</span>
+                  </label>
+                  <label class="apply__chip">
+                    <input type="radio" formControlName="workAuthorized" value="no" />
+                    <span>No</span>
+                  </label>
+                </div>
+                <ng-container
+                  *ngTemplateOutlet="fieldError; context: { $implicit: 'workAuthorized' }"
+                />
+              </fieldset>
+            </section>
+
+            <!-- Resume -->
+            <section class="apply__section" aria-labelledby="apply-resume">
+              <h2 id="apply-resume" class="apply__section-title">{{ sectionResume }}</h2>
+              <div class="br-field">
+                <label class="br-label" for="apply-resume-file">Upload your resume</label>
+                <input
+                  #resumeInput
+                  id="apply-resume-file"
+                  class="apply__file"
+                  type="file"
+                  [accept]="resumeAccept"
+                  (change)="onResume($event)"
+                  aria-describedby="apply-resume-hint"
+                />
+                <p id="apply-resume-hint" class="br-hint">{{ resumeHint }}</p>
+                @if (resume(); as file) {
+                  <p class="apply__file-chosen">
+                    <span>{{ file.name }} · {{ resumeSize(file) }}</span>
+                    <button
+                      type="button"
+                      class="br-button br-button--ghost br-button--sm"
+                      (click)="removeResume(resumeInput)"
+                    >
+                      Remove
+                    </button>
+                  </p>
+                }
+                @if (resumeError(); as message) {
+                  <p class="br-error-text" role="alert">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v6M12 16h.01" stroke-linecap="round" />
+                    </svg>
+                    {{ message }}
+                  </p>
+                }
+              </div>
+            </section>
+
+            <div class="br-field">
+              <label class="br-checkbox" for="apply-consent">
+                <input
+                  id="apply-consent"
+                  type="checkbox"
+                  formControlName="consent"
+                  [attr.aria-invalid]="showError('consent')"
+                />
+                <span>
+                  {{ consentLabel }}
+                  <ng-container *ngTemplateOutlet="required" />
+                </span>
+              </label>
+              <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'consent' }" />
+            </div>
+
+            @if (submitAttempted() && form.invalid) {
+              <p class="br-error-text apply__summary" role="alert">{{ fixErrors }}</p>
+            }
+
+            @if (apiError(); as error) {
+              <div class="br-alert br-alert--danger" role="alert">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v6M12 16h.01" stroke-linecap="round" />
+                </svg>
+                <div>
+                  <p class="br-alert__title">{{ errorTitle }}</p>
+                  <p class="br-alert__body">
+                    {{ error.message }}
+                    @if (error.requestId) {
+                      Quote request {{ error.requestId }} if you contact us about this.
+                    }
+                  </p>
+                </div>
+              </div>
+            }
+
+            <div class="apply__actions">
+              <button
+                type="submit"
+                class="br-button br-button--primary br-button--lg"
+                [disabled]="submitting()"
+              >
+                @if (submitting()) {
+                  <span class="br-button__spinner" aria-hidden="true"></span>
+                  {{ submittingLabel }}
+                } @else {
+                  {{ submitLabel }}
+                }
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </section>
+</article>

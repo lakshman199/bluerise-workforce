@@ -22,6 +22,22 @@
     </div>
   </section>
 
+  <section
+    class="br-section br-section--tight employers__price-band"
+    aria-labelledby="employers-price"
+  >
+    <div class="br-container employers__price">
+      <div>
+        <p class="br-eyebrow">{{ priceEyebrow }}</p>
+        <h2 id="employers-price">{{ priceTitle }}</h2>
+        <p class="employers__price-body">{{ priceBody }}</p>
+      </div>
+      <a class="br-button br-button--inverse br-button--lg" [routerLink]="priceHref">
+        {{ priceCta }}
+      </a>
+    </div>
+  </section>
+
   <section class="br-section br-section--sunken" aria-labelledby="employers-needs">
     <div class="br-container employers__needs-wrap">
       <header class="employers__section-head">

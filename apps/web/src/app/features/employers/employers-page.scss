@@ -221,3 +221,43 @@
     text-align: center;
   }
 }
+
+.employers__price-band {
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 0%, rgb(51 122 255 / 22%), transparent 55%),
+    var(--br-color-surface-inverse);
+  color: var(--br-color-text-inverse);
+}
+
+.employers__price {
+  display: grid;
+  gap: var(--br-space-8);
+  align-items: center;
+
+  @include bp.from(bp.$bp-lg) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .br-eyebrow {
+    color: rgb(247 243 234 / 72%);
+  }
+
+  h2 {
+    color: var(--br-color-text-inverse);
+    max-width: 22ch;
+    overflow-wrap: break-word;
+  }
+
+  .br-button {
+    justify-self: start;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+.employers__price-body {
+  margin: var(--br-space-4) 0 0;
+  max-width: 56ch;
+  color: rgb(247 243 234 / 78%);
+  line-height: var(--br-leading-relaxed);
+}
