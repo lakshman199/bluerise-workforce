@@ -15,9 +15,6 @@ html {
   // Sticky header height plus breathing room, so an anchored heading is not hidden
   // behind the header.
   scroll-padding-top: 8.5rem;
-  // No rubber-band bounce past the top or bottom: in Safari it shows a light strip of
-  // page background under the dark footer. The page ends exactly at the copyright line.
-  overscroll-behavior-y: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

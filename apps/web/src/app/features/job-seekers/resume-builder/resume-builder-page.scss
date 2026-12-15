@@ -82,6 +82,10 @@ $stack-below: 1100px;
 }
 
 .builder__col {
+  // Positioned, so absolutely placed children (screen-reader-only labels, file inputs)
+  // are measured and clipped inside the scrolling column. Without it they count against
+  // the whole page and leave an empty strip below the footer.
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
