@@ -112,7 +112,9 @@
                 type="tel"
                 autocomplete="tel-national"
                 inputmode="tel"
+                placeholder="201-555-0148"
                 formControlName="phone"
+                (input)="formatPhoneBox($event)"
                 [attr.aria-invalid]="showError('phone')"
                 [attr.aria-describedby]="
                   showError('phone') ? 'account-phone-error' : 'account-phone-hint'

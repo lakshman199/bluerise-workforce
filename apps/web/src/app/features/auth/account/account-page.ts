@@ -16,6 +16,7 @@ import {
   DEFAULT_PHONE_COUNTRY,
   PHONE_COUNTRIES,
 } from '../../../core/phone/phone-countries';
+import { formatPhone, formatPhoneInput } from '../../../core/phone/phone-format';
 import { optionalPhone, validationMessage } from '../auth-validation';
 import { FieldError } from '../field-error';
 import { FormAlert } from '../form-alert';
@@ -75,10 +76,20 @@ export class AccountPage {
           lastName: profile.lastName,
           companyName: profile.companyName,
           phoneCountry: profile.phoneCountry,
-          phone: profile.phone,
+          phone: formatPhone(profile.phone),
         });
       }
     });
+  }
+
+  /** Keeps the phone as 201-555-0148 while typing, without moving the cursor. */
+  protected formatPhoneBox(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const next = formatPhoneInput(input.value, input.selectionStart);
+    if (next.value !== input.value) {
+      this.form.controls.phone.setValue(next.value);
+      input.setSelectionRange(next.caret, next.caret);
+    }
   }
 
   protected showError(name: keyof typeof this.form.controls): boolean {

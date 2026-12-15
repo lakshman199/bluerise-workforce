@@ -46,8 +46,9 @@ describe('AccountPage', () => {
     expect(country.options[0].value).toBe('US');
     expect(country.value).toBe('US');
     expect(root.querySelector('.auth__phone-face')?.textContent).toContain('+1');
+    // An older saved number is shown in the 201-555-0148 style.
     expect(root.querySelector<HTMLInputElement>('#account-phone')?.value).toBe(
-      '(201) 555-0148',
+      '201-555-0148',
     );
   });
 
@@ -65,7 +66,34 @@ describe('AccountPage', () => {
     root.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     expect(auth.updateProfile).toHaveBeenCalledWith(
-      expect.objectContaining({ phoneCountry: 'GB', phone: '(201) 555-0148' }),
+      expect.objectContaining({ phoneCountry: 'GB', phone: '201-555-0148' }),
+    );
+  });
+
+  it('adds a dash after the 3rd and 6th digit while typing', async () => {
+    const { fixture, root, auth } = await setup({ ...PROFILE, phone: '' });
+    const phone = root.querySelector<HTMLInputElement>('#account-phone')!;
+    for (const typed of [
+      '2',
+      '20',
+      '201',
+      '2015',
+      '201-55',
+      '201-555',
+      '201-5550',
+      '201-555-0148x',
+    ]) {
+      phone.value = typed;
+      phone.setSelectionRange(typed.length, typed.length);
+      phone.dispatchEvent(new Event('input'));
+    }
+    await fixture.whenStable();
+    expect(phone.value).toBe('201-555-0148');
+
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(auth.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ phone: '201-555-0148' }),
     );
   });
 });
