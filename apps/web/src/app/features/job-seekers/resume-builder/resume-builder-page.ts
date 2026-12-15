@@ -35,8 +35,8 @@ import {
   missingRequired,
   sampleResume,
 } from './resume-builder-data';
-import { PHONE_COUNTRIES } from './phone-countries';
-import { formatPhoneInput } from './phone-format';
+import { PHONE_COUNTRIES } from '../../../core/phone/phone-countries';
+import { formatPhoneInput } from '../../../core/phone/phone-format';
 import { NO_CROP, PhotoEditor, type PhotoCrop } from './photo-editor';
 import { PitchBox } from './pitch-box';
 import { ResumePreview } from './resume-preview';
