@@ -1,0 +1,419 @@
+import { provideZonelessChangeDetection } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { makeQrCode } from './qr-code';
+import { ResumeBuilderPage } from './resume-builder-page';
+
+describe('ResumeBuilderPage', () => {
+  let fixture: ComponentFixture<ResumeBuilderPage>;
+  let root: HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [ResumeBuilderPage],
+      providers: [provideZonelessChangeDetection()],
+    });
+    fixture = TestBed.createComponent(ResumeBuilderPage);
+    root = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  const preview = () => root.querySelector<HTMLElement>('br-resume-preview')!;
+  const previewText = () => preview().textContent ?? '';
+  const button = (label: string) =>
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === label,
+    )!;
+
+  const click = async (label: string) => {
+    button(label).click();
+    await fixture.whenStable();
+  };
+
+  const openSection = async (title: string) => {
+    const toggle = [
+      ...root.querySelectorAll<HTMLButtonElement>('.builder__section-toggle'),
+    ].find((b) => b.textContent?.includes(title))!;
+    if (toggle.getAttribute('aria-expanded') !== 'true') {
+      toggle.click();
+      await fixture.whenStable();
+    }
+  };
+
+  const type = async (selector: string, value: string) => {
+    const input = root.querySelector<HTMLInputElement>(selector)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+
+  const upload = async (selector: string, file: File) => {
+    const input = root.querySelector<HTMLInputElement>(selector)!;
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+
+  it('opens filled with the sample person, including the video QR code', () => {
+    expect(root.querySelector('h1')?.textContent).toContain('Resume Builder');
+    expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Daniel');
+    expect(preview().querySelector('h2')?.textContent).toContain('Daniel Rivera');
+    expect(previewText()).toContain('Shift Supervisor · 7 years experience');
+    expect(previewText()).toContain('$20 – $24 / hour');
+    expect(previewText()).toContain('Food safety · Expert');
+    expect(previewText()).toContain('Built with BlueRise');
+    expect(
+      preview().querySelector('svg[aria-label="QR code for the video introduction"]'),
+    ).not.toBeNull();
+    expect(root.querySelector('.builder__missing')).toBeNull();
+  });
+
+  it('Clear all empties the resume, and Fill sample brings the sample back', async () => {
+    await click('Clear all');
+
+    expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('');
+    expect(preview().querySelector('h2')?.textContent).toContain('Your Name');
+    expect(previewText()).toContain('Add your education on the left');
+    expect(previewText()).toContain('Add skills on the left');
+    expect(preview().querySelector('.preview__qr')).toBeNull();
+    expect(root.querySelector('.builder__missing')?.textContent).toContain(
+      'First name, Last name, Email, Phone, Location',
+    );
+
+    await click('Fill sample');
+
+    expect(preview().querySelector('h2')?.textContent).toContain('Daniel Rivera');
+    expect(root.querySelector('.builder__missing')).toBeNull();
+  });
+
+  it('updates the preview as you type and lists only the fields still missing', async () => {
+    await click('Clear all');
+    await type('#rb-first', 'Ana');
+    await type('#rb-last', 'Silva');
+    await type('#rb-email', 'ana@example.com');
+
+    expect(preview().querySelector('h2')?.textContent).toContain('Ana Silva');
+    expect(previewText()).toContain('ana@example.com');
+    expect(root.querySelector('.builder__missing')?.textContent).toContain(
+      '(Phone, Location)',
+    );
+  });
+
+  it('keeps only digits in years of experience', async () => {
+    await type('#rb-years', '1a2');
+
+    expect(root.querySelector<HTMLInputElement>('#rb-years')?.value).toBe('12');
+    expect(previewText()).toContain('12 years experience');
+  });
+
+  it('shows a QR code only when there is a video link', async () => {
+    await openSection('Digital Profile');
+    await type('#rb-video-link', '');
+    expect(preview().querySelector('.preview__qr')).toBeNull();
+
+    await type('#rb-video-link', 'https://vimeo.com/123');
+    expect(preview().querySelector('.preview__qr')).not.toBeNull();
+  });
+
+  it('adds skills from suggestions and from the custom box, without duplicates', async () => {
+    await openSection('Skills');
+    await click('Warehouse · 6');
+    button('+ Forklift').click();
+    await fixture.whenStable();
+
+    expect(previewText()).toContain('Forklift · Intermediate');
+    expect(button('✓ Forklift (added)').disabled).toBe(true);
+
+    const custom = root.querySelector<HTMLInputElement>(
+      'input[aria-label="Add your own skill"]',
+    )!;
+    await type('input[aria-label="Add your own skill"]', 'forklift');
+    custom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(previewText().match(/Forklift/g)?.length).toBe(1);
+
+    await type('input[aria-label="Add your own skill"]', 'Spanish');
+    custom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(previewText()).toContain('Spanish · Intermediate');
+    expect(custom.value).toBe('');
+  });
+
+  it('lists positions for the chosen job category and resets a position that does not fit', async () => {
+    await openSection('Job Preferences');
+    const category = root.querySelector<HTMLSelectElement>('#rb-category')!;
+    const position = () => root.querySelector<HTMLSelectElement>('#rb-ptype')!;
+    const choose = async (select: HTMLSelectElement, value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    expect(position().value).toBe('Shift Supervisor');
+    expect([...position().options].map((o) => o.value)).toContain('Line Cook');
+
+    await choose(category, 'Driving & Delivery');
+    expect(position().value).toBe('');
+    expect([...position().options].map((o) => o.value)).toEqual([
+      '',
+      'Delivery Driver (Van / Box Truck)',
+      'CDL Truck Driver (Class A / Class B)',
+      'Courier',
+      'Route Driver',
+      'Rideshare / Shuttle Driver',
+      'Mover / Helper',
+      '__other__',
+    ]);
+
+    await choose(position(), 'Courier');
+    expect(previewText()).toContain('Courier');
+
+    await choose(category, '');
+    expect(position().disabled).toBe(true);
+    expect(position().options[0].textContent?.trim()).toBe('Pick a job category first');
+  });
+
+  it('lets people type their own category and position with "Other"', async () => {
+    await openSection('Job Preferences');
+    const choose = async (selector: string, value: string) => {
+      const select = root.querySelector<HTMLSelectElement>(selector)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    // Listed category, own position.
+    await choose('#rb-category', 'Driving & Delivery');
+    await choose('#rb-ptype', '__other__');
+    await type('#rb-ptype-other', 'Tow Truck Driver');
+    expect(previewText()).toContain('Tow Truck Driver');
+
+    // Own category: the position becomes a plain text box.
+    await choose('#rb-category', '__other__');
+    expect(root.querySelector('#rb-ptype-other')).toBeNull();
+    expect(root.querySelector('#rb-ptype')?.tagName).toBe('INPUT');
+    await type('#rb-category-other', 'Event Staffing');
+    await type('#rb-ptype', 'Usher');
+    expect(previewText()).toContain('Event Staffing · Usher');
+
+    // Fill sample goes back to the dropdowns.
+    await click('Fill sample');
+    expect(root.querySelector('#rb-category-other')).toBeNull();
+    expect(root.querySelector('#rb-ptype')?.tagName).toBe('SELECT');
+  });
+
+  it('adds and removes work experience entries', async () => {
+    await openSection('Work Experience');
+    await click('+ Add work experience');
+    expect(root.querySelectorAll('#rb-panel-work fieldset').length).toBe(2);
+
+    const remove = root.querySelector<HTMLButtonElement>(
+      '#rb-panel-work .builder__remove',
+    )!;
+    remove.click();
+    await fixture.whenStable();
+    expect(root.querySelectorAll('#rb-panel-work fieldset').length).toBe(1);
+    expect(previewText()).not.toContain('Harbor Grill · Hoboken');
+  });
+
+  it('refuses a photo that is too large or not JPG/PNG', async () => {
+    await openSection('Digital Profile');
+    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.png', {
+      type: 'image/png',
+    });
+    await upload('input[accept="image/jpeg,image/png"]', big);
+    expect(root.textContent).toContain('That photo is over 5 MB');
+
+    const gif = new File(['x'], 'anim.gif', { type: 'image/gif' });
+    await upload('input[accept="image/jpeg,image/png"]', gif);
+    expect(root.textContent).toContain('Please choose a JPG or PNG photo.');
+    expect(preview().querySelector('img')).toBeNull();
+  });
+
+  it('opens the photo editor after upload, then offers Change photo and Zoom & position', async () => {
+    await openSection('Digital Profile');
+    const fileLabel = () =>
+      root
+        .querySelector('input[accept="image/jpeg,image/png"]')!
+        .closest('label')!
+        .textContent?.trim();
+    expect(fileLabel()).toBe('Upload photo');
+
+    const png = new File([new Uint8Array([137, 80, 78, 71])], 'me.png', {
+      type: 'image/png',
+    });
+    await upload('input[accept="image/jpeg,image/png"]', png);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('br-photo-editor [role="dialog"]')).not.toBeNull();
+    });
+    expect(fileLabel()).toBe('Change photo');
+
+    await click('Cancel');
+    expect(root.querySelector('br-photo-editor')).toBeNull();
+    expect(preview().querySelector('img[alt="Profile photo"]')).not.toBeNull();
+
+    await click('Zoom & position');
+    expect(root.querySelector('br-photo-editor')).not.toBeNull();
+    await click('Save photo');
+    expect(root.querySelector('br-photo-editor')).toBeNull();
+
+    await click('Remove photo');
+    expect(fileLabel()).toBe('Upload photo');
+  });
+
+  it('shows how complete the resume is next to the live preview', async () => {
+    const progress = () => root.querySelector<HTMLElement>('[role="progressbar"]')!;
+    expect(progress().getAttribute('aria-valuenow')).toBe('100');
+
+    await click('Clear all');
+    expect(progress().getAttribute('aria-valuenow')).toBe('0');
+    expect(root.querySelector('.builder__preview-bar')?.textContent).toContain(
+      '0% complete',
+    );
+
+    await type('#rb-first', 'Ana');
+    await type('#rb-last', 'Silva');
+    await type('#rb-email', 'ana@example.com');
+    await type('#rb-phone', '555 0100');
+    await type('#rb-location', 'Newark, NJ');
+    expect(progress().getAttribute('aria-valuenow')).toBe('10');
+
+    await openSection('Job Preferences');
+    const choose = async (selector: string, value: string) => {
+      const select = root.querySelector<HTMLSelectElement>(selector)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    await choose('#rb-category', 'Driving & Delivery');
+    await choose('#rb-ptype', 'Courier');
+    expect(progress().getAttribute('aria-valuenow')).toBe('10');
+    await click('Full Time');
+    // Job Preferences is worth 20%.
+    expect(progress().getAttribute('aria-valuenow')).toBe('30');
+    expect(
+      root.querySelector('#rb-sec-prefs .builder__weight--done')?.textContent,
+    ).toContain('20%');
+  });
+
+  it('puts the country calling code in front of the phone number', async () => {
+    expect(previewText()).toContain('+1 201-555-0148');
+
+    const country = root.querySelector<HTMLSelectElement>('#rb-phone-country')!;
+    expect(country.options[0].value).toBe('US');
+    country.value = 'IN';
+    country.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(root.querySelector('.builder__phone-face')?.textContent).toContain('+91');
+    expect(previewText()).toContain('+91 201-555-0148');
+  });
+
+  it('formats the phone as 201-555-0148 while typing', async () => {
+    const phone = root.querySelector<HTMLInputElement>('#rb-phone')!;
+    await type('#rb-phone', '2015');
+    expect(phone.value).toBe('201-5');
+    await type('#rb-phone', '(973) 555 0199 ext');
+    expect(phone.value).toBe('973-555-0199');
+    expect(previewText()).toContain('+1 973-555-0199');
+  });
+
+  it('shows an uploaded photo in the preview', async () => {
+    await openSection('Digital Profile');
+    const png = new File([new Uint8Array([137, 80, 78, 71])], 'me.png', {
+      type: 'image/png',
+    });
+    await upload('input[accept="image/jpeg,image/png"]', png);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(preview().querySelector('img[alt="Profile photo"]')).not.toBeNull();
+    });
+  });
+
+  it('plays an uploaded video in the preview and releases it on remove', async () => {
+    const created = vi.fn(() => 'blob:video-1');
+    const revoked = vi.fn();
+    Object.assign(URL, { createObjectURL: created, revokeObjectURL: revoked });
+
+    await openSection('Digital Profile');
+    const video = new File(['v'], 'intro.mp4', { type: 'video/mp4' });
+    await upload('input[accept^="video/"]', video);
+
+    expect(preview().querySelector('video')?.getAttribute('src')).toBe('blob:video-1');
+    expect(previewText()).toContain('Watch: 90-sec intro');
+
+    await click('Remove video');
+    expect(preview().querySelector('video')).toBeNull();
+    expect(revoked).toHaveBeenCalledWith('blob:video-1');
+  });
+
+  it('opens the recorder from Record video and gives focus back when it closes', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: vi.fn(() => new Promise(() => undefined)) },
+      configurable: true,
+    });
+    vi.stubGlobal('MediaRecorder', class {});
+    await openSection('Digital Profile');
+    const record = button('Record video');
+    record.focus();
+    record.click();
+    await fixture.whenStable();
+
+    expect(root.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Record your 90-second video',
+    );
+    expect(root.querySelector('.rec__prompter')?.textContent).toContain(
+      'Hi, I’m Daniel Rivera',
+    );
+
+    root.querySelector<HTMLButtonElement>('.rec__head button')!.click();
+    await fixture.whenStable();
+    expect(root.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(record);
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the sample pitch in the Digital Profile section', async () => {
+    await openSection('Digital Profile');
+    expect(root.querySelector<HTMLTextAreaElement>('.pitch__text')?.value).toContain(
+      'Hi, I’m Daniel Rivera',
+    );
+  });
+
+  it('Preview Mode hides the form and Back to editor brings it back', async () => {
+    await click('Preview Mode');
+    expect(root.querySelector('.builder__form')).toBeNull();
+    expect(button('Back to editor').getAttribute('aria-pressed')).toBe('true');
+
+    await click('Back to editor');
+    expect(root.querySelector('.builder__form')).not.toBeNull();
+  });
+
+  it('keeps sections open independently with aria-expanded', async () => {
+    const toggles = root.querySelectorAll<HTMLButtonElement>('.builder__section-toggle');
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
+    expect(toggles[8].getAttribute('aria-expanded')).toBe('true');
+
+    toggles[0].click();
+    await fixture.whenStable();
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('#rb-first')).toBeNull();
+    expect(toggles[8].getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('makeQrCode', () => {
+  it('returns a path and a size that includes the quiet zone', () => {
+    const qr = makeQrCode('https://www.youtube.com/')!;
+    // A short link fits in a version 2 code (25 modules), plus 4 blank modules on each side.
+    expect(qr.size).toBe(25 + 8);
+    expect(qr.path.startsWith('M4 4h1v1h-1z')).toBe(true);
+  });
+
+  it('returns null for empty text', () => {
+    expect(makeQrCode('   ')).toBeNull();
+  });
+});

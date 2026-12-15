@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--br-space-2);
+  margin-top: var(--br-space-4);
+  padding: var(--br-space-4);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-sm);
+  background: var(--br-color-surface-sunken);
+
+  p {
+    margin: 0;
+  }
+}
+
+.pitch__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+
+  .br-button {
+    white-space: normal;
+  }
+}
+
+.pitch__title {
+  font-weight: var(--br-weight-bold);
+}
+
+.pitch__note,
+.pitch__length {
+  font-size: var(--br-text-xs);
+  color: var(--br-color-text-muted);
+}
+
+.pitch__length--long {
+  color: var(--br-warning);
+}
+
+// The AI label is a badge with an icon and words, never colour alone.
+.pitch__badge {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--br-space-2);
+  padding: var(--br-space-2) var(--br-space-3);
+  border: 1px solid var(--br-info-border);
+  border-radius: var(--br-radius-xs);
+  background: var(--br-info-surface);
+  color: var(--br-blue-800);
+  font-size: var(--br-text-sm);
+
+  svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15rem;
+  }
+}
+
+.pitch__text {
+  min-height: 10rem;
+  line-height: var(--br-leading-normal);
+}

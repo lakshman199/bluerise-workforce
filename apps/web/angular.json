@@ -33,6 +33,7 @@
               }
             ],
             "styles": ["src/styles.scss"],
+            "allowedCommonJsDependencies": ["qrcode"],
             "stylePreprocessorOptions": {
               "includePaths": ["../../packages/ui/styles"]
             }

@@ -47,12 +47,14 @@
             </li>
           }
         </ul>
-        <a
-          class="br-button br-button--primary br-button--lg seekers__apply"
-          [routerLink]="applyHref"
-        >
-          {{ applyCta }}
-        </a>
+        <div class="br-cluster seekers__apply">
+          <a class="br-button br-button--primary br-button--lg" [routerLink]="applyHref">
+            {{ applyCta }}
+          </a>
+          <a class="br-button br-button--secondary br-button--lg" [routerLink]="resumeHref">
+            {{ resumeCta }}
+          </a>
+        </div>
       </aside>
     </div>
   </section>

@@ -44,6 +44,10 @@ import {
   CALC_SEO_DESCRIPTION,
   CALC_SEO_TITLE,
 } from './features/cost-calculator/cost-calculator-content';
+import {
+  RESUME_SEO_DESCRIPTION,
+  RESUME_SEO_TITLE,
+} from './features/job-seekers/resume-builder/resume-builder-content';
 
 /**
  * Every route is lazy-loaded, including the home page. The initial bundle then carries the
@@ -180,6 +184,20 @@ export const routes: Routes = [
       seo: {
         title: APPLY_SEO_TITLE,
         description: APPLY_SEO_DESCRIPTION,
+      },
+    },
+  },
+  {
+    path: 'job-seekers/resume-builder',
+    loadComponent: () =>
+      import('./features/job-seekers/resume-builder/resume-builder-page').then(
+        (m) => m.ResumeBuilderPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: RESUME_SEO_TITLE,
+        description: RESUME_SEO_DESCRIPTION,
       },
     },
   },

@@ -20,6 +20,7 @@
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@bluerise/shared-config": "0.1.0",
     "@bluerise/shared-types": "0.1.0",
     "@nestjs/common": "^11.1.6",

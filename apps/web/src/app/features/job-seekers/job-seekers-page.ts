@@ -21,6 +21,8 @@ import {
   SEEKERS_INTRO,
   SEEKERS_PRIMARY_CTA,
   SEEKERS_PRIMARY_HREF,
+  SEEKERS_RESUME_CTA,
+  SEEKERS_RESUME_HREF,
   SEEKERS_SECONDARY_CTA,
   SEEKERS_SECONDARY_HREF,
   SEEKERS_SUPPORT_BODY,
@@ -55,6 +57,8 @@ export class JobSeekersPage {
   protected readonly areas = SEEKERS_AREAS;
   protected readonly applyHref = SEEKERS_APPLY_HREF;
   protected readonly applyCta = SEEKERS_APPLY_CTA;
+  protected readonly resumeHref = SEEKERS_RESUME_HREF;
+  protected readonly resumeCta = SEEKERS_RESUME_CTA;
   protected readonly ctaTitle = SEEKERS_CTA_TITLE;
   protected readonly ctaBody = SEEKERS_CTA_BODY;
   protected readonly primaryCta = SEEKERS_PRIMARY_CTA;

@@ -1,0 +1,95 @@
+<div class="br-modal-overlay pe-overlay">
+  <button
+    type="button"
+    class="br-modal-overlay__backdrop"
+    tabindex="-1"
+    aria-label="Close the photo editor"
+    (click)="cancel()"
+  ></button>
+
+  <div
+    class="br-modal pe"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pe-title"
+    aria-describedby="pe-help"
+  >
+    <h2 id="pe-title" class="pe__title">Adjust your photo</h2>
+    <p id="pe-help" class="br-hint pe__help">
+      Drag the photo (or use the arrow keys) to move it, and zoom to fit your face in the circle.
+    </p>
+
+    <div
+      #firstControl
+      class="pe__stage"
+      tabindex="0"
+      role="img"
+      aria-label="Photo inside the round frame. Use the arrow keys to move it, plus and minus to zoom."
+      [style.width.px]="frame"
+      [style.height.px]="frame"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+      (keydown)="onKey($event)"
+    >
+      <img
+        #image
+        class="pe__image"
+        alt=""
+        draggable="false"
+        [src]="src()"
+        [style]="imageStyle()"
+        (load)="onLoad()"
+      />
+      <span class="pe__ring" aria-hidden="true"></span>
+    </div>
+
+    <div class="pe__zoom">
+      <button
+        type="button"
+        class="pe__zoom-btn"
+        aria-label="Zoom out"
+        [disabled]="zoom() <= minZoom"
+        (click)="zoomBy(-1)"
+      >
+        −
+      </button>
+      <label class="br-sr-only" for="pe-zoom">Zoom</label>
+      <input
+        id="pe-zoom"
+        class="pe__slider"
+        type="range"
+        step="0.01"
+        [min]="minZoom"
+        [max]="maxZoom"
+        [value]="zoom()"
+        [attr.aria-valuetext]="zoomPercent() + '%'"
+        (input)="onZoomInput($event)"
+      />
+      <button
+        type="button"
+        class="pe__zoom-btn"
+        aria-label="Zoom in"
+        [disabled]="zoom() >= maxZoom"
+        (click)="zoomBy(1)"
+      >
+        +
+      </button>
+      <span class="pe__zoom-value" aria-hidden="true">{{ zoomPercent() }}%</span>
+    </div>
+
+    <div class="pe__actions">
+      <button type="button" class="br-button br-button--ghost br-button--sm" (click)="reset()">
+        Reset
+      </button>
+      <span class="pe__spacer"></span>
+      <button type="button" class="br-button br-button--secondary br-button--sm" (click)="cancel()">
+        Cancel
+      </button>
+      <button type="button" class="br-button br-button--primary br-button--sm" (click)="save()">
+        Save photo
+      </button>
+    </div>
+  </div>
+</div>

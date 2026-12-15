@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import type {
+  AiConfig,
   AppConfig,
   Configuration,
   DatabaseConfig,
@@ -19,6 +20,10 @@ import type {
 @Injectable()
 export class AppConfigService {
   constructor(private readonly configuration: Configuration) {}
+
+  get ai(): AiConfig {
+    return this.configuration.ai;
+  }
 
   get app(): AppConfig {
     return this.configuration.app;

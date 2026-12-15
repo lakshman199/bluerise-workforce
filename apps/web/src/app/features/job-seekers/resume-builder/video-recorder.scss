@@ -1,0 +1,158 @@
+:host {
+  display: contents;
+}
+
+.rec-overlay {
+  z-index: var(--br-z-modal, 1000);
+}
+
+.rec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--br-space-4);
+  width: min(100%, 52rem);
+  max-height: 96dvh;
+}
+
+.rec__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+
+  .br-hint {
+    margin: var(--br-space-1) 0 0;
+  }
+}
+
+.rec__title {
+  margin: 0;
+  font-size: var(--br-text-xl);
+}
+
+// The camera picture with the pitch on top of it.
+.rec__stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  max-height: 60dvh;
+  border-radius: var(--br-radius-md);
+  background: var(--br-navy-950);
+}
+
+.rec__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--br-navy-950);
+}
+
+// A selfie view feels natural; the recording itself is not mirrored.
+.rec__video--mirror {
+  transform: scaleX(-1);
+}
+
+.rec__message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--br-space-3);
+  margin: 0;
+  padding: var(--br-space-6);
+  color: #fff;
+  text-align: center;
+  justify-items: center;
+
+  p {
+    max-width: 36ch;
+    margin: 0;
+  }
+}
+
+// The teleprompter: see-through, so the camera picture still shows behind the words.
+.rec__prompter {
+  position: absolute;
+  inset: auto var(--br-space-4) var(--br-space-4);
+  max-height: 42%;
+  overflow-y: auto;
+  padding: var(--br-space-3) var(--br-space-4);
+  border-radius: var(--br-radius-sm);
+  background: rgb(10 16 28 / 45%);
+  color: #fff;
+  line-height: 1.5;
+  white-space: pre-line;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+  backdrop-filter: blur(1px);
+  scroll-behavior: smooth;
+
+  &:focus-visible {
+    outline: 3px solid var(--br-color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.rec__clock {
+  position: absolute;
+  top: var(--br-space-3);
+  left: var(--br-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  margin: 0;
+  padding: var(--br-space-1) var(--br-space-3);
+  border-radius: var(--br-radius-full);
+  background: rgb(10 16 28 / 70%);
+  color: #fff;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--br-danger);
+  }
+}
+
+.rec__clock--paused span {
+  background: var(--br-warning);
+}
+
+.rec__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+}
+
+.rec__tools,
+.rec__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+}
+
+.rec__actions {
+  margin-left: auto;
+}
+
+.rec__no-script {
+  margin: 0;
+}
+
+.rec__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--br-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec__prompter {
+    scroll-behavior: auto;
+  }
+}

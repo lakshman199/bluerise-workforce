@@ -37,6 +37,8 @@ export const SEEKERS_AREAS_BODY =
   'Join the BlueRise talent pool: tell us the work you do, when you can work, and upload your resume. When a local business needs someone like you, the BlueRise team will reach out. Job listings, career resources, and training programs are coming soon.';
 export const SEEKERS_APPLY_HREF = '/job-seekers/apply';
 export const SEEKERS_APPLY_CTA = 'Join the Talent Pool';
+export const SEEKERS_RESUME_HREF = '/job-seekers/resume-builder';
+export const SEEKERS_RESUME_CTA = 'Build Your Resume';
 
 /** Areas with an href are live and link to the application form; the rest show "Coming soon". */
 export const SEEKERS_AREAS: readonly { label: string; href?: string }[] = [

@@ -15,6 +15,7 @@ describe('JobSeekersPage', () => {
           { path: 'contact', children: [] },
           { path: 'inclusion', children: [] },
           { path: 'job-seekers/apply', children: [] },
+          { path: 'job-seekers/resume-builder', children: [] },
         ]),
       ],
     });
@@ -67,5 +68,14 @@ describe('JobSeekersPage', () => {
     expect(links).toEqual(['Submit Resume', 'Join the Talent Pool']);
     expect(findJobs?.querySelector('a')).toBeNull();
     expect(findJobs?.textContent).toContain('Coming soon');
+  });
+
+  it('links to the resume builder next to the talent pool button', () => {
+    const root = render();
+    const link = root.querySelector(
+      '.seekers__apply a[href="/job-seekers/resume-builder"]',
+    );
+
+    expect(link?.textContent?.trim()).toBe('Build Your Resume');
   });
 });

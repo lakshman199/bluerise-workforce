@@ -140,6 +140,9 @@
 
 .seekers__note .seekers__apply {
   margin-top: var(--br-space-8);
-  white-space: normal;
-  text-align: center;
+
+  .br-button {
+    white-space: normal;
+    text-align: center;
+  }
 }
