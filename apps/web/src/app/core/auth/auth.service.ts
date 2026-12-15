@@ -49,6 +49,15 @@ export class AuthService {
     return this.initialised;
   }
 
+  /**
+   * The current login token for our own API, refreshed by Supabase first if it has
+   * expired. Null when nobody is logged in.
+   */
+  async accessToken(): Promise<string | null> {
+    const { data } = await this.client.auth.getSession();
+    return data.session?.access_token ?? null;
+  }
+
   async signUp(input: SignUpInput): Promise<AuthResult> {
     const { data, error } = await this.client.auth.signUp({
       email: input.email.trim(),

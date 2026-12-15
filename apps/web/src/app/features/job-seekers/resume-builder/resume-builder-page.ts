@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,22 @@ import {
   signal,
 } from '@angular/core';
 
-import { RESUME_NOT_SAVED_NOTE } from './resume-builder-content';
+import { toApiError } from '../../../core/api/api-error';
+import { SavedResumeService } from '../../../core/api/saved-resume.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import {
+  RESUME_DELETED,
+  RESUME_DELETE_CONFIRM,
+  RESUME_DELETE_FAILED,
+  RESUME_DRAFT_BACK,
+  RESUME_LOADING,
+  RESUME_LOAD_FAILED,
+  RESUME_MEDIA_NOT_SAVED,
+  RESUME_NOT_SAVED_YET,
+  RESUME_SAVE_FAILED,
+  RESUME_SIGNED_OUT_NOTE,
+  RESUME_UNSAVED_CHANGES,
+} from './resume-builder-content';
 import {
   FORM_SECTIONS,
   JOB_CATEGORY_GROUPS,
@@ -39,6 +55,7 @@ import { PHONE_COUNTRIES } from '../../../core/phone/phone-countries';
 import { formatPhoneInput } from '../../../core/phone/phone-format';
 import { NO_CROP, PhotoEditor, type PhotoCrop } from './photo-editor';
 import { PitchBox } from './pitch-box';
+import { resumeFromSaved } from './saved-resume';
 import { ResumePreview } from './resume-preview';
 import { VideoRecorder } from './video-recorder';
 
@@ -60,20 +77,38 @@ const BLANK_ITEM: { [K in ListKey]: (id: number) => Resume[K][number] } = {
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png'];
 const OTHER = '__other__';
+/** Where the resume waits (this tab only) while the visitor goes to log in. */
+const DRAFT_KEY = 'br-resume-draft';
+const RESUME_PATH = '/job-seekers/resume-builder';
+
+type SaveState = 'idle' | 'loading' | 'saving' | 'deleting';
 
 /**
  * Job seeker resume builder: the form on the left, the live BlueRise resume on the right.
- * Step 1 of the spec's build order: everything stays in the browser, nothing is saved.
+ * A logged-in job seeker can save the written details to their account (one resume per
+ * person); the photo and video stay in the browser tab.
  */
 @Component({
   selector: 'br-resume-builder-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, PhotoEditor, PitchBox, ResumePreview, VideoRecorder],
+  imports: [
+    NgTemplateOutlet,
+    PhotoEditor,
+    PitchBox,
+    ResumePreview,
+    RouterLink,
+    VideoRecorder,
+  ],
   templateUrl: './resume-builder-page.html',
   styleUrl: './resume-builder-page.scss',
 })
 export class ResumeBuilderPage {
-  protected readonly notSavedNote = RESUME_NOT_SAVED_NOTE;
+  private readonly auth = inject(AuthService);
+  private readonly savedResumes = inject(SavedResumeService);
+
+  protected readonly mediaNote = RESUME_MEDIA_NOT_SAVED;
+  protected readonly signedIn = this.auth.isSignedIn;
+  protected readonly loginQuery = { returnUrl: RESUME_PATH };
   protected readonly sections = FORM_SECTIONS;
   protected readonly categoryGroups = JOB_CATEGORY_GROUPS;
   protected readonly workModes = WORK_MODES;
@@ -153,10 +188,135 @@ export class ResumeBuilderPage {
     };
   });
 
+  // ---- Saving ---------------------------------------------------------------------------
+
+  protected readonly saveState = signal<SaveState>('idle');
+  /** When the saved copy was last written, or '' when there is none. */
+  protected readonly savedAt = signal('');
+  /** The resume as last saved or loaded, to tell whether there are unsaved changes. */
+  private readonly savedJson = signal<string | null>(null);
+  protected readonly saveMessage = signal('');
+  protected readonly saveError = signal(false);
+  protected readonly unsaved = computed(
+    () => this.savedJson() !== JSON.stringify(this.resume()),
+  );
+
+  /** The line under the title: an error or news first, otherwise where saving stands. */
+  protected readonly saveStatus = computed(() => {
+    if (this.saveState() === 'loading') return RESUME_LOADING;
+    if (this.saveMessage()) return this.saveMessage();
+    if (!this.signedIn()) return RESUME_SIGNED_OUT_NOTE;
+    if (!this.savedAt()) return RESUME_NOT_SAVED_YET;
+    return this.unsaved()
+      ? RESUME_UNSAVED_CHANGES
+      : `Saved ${formatTime(this.savedAt())}.`;
+  });
+
   private nextId = 100;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.releaseVideo());
+    void this.restore();
+  }
+
+  /** On opening: the saved copy (when logged in), then any resume kept while logging in. */
+  private async restore(): Promise<void> {
+    const draft = takeDraft();
+    await this.auth.whenReady();
+    if (this.auth.isSignedIn()) {
+      this.saveState.set('loading');
+      try {
+        const saved = await this.savedResumes.load();
+        if (saved) {
+          this.applyResume(saved.resume);
+          this.markSaved(saved.updatedAt);
+        }
+      } catch (error) {
+        this.problem(`${RESUME_LOAD_FAILED} ${toApiError(error).message}`);
+      } finally {
+        this.saveState.set('idle');
+      }
+    }
+    if (draft !== null) {
+      this.applyResume(draft);
+      if (this.auth.isSignedIn()) this.notice(RESUME_DRAFT_BACK);
+    }
+  }
+
+  protected async saveResume(): Promise<void> {
+    if (this.saveState() !== 'idle') return;
+    this.saveState.set('saving');
+    const resume = this.resume();
+    try {
+      const saved = await this.savedResumes.save(resume);
+      this.savedJson.set(JSON.stringify(resume));
+      this.savedAt.set(saved.updatedAt);
+      this.notice('');
+    } catch (error) {
+      this.problem(`${RESUME_SAVE_FAILED} ${toApiError(error).message}`);
+    } finally {
+      this.saveState.set('idle');
+    }
+  }
+
+  protected async deleteSaved(): Promise<void> {
+    if (this.saveState() !== 'idle' || !window.confirm(RESUME_DELETE_CONFIRM)) return;
+    this.saveState.set('deleting');
+    try {
+      await this.savedResumes.remove();
+      this.savedJson.set(null);
+      this.savedAt.set('');
+      this.notice(RESUME_DELETED);
+    } catch (error) {
+      this.problem(`${RESUME_DELETE_FAILED} ${toApiError(error).message}`);
+    } finally {
+      this.saveState.set('idle');
+    }
+  }
+
+  /** Keeps the resume in this tab while the visitor logs in; it comes back afterwards. */
+  protected keepDraft(): void {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(this.resume()));
+    } catch {
+      // Private browsing or storage full: logging in still works, the typing is lost.
+    }
+  }
+
+  private applyResume(data: unknown): void {
+    const r = resumeFromSaved(data);
+    const listed = JOB_CATEGORY_GROUPS.some((g) => g.options.includes(r.category));
+    const custom = !!r.category && !listed;
+    this.customCategory.set(custom);
+    this.customPosition.set(
+      !custom &&
+        !!r.positionType &&
+        !(POSITION_TYPES[r.category] ?? []).includes(r.positionType),
+    );
+    this.nextId = Math.max(
+      this.nextId,
+      r.jobs.length +
+        r.education.length +
+        r.achievements.length +
+        r.references.length +
+        1,
+    );
+    this.resume.set(r);
+  }
+
+  private markSaved(updatedAt: string): void {
+    this.savedJson.set(JSON.stringify(this.resume()));
+    this.savedAt.set(updatedAt);
+  }
+
+  private notice(message: string): void {
+    this.saveMessage.set(message);
+    this.saveError.set(false);
+  }
+
+  private problem(message: string): void {
+    this.saveMessage.set(message);
+    this.saveError.set(true);
   }
 
   // ---- Top bar --------------------------------------------------------------------------
@@ -484,4 +644,23 @@ export class ResumeBuilderPage {
     if (url) URL.revokeObjectURL(url);
     this.videoUrl.set('');
   }
+}
+
+function takeDraft(): unknown {
+  try {
+    const text = sessionStorage.getItem(DRAFT_KEY);
+    sessionStorage.removeItem(DRAFT_KEY);
+    return text ? (JSON.parse(text) as unknown) : null;
+  } catch {
+    return null;
+  }
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }

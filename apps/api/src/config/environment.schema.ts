@@ -42,6 +42,20 @@ export const environmentSchema = z
       .string()
       .optional()
       .transform((value) => (value?.trim() ? value.trim() : undefined)),
+
+    // Optional: Supabase Auth, to check who is logged in. Both are public values (the
+    // website ships them too). Without them, saved resumes answer 503.
+    SUPABASE_URL: z
+      .string()
+      .optional()
+      .transform((value) =>
+        value?.trim() ? value.trim().replace(/\/+$/, '') : undefined,
+      )
+      .pipe(z.string().url().optional()),
+    SUPABASE_PUBLISHABLE_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
   })
   .superRefine((value, ctx) => {
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in

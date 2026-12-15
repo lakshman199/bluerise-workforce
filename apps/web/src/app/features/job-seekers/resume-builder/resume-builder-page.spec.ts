@@ -1,21 +1,60 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type { SavedResume } from '@bluerise/shared-types';
+
+import { SavedResumeService } from '../../../core/api/saved-resume.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 import { makeQrCode } from './qr-code';
 import { ResumeBuilderPage } from './resume-builder-page';
 
+/** A pretend login: signed out unless a test says otherwise. */
+function fakeAuth(signedIn: boolean) {
+  return {
+    isSignedIn: signal(signedIn).asReadonly(),
+    whenReady: () => Promise.resolve(),
+  };
+}
+
+function fakeSavedResumes(saved: SavedResume | null = null) {
+  return {
+    load: vi.fn(() => Promise.resolve(saved)),
+    save: vi.fn((resume: object) =>
+      Promise.resolve({
+        resume: resume as Record<string, unknown>,
+        updatedAt: '2026-12-15T18:30:00.000Z',
+      }),
+    ),
+    remove: vi.fn(() => Promise.resolve()),
+  };
+}
+
 describe('ResumeBuilderPage', () => {
   let fixture: ComponentFixture<ResumeBuilderPage>;
   let root: HTMLElement;
+  let savedResumes: ReturnType<typeof fakeSavedResumes>;
 
-  beforeEach(async () => {
+  async function setUp(signedIn = false, saved: SavedResume | null = null) {
+    TestBed.resetTestingModule();
+    savedResumes = fakeSavedResumes(saved);
     TestBed.configureTestingModule({
       imports: [ResumeBuilderPage],
-      providers: [provideZonelessChangeDetection()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ path: 'log-in', children: [] }]),
+        { provide: AuthService, useValue: fakeAuth(signedIn) },
+        { provide: SavedResumeService, useValue: savedResumes },
+      ],
     });
     fixture = TestBed.createComponent(ResumeBuilderPage);
     root = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    sessionStorage.clear();
+    await setUp();
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -402,6 +441,98 @@ describe('ResumeBuilderPage', () => {
     expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('#rb-first')).toBeNull();
     expect(toggles[8].getAttribute('aria-expanded')).toBe('true');
+  });
+
+  describe('saving', () => {
+    const status = () =>
+      root.querySelector('.builder__note[role="status"]')?.textContent?.trim() ?? '';
+    const link = (label: string) =>
+      [...root.querySelectorAll<HTMLAnchorElement>('a')].find(
+        (a) => a.textContent?.trim() === label,
+      );
+
+    it('asks a signed-out visitor to log in, and keeps their typing for afterwards', async () => {
+      expect(status()).toContain('Log in to save');
+      const login = link('Log in to save')!;
+      expect(login.getAttribute('href')).toBe(
+        '/log-in?returnUrl=%2Fjob-seekers%2Fresume-builder',
+      );
+      expect(button('Save resume')).toBeUndefined();
+
+      await type('#rb-first', 'Priya');
+      login.dispatchEvent(new MouseEvent('click', { button: 0, cancelable: true }));
+      expect(JSON.parse(sessionStorage.getItem('br-resume-draft')!).first).toBe('Priya');
+      expect(savedResumes.load).not.toHaveBeenCalled();
+    });
+
+    it('brings the kept resume back after logging in', async () => {
+      sessionStorage.setItem('br-resume-draft', JSON.stringify({ first: 'Priya' }));
+      await setUp(true);
+
+      expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Priya');
+      expect(status()).toContain('Your resume is back');
+      expect(sessionStorage.getItem('br-resume-draft')).toBeNull();
+    });
+
+    it('loads the saved resume when a logged-in person opens the page', async () => {
+      await setUp(true, {
+        resume: { first: 'Maria', category: 'My own category', positionType: 'Baker' },
+        updatedAt: '2026-12-14T09:00:00.000Z',
+      });
+
+      expect(savedResumes.load).toHaveBeenCalledTimes(1);
+      expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Maria');
+      expect(status()).toContain('Saved');
+      expect(status()).not.toContain('unsaved');
+      await openSection('Job Preferences');
+      expect(root.querySelector<HTMLInputElement>('#rb-category-other')?.value).toBe(
+        'My own category',
+      );
+    });
+
+    it('saves, then notices new changes', async () => {
+      await setUp(true);
+      expect(status()).toContain('Not saved yet');
+
+      await click('Save resume');
+      await fixture.whenStable();
+      expect(savedResumes.save).toHaveBeenCalledWith(
+        expect.objectContaining({ first: 'Daniel' }),
+      );
+      expect(status()).toMatch(/^Saved /);
+
+      await type('#rb-first', 'Dan');
+      expect(status()).toContain('You have unsaved changes.');
+    });
+
+    it('says so when saving fails', async () => {
+      await setUp(true);
+      savedResumes.save.mockRejectedValueOnce(new Error('offline'));
+
+      await click('Save resume');
+      await fixture.whenStable();
+      expect(status()).toContain('Your resume could not be saved.');
+      expect(root.querySelector('.builder__note--error')).not.toBeNull();
+    });
+
+    it('deletes the saved resume after asking first', async () => {
+      await setUp(true, {
+        resume: { first: 'Maria' },
+        updatedAt: '2026-12-14T09:00:00.000Z',
+      });
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+
+      await click('Delete saved resume');
+      expect(confirm).toHaveBeenCalled();
+      expect(savedResumes.remove).not.toHaveBeenCalled();
+
+      confirm.mockReturnValueOnce(true);
+      await click('Delete saved resume');
+      await fixture.whenStable();
+      expect(savedResumes.remove).toHaveBeenCalledTimes(1);
+      expect(status()).toContain('Your saved resume was deleted.');
+      expect(button('Delete saved resume')).toBeUndefined();
+    });
   });
 });
 

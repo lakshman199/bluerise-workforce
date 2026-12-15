@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   AiConfig,
   AppConfig,
+  AuthConfig,
   Configuration,
   DatabaseConfig,
   LoggingConfig,
@@ -27,6 +28,10 @@ export class AppConfigService {
 
   get app(): AppConfig {
     return this.configuration.app;
+  }
+
+  get auth(): AuthConfig {
+    return this.configuration.auth;
   }
 
   get database(): DatabaseConfig {

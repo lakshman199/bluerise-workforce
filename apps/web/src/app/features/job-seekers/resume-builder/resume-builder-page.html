@@ -9,9 +9,36 @@
         </p>
       </nav>
       <h1 class="builder__title">Resume Builder</h1>
-      <p class="builder__note">{{ notSavedNote }}</p>
+      <p class="builder__note" role="status" [class.builder__note--error]="saveError()">
+        {{ saveStatus() }}
+        @if (signedIn() && savedAt() && saveState() === 'idle') {
+          <button type="button" class="builder__delete-saved" (click)="deleteSaved()">
+            Delete saved resume
+          </button>
+        }
+      </p>
+      <p class="builder__note">{{ mediaNote }}</p>
     </div>
     <div class="builder__actions">
+      @if (signedIn()) {
+        <button
+          type="button"
+          class="br-button br-button--primary br-button--sm"
+          [disabled]="saveState() !== 'idle'"
+          (click)="saveResume()"
+        >
+          {{ saveState() === 'saving' ? 'Saving…' : 'Save resume' }}
+        </button>
+      } @else {
+        <a
+          class="br-button br-button--primary br-button--sm"
+          routerLink="/log-in"
+          [queryParams]="loginQuery"
+          (click)="keepDraft()"
+        >
+          Log in to save
+        </a>
+      }
       <button
         type="button"
         class="br-button br-button--secondary br-button--sm"

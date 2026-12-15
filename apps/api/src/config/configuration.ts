@@ -35,8 +35,15 @@ export interface AiConfig {
   anthropicApiKey: string | null;
 }
 
+export interface AuthConfig {
+  /** Both null when Supabase Auth is not configured, which switches saved resumes off. */
+  supabaseUrl: string | null;
+  supabasePublishableKey: string | null;
+}
+
 export interface Configuration {
   ai: AiConfig;
+  auth: AuthConfig;
   app: AppConfig;
   database: DatabaseConfig;
   logging: LoggingConfig;
@@ -55,6 +62,10 @@ export function buildConfiguration(env: ValidatedEnvironment): Configuration {
   return {
     ai: {
       anthropicApiKey: env.ANTHROPIC_API_KEY ?? null,
+    },
+    auth: {
+      supabaseUrl: env.SUPABASE_URL ?? null,
+      supabasePublishableKey: env.SUPABASE_PUBLISHABLE_KEY ?? null,
     },
     app: {
       environment: env.APP_ENV,
