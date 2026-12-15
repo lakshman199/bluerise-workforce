@@ -1,7 +1,19 @@
 /** Resume builder page copy. Form labels and options live in resume-builder-data.ts. */
 
-export const RESUME_NOT_SAVED_NOTE =
-  'Saving is coming soon. For now your resume, photo and video stay in this browser tab and are not sent anywhere.';
+export const RESUME_MEDIA_NOT_SAVED =
+  'Your photo and video are not saved yet: they stay in this browser tab only.';
+export const RESUME_SIGNED_OUT_NOTE = 'Log in to save your resume to your account.';
+export const RESUME_NOT_SAVED_YET =
+  'Not saved yet. Press Save resume to keep it in your account.';
+export const RESUME_UNSAVED_CHANGES = 'You have unsaved changes.';
+export const RESUME_LOADING = 'Loading your saved resume…';
+export const RESUME_DRAFT_BACK = 'Your resume is back. Press Save resume to keep it.';
+export const RESUME_DELETE_CONFIRM =
+  'Delete your saved resume? What is on the screen stays until you leave the page.';
+export const RESUME_DELETED = 'Your saved resume was deleted.';
+export const RESUME_LOAD_FAILED = 'Your saved resume could not be loaded.';
+export const RESUME_SAVE_FAILED = 'Your resume could not be saved.';
+export const RESUME_DELETE_FAILED = 'Your saved resume could not be deleted.';
 
 export const RESUME_SEO_TITLE = 'Resume Builder';
 export const RESUME_SEO_DESCRIPTION =

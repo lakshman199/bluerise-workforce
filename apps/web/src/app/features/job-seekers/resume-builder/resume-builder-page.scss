@@ -48,6 +48,27 @@ $stack-below: 1100px;
   color: var(--br-color-text-muted);
 }
 
+.builder__note--error {
+  color: var(--br-danger);
+}
+
+// Looks like a link: deleting is rare and should not compete with Save.
+.builder__delete-saved {
+  margin-left: var(--br-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--br-danger);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
 .builder__actions {
   display: flex;
   flex-wrap: wrap;

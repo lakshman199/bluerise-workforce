@@ -45,3 +45,11 @@ account** once they are signed in. Every account page is `noIndex`.
   example saving a resume) adds a guard that verifies the token against Supabase's
   signing keys.
 - Phone verification by SMS.
+
+## Our API and logins
+
+Routes that belong to one person (today: the saved resume at `/api/v1/resumes/me`) need
+`Authorization: Bearer <Supabase access token>`. The website adds it from the current
+session. The API checks each token by asking Supabase Auth (`GET /auth/v1/user`), using
+`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and trusts a checked token for one
+minute. The user ID always comes from the token, never from the request body.

@@ -1,0 +1,34 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+
+/** One saved resume per logged-in job seeker (`user_id` is their Supabase Auth user ID). */
+@Entity({ name: 'resumes' })
+export class SavedResumeRow {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ name: 'user_id', type: 'uuid', unique: true })
+  userId: string;
+
+  /** The resume builder answers as JSON. Photos and videos are not included. */
+  @Column({ type: 'jsonb' })
+  data: Record<string, unknown>;
+
+  /** Copied out of `data` so staff can find resumes by job type later. */
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  category: string | null;
+
+  @Column({ name: 'position_type', type: 'varchar', length: 120, nullable: true })
+  positionType: string | null;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt: Date;
+}
