@@ -53,3 +53,15 @@ Routes that belong to one person (today: the saved resume at `/api/v1/resumes/me
 session. The API checks each token by asking Supabase Auth (`GET /auth/v1/user`), using
 `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and trusts a checked token for one
 minute. The user ID always comes from the token, never from the request body.
+
+## Resume photos
+
+A saved resume's profile photo (the cropped JPEG from the photo editor, up to 2 MB) goes
+through our API to the private Supabase Storage bucket `resume-photos`, one file per
+person at `<user id>/photo`. Only the API can reach the bucket, with
+`SUPABASE_SECRET_KEY`; the browser never talks to Storage. The API checks the file's
+first bytes (JPG or PNG only). Deleting the saved resume deletes the photo too. Staff
+can view photos in the Supabase dashboard under Storage.
+
+Set up once in the Supabase dashboard: Storage, New bucket, name `resume-photos`, Public
+off.

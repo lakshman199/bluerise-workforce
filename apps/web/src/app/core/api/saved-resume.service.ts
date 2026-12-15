@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { ApiResponse, SavedResume } from '@bluerise/shared-types';
 import { firstValueFrom } from 'rxjs';
@@ -37,9 +37,36 @@ export class SavedResumeService {
     return response.data;
   }
 
+  /** Deletes the saved resume and its photo. */
   async remove(): Promise<void> {
     const headers = await this.headers();
     await firstValueFrom(this.http.delete<void>(this.url, { headers }));
+  }
+
+  /** Saves the photo of an already saved resume (replaces any old one). */
+  async savePhoto(photo: Blob): Promise<void> {
+    const headers = await this.headers();
+    const body = new FormData();
+    body.append('photo', photo, photo.type === 'image/png' ? 'photo.png' : 'photo.jpg');
+    await firstValueFrom(this.http.put<void>(`${this.url}/photo`, body, { headers }));
+  }
+
+  /** The saved photo, or null when there is none. */
+  async loadPhoto(): Promise<Blob | null> {
+    const headers = await this.headers();
+    try {
+      return await firstValueFrom(
+        this.http.get(`${this.url}/photo`, { headers, responseType: 'blob' }),
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async removePhoto(): Promise<void> {
+    const headers = await this.headers();
+    await firstValueFrom(this.http.delete<void>(`${this.url}/photo`, { headers }));
   }
 
   private async headers(): Promise<HttpHeaders> {

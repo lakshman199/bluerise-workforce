@@ -26,6 +26,10 @@ export class SavedResumeRow {
   @Column({ name: 'position_type', type: 'varchar', length: 120, nullable: true })
   positionType: string | null;
 
+  /** Where the profile photo is in Supabase Storage (bucket `resume-photos`), if saved. */
+  @Column({ name: 'photo_path', type: 'varchar', length: 255, nullable: true })
+  photoPath: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

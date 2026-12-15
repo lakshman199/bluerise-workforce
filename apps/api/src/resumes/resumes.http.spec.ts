@@ -14,6 +14,7 @@ import request from 'supertest';
 import { ResponseEnvelopeInterceptor } from '../common/interceptors/response-envelope.interceptor';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { SupabaseAuthService } from '../auth/supabase-auth.service';
+import { PhotoStorageService } from './photo-storage.service';
 import { ResumesController } from './resumes.controller';
 import { ResumesService } from './resumes.service';
 import { SavedResumeRow } from './saved-resume.entity';
@@ -33,7 +34,14 @@ describe('/api/v1/resumes/me', () => {
   const repo = {
     findOne: jest.fn(),
     upsert: jest.fn(),
+    update: jest.fn(),
     delete: jest.fn(),
+  };
+  const storage = {
+    pathFor: (userId: string) => `${userId}/photo`,
+    put: jest.fn(),
+    get: jest.fn(),
+    remove: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -53,6 +61,7 @@ describe('/api/v1/resumes/me', () => {
           },
         },
         { provide: getRepositoryToken(SavedResumeRow), useValue: repo },
+        { provide: PhotoStorageService, useValue: storage },
       ],
     }).compile();
 
@@ -79,7 +88,11 @@ describe('/api/v1/resumes/me', () => {
   beforeEach(() => {
     repo.findOne.mockReset();
     repo.upsert.mockReset().mockResolvedValue(undefined);
+    repo.update.mockReset().mockResolvedValue(undefined);
     repo.delete.mockReset().mockResolvedValue(undefined);
+    storage.put.mockReset().mockResolvedValue(undefined);
+    storage.get.mockReset();
+    storage.remove.mockReset().mockResolvedValue(undefined);
   });
 
   it('refuses every route without a login', async () => {
@@ -118,7 +131,7 @@ describe('/api/v1/resumes/me', () => {
       .expect(200);
 
     expect(response.body).toEqual({
-      data: { resume: RESUME, updatedAt: updatedAt.toISOString() },
+      data: { resume: RESUME, updatedAt: updatedAt.toISOString(), hasPhoto: false },
     });
   });
 
@@ -169,7 +182,97 @@ describe('/api/v1/resumes/me', () => {
   });
 
   it('deletes only the logged-in person’s resume', async () => {
+    repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: null });
     await request(app.getHttpServer()).delete('/api/v1/resumes/me').set(AUTH).expect(204);
     expect(repo.delete).toHaveBeenCalledWith({ userId: USER_ID });
+    expect(storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('deletes the photo together with the resume', async () => {
+    repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: `${USER_ID}/photo` });
+    await request(app.getHttpServer()).delete('/api/v1/resumes/me').set(AUTH).expect(204);
+    expect(storage.remove).toHaveBeenCalledWith(`${USER_ID}/photo`);
+    expect(repo.delete).toHaveBeenCalledWith({ userId: USER_ID });
+  });
+
+  describe('photo', () => {
+    const jpeg = Buffer.concat([
+      Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+      Buffer.alloc(100),
+    ]);
+    const upload = (photo: Buffer) =>
+      request(app.getHttpServer())
+        .put('/api/v1/resumes/me/photo')
+        .set(AUTH)
+        .attach('photo', photo, { filename: 'me.jpg', contentType: 'image/jpeg' });
+
+    it('stores a JPG for the logged-in person', async () => {
+      repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: null });
+
+      await upload(jpeg).expect(204);
+
+      expect(storage.put).toHaveBeenCalledWith(`${USER_ID}/photo`, {
+        contentType: 'image/jpeg',
+        data: jpeg,
+      });
+      expect(repo.update).toHaveBeenCalledWith(
+        { userId: USER_ID },
+        { photoPath: `${USER_ID}/photo` },
+      );
+    });
+
+    it('refuses a file that only claims to be an image', async () => {
+      repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: null });
+      await upload(Buffer.from('not really a picture')).expect(400);
+      expect(storage.put).not.toHaveBeenCalled();
+    });
+
+    it('asks for the resume to be saved first', async () => {
+      repo.findOne.mockResolvedValue(null);
+      await upload(jpeg).expect(409);
+      expect(storage.put).not.toHaveBeenCalled();
+    });
+
+    it('refuses without a login', async () => {
+      await request(app.getHttpServer())
+        .put('/api/v1/resumes/me/photo')
+        .attach('photo', jpeg, { filename: 'me.jpg', contentType: 'image/jpeg' })
+        .expect(401);
+      await request(app.getHttpServer()).get('/api/v1/resumes/me/photo').expect(401);
+      expect(storage.put).not.toHaveBeenCalled();
+      expect(storage.get).not.toHaveBeenCalled();
+    });
+
+    it('sends back the saved photo itself', async () => {
+      repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: `${USER_ID}/photo` });
+      storage.get.mockResolvedValue({ contentType: 'image/jpeg', data: jpeg });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/resumes/me/photo')
+        .set(AUTH)
+        .expect(200);
+
+      expect(response.headers['content-type']).toBe('image/jpeg');
+      expect(response.headers['cache-control']).toBe('private, no-store');
+      expect(Buffer.compare(response.body as Buffer, jpeg)).toBe(0);
+    });
+
+    it('answers 404 when no photo is saved', async () => {
+      repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: null });
+      await request(app.getHttpServer())
+        .get('/api/v1/resumes/me/photo')
+        .set(AUTH)
+        .expect(404);
+    });
+
+    it('deletes the saved photo', async () => {
+      repo.findOne.mockResolvedValue({ userId: USER_ID, photoPath: `${USER_ID}/photo` });
+      await request(app.getHttpServer())
+        .delete('/api/v1/resumes/me/photo')
+        .set(AUTH)
+        .expect(204);
+      expect(storage.remove).toHaveBeenCalledWith(`${USER_ID}/photo`);
+      expect(repo.update).toHaveBeenCalledWith({ userId: USER_ID }, { photoPath: null });
+    });
   });
 });
