@@ -51,6 +51,12 @@ export class CreateJobSeekerSubmissions1788700300000 implements MigrationInterfa
           CHECK ("resume_size_bytes" IS NULL OR "resume_size_bytes" <= 4194304)
       )
     `);
+    // Supabase serves the public schema through its Data API. Row level security with no
+    // policies lets that API read nothing; the NestJS API connects as the table owner,
+    // which RLS does not restrict (see docs/DEPLOYMENT.md).
+    await queryRunner.query(
+      'ALTER TABLE "job_seeker_submissions" ENABLE ROW LEVEL SECURITY',
+    );
     await queryRunner.query(`
       CREATE INDEX "job_seeker_submissions_created_at_idx"
         ON "job_seeker_submissions" ("created_at" DESC)
