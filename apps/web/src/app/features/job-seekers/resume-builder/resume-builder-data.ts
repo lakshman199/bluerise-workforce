@@ -4,6 +4,8 @@
  * here is sent to the API. See docs/design/job-seeker/job-seeker-resume-builder-spec.md.
  */
 
+import { DEFAULT_PHONE_COUNTRY } from './phone-countries';
+
 export type SalaryUnit = 'year' | 'hour';
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
 
@@ -50,6 +52,8 @@ export interface Resume {
   title: string;
   years: string;
   email: string;
+  /** Two-letter country code for the phone's calling code, e.g. "US" for +1. */
+  phoneCountry: string;
   phone: string;
   location: string;
   linkedin: string;
@@ -433,6 +437,7 @@ export function blankResume(): Resume {
     title: '',
     years: '',
     email: '',
+    phoneCountry: DEFAULT_PHONE_COUNTRY,
     phone: '',
     location: '',
     linkedin: '',
@@ -540,6 +545,52 @@ export function missingRequired(r: Resume): string[] {
     ['Location', r.location],
   ];
   return required.filter(([, value]) => !value.trim()).map(([label]) => label);
+}
+
+/** How much each section adds to the completion score. Job Preferences counts double. */
+export const SECTION_WEIGHTS: Readonly<Record<SectionId, number>> = {
+  personal: 10,
+  prefs: 20,
+  summary: 10,
+  work: 10,
+  edu: 10,
+  skills: 10,
+  ach: 10,
+  refs: 10,
+  digital: 10,
+};
+
+/** Media that lives outside the resume object (files stay in the page, not the data). */
+export interface ResumeMedia {
+  hasPhoto: boolean;
+  hasVideo: boolean;
+}
+
+const filled = (value: string) => !!value.trim();
+
+/** Which sections count as complete. Repeatable lists need at least one real entry. */
+export function completedSections(
+  r: Resume,
+  media: ResumeMedia,
+): Record<SectionId, boolean> {
+  return {
+    personal: missingRequired(r).length === 0,
+    prefs: filled(r.category) && filled(r.positionType) && r.modes.length > 0,
+    summary: filled(r.summary),
+    work: r.jobs.some((j) => filled(j.title) && filled(j.company)),
+    edu: r.education.some((e) => filled(e.school)),
+    skills: r.skills.length > 0,
+    ach: r.achievements.some((a) => filled(a.title)),
+    refs: r.references.some((ref) => filled(ref.name) && filled(ref.contact)),
+    digital: media.hasPhoto || media.hasVideo || filled(r.videoLink),
+  };
+}
+
+/** 0 to 100: the weights of the completed sections added up. */
+export function completionPercent(done: Record<SectionId, boolean>): number {
+  return (Object.keys(SECTION_WEIGHTS) as SectionId[])
+    .filter((id) => done[id])
+    .reduce((sum, id) => sum + SECTION_WEIGHTS[id], 0);
 }
 
 /** Speaking pace used to estimate how long a pitch takes to read aloud. */

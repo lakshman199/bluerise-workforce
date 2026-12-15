@@ -14,6 +14,7 @@ import {
   JOB_CATEGORY_GROUPS,
   PHOTO_MAX_BYTES,
   POSITION_TYPES,
+  SECTION_WEIGHTS,
   type Resume,
   type ResumeFlagField,
   type ResumeTextField,
@@ -29,9 +30,13 @@ import {
   blankJob,
   blankReference,
   blankResume,
+  completedSections,
+  completionPercent,
   missingRequired,
   sampleResume,
 } from './resume-builder-data';
+import { PHONE_COUNTRIES } from './phone-countries';
+import { NO_CROP, PhotoEditor, type PhotoCrop } from './photo-editor';
 import { PitchBox } from './pitch-box';
 import { ResumePreview } from './resume-preview';
 import { VideoRecorder } from './video-recorder';
@@ -62,7 +67,7 @@ const OTHER = '__other__';
 @Component({
   selector: 'br-resume-builder-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, PitchBox, ResumePreview, VideoRecorder],
+  imports: [NgTemplateOutlet, PhotoEditor, PitchBox, ResumePreview, VideoRecorder],
   templateUrl: './resume-builder-page.html',
   styleUrl: './resume-builder-page.scss',
 })
@@ -81,9 +86,22 @@ export class ResumeBuilderPage {
   );
   protected readonly previewOnly = signal(false);
 
+  /** The photo shown on the resume (after zoom and move). */
   protected readonly photo = signal('');
+  /** The photo as uploaded, kept so editing again never loses quality. */
+  protected readonly photoOriginal = signal('');
+  protected readonly photoCrop = signal<PhotoCrop>(NO_CROP);
   protected readonly photoNote = signal('');
   protected readonly photoError = signal(false);
+  protected readonly photoEditorOpen = signal(false);
+  private photoEditorOpener: HTMLElement | null = null;
+
+  protected readonly phoneCountries = PHONE_COUNTRIES;
+  protected readonly phoneCountry = computed(
+    () =>
+      PHONE_COUNTRIES.find((c) => c.code === this.resume().phoneCountry) ??
+      PHONE_COUNTRIES[0],
+  );
 
   protected readonly videoUrl = signal('');
   protected readonly videoNote = signal('');
@@ -110,6 +128,16 @@ export class ResumeBuilderPage {
   );
 
   protected readonly missing = computed(() => missingRequired(this.resume()));
+
+  /** Which sections are done, and the total shown next to the live preview. */
+  protected readonly done = computed(() =>
+    completedSections(this.resume(), {
+      hasPhoto: !!this.photo(),
+      hasVideo: !!this.videoUrl(),
+    }),
+  );
+  protected readonly percent = computed(() => completionPercent(this.done()));
+  protected readonly weights = SECTION_WEIGHTS;
   protected readonly hasVideoLink = computed(() => !!this.resume().videoLink.trim());
 
   /** Item counts shown next to the list section titles. */
@@ -308,9 +336,15 @@ export class ResumeBuilderPage {
     }
     const reader = new FileReader();
     reader.onload = () => {
-      this.photo.set(String(reader.result));
+      const url = String(reader.result);
+      this.photoOriginal.set(url);
+      this.photo.set(url);
+      this.photoCrop.set(NO_CROP);
       this.photoNote.set(file.name);
       this.photoError.set(false);
+      // Straight into the editor, so the face can be framed before it lands on the resume.
+      this.photoEditorOpener = input;
+      this.photoEditorOpen.set(true);
     };
     reader.onerror = () =>
       this.photoProblem('That photo could not be read. Try another one.');
@@ -319,8 +353,27 @@ export class ResumeBuilderPage {
 
   protected removePhoto(): void {
     this.photo.set('');
+    this.photoOriginal.set('');
+    this.photoCrop.set(NO_CROP);
     this.photoNote.set('');
     this.photoError.set(false);
+  }
+
+  protected openPhotoEditor(event: Event): void {
+    this.photoEditorOpener = event.currentTarget as HTMLElement;
+    this.photoEditorOpen.set(true);
+  }
+
+  protected onPhotoEdited(result: { image: string; crop: PhotoCrop }): void {
+    this.photo.set(result.image);
+    this.photoCrop.set(result.crop);
+    this.closePhotoEditor();
+  }
+
+  protected closePhotoEditor(): void {
+    this.photoEditorOpen.set(false);
+    this.photoEditorOpener?.focus();
+    this.photoEditorOpener = null;
   }
 
   private photoProblem(message: string): void {

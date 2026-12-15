@@ -232,6 +232,90 @@ describe('ResumeBuilderPage', () => {
     expect(preview().querySelector('img')).toBeNull();
   });
 
+  it('opens the photo editor after upload, then offers Change photo and Zoom & position', async () => {
+    await openSection('Digital Profile');
+    const fileLabel = () =>
+      root
+        .querySelector('input[accept="image/jpeg,image/png"]')!
+        .closest('label')!
+        .textContent?.trim();
+    expect(fileLabel()).toBe('Upload photo');
+
+    const png = new File([new Uint8Array([137, 80, 78, 71])], 'me.png', {
+      type: 'image/png',
+    });
+    await upload('input[accept="image/jpeg,image/png"]', png);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('br-photo-editor [role="dialog"]')).not.toBeNull();
+    });
+    expect(fileLabel()).toBe('Change photo');
+
+    await click('Cancel');
+    expect(root.querySelector('br-photo-editor')).toBeNull();
+    expect(preview().querySelector('img[alt="Profile photo"]')).not.toBeNull();
+
+    await click('Zoom & position');
+    expect(root.querySelector('br-photo-editor')).not.toBeNull();
+    await click('Save photo');
+    expect(root.querySelector('br-photo-editor')).toBeNull();
+
+    await click('Remove photo');
+    expect(fileLabel()).toBe('Upload photo');
+  });
+
+  it('shows how complete the resume is next to the live preview', async () => {
+    const progress = () => root.querySelector<HTMLElement>('[role="progressbar"]')!;
+    expect(progress().getAttribute('aria-valuenow')).toBe('100');
+
+    await click('Clear all');
+    expect(progress().getAttribute('aria-valuenow')).toBe('0');
+    expect(root.querySelector('.builder__preview-bar')?.textContent).toContain(
+      '0% complete',
+    );
+
+    await type('#rb-first', 'Ana');
+    await type('#rb-last', 'Silva');
+    await type('#rb-email', 'ana@example.com');
+    await type('#rb-phone', '555 0100');
+    await type('#rb-location', 'Newark, NJ');
+    expect(progress().getAttribute('aria-valuenow')).toBe('10');
+
+    await openSection('Job Preferences');
+    const choose = async (selector: string, value: string) => {
+      const select = root.querySelector<HTMLSelectElement>(selector)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    await choose('#rb-category', 'Driving & Delivery');
+    await choose('#rb-ptype', 'Courier');
+    expect(progress().getAttribute('aria-valuenow')).toBe('10');
+    await click('Full Time');
+    // Job Preferences is worth 20%.
+    expect(progress().getAttribute('aria-valuenow')).toBe('30');
+    expect(
+      root.querySelector('#rb-sec-prefs .builder__weight--done')?.textContent,
+    ).toContain('20%');
+  });
+
+  it('puts the country calling code in front of the phone number', async () => {
+    expect(previewText()).toContain('+1 (201) 555-0148');
+
+    const country = root.querySelector<HTMLSelectElement>('#rb-phone-country')!;
+    expect(country.options[0].value).toBe('US');
+    country.value = 'IN';
+    country.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(root.querySelector('.builder__phone-face')?.textContent).toContain('+91');
+    expect(previewText()).toContain('+91 (201) 555-0148');
+
+    await type('#rb-phone', '+44 20 7946 0000');
+    expect(previewText()).toContain('+44 20 7946 0000');
+    expect(previewText()).not.toContain('+91 +44');
+  });
+
   it('shows an uploaded photo in the preview', async () => {
     await openSection('Digital Profile');
     const png = new File([new Uint8Array([137, 80, 78, 71])], 'me.png', {

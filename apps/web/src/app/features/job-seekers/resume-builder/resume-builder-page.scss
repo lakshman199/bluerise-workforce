@@ -112,6 +112,7 @@ $stack-below: 1100px;
 
 .builder__preview-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--br-space-3);
@@ -125,6 +126,44 @@ $stack-below: 1100px;
   letter-spacing: var(--br-tracking-wide);
   text-transform: uppercase;
   color: var(--br-color-text-muted);
+}
+
+// Completion bar between "Live preview" and the template name.
+.builder__progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--br-space-2);
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.builder__progress-text {
+  flex: none;
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--br-color-text);
+}
+
+.builder__progress-track {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--br-radius-full);
+  background: var(--br-color-surface-muted);
+}
+
+.builder__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--br-success);
+  transition: width var(--br-duration-fast) var(--br-ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .builder__preview-template {
@@ -224,6 +263,25 @@ $stack-below: 1100px;
   font-weight: var(--br-weight-semibold);
 }
 
+// What a section adds to the completion score; turns green with a tick once done.
+.builder__weight {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: var(--br-space-1);
+  padding: 2px var(--br-space-2);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-full);
+  color: var(--br-color-text-muted);
+  font-size: var(--br-text-xs);
+  font-weight: var(--br-weight-semibold);
+}
+
+.builder__weight--done {
+  border-color: var(--br-success-border);
+  background: var(--br-success-surface);
+  color: var(--br-success);
+}
+
 .builder__section-sub {
   display: block;
   margin-top: 2px;
@@ -263,6 +321,60 @@ $stack-below: 1100px;
 
 .builder__full {
   grid-column: 1 / -1;
+}
+
+// Phone: a short "🇺🇸 +1" country code box, then the number.
+.builder__phone {
+  display: flex;
+  gap: var(--br-space-2);
+
+  .br-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.builder__phone-code {
+  position: relative;
+  flex: none;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within .builder__phone-face {
+    border-color: var(--br-color-primary);
+    box-shadow: var(--br-shadow-focus);
+  }
+
+  &:hover .builder__phone-face {
+    border-color: var(--br-neutral-400);
+  }
+}
+
+.builder__phone-face {
+  display: flex;
+  align-items: center;
+  gap: var(--br-space-1);
+  height: 100%;
+  min-height: var(--br-touch-target);
+  padding: 0 var(--br-space-3);
+  border: 1px solid var(--br-color-border-strong);
+  border-radius: var(--br-radius-md);
+  background: var(--br-color-surface);
+  color: var(--br-color-text);
+  font-size: var(--br-text-base);
+  white-space: nowrap;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--br-color-text-muted);
+  }
 }
 
 // Text box that appears under a dropdown when "Other (type your own)" is chosen.

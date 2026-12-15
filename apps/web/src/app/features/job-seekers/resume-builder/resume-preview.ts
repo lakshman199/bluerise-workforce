@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { makeQrCode } from './qr-code';
+import { dialCode } from './phone-countries';
 import { type Resume } from './resume-builder-data';
+
+/** "+1 (201) 555-0148"; no code is added when the number already starts with "+". */
+function phoneWithCode(r: Resume): string {
+  const phone = r.phone.trim();
+  if (!phone || phone.startsWith('+')) return phone;
+  return [dialCode(r.phoneCountry), phone].filter(Boolean).join(' ');
+}
 
 /** One row in a list section (a job, a school, an award, a reference). */
 interface PreviewEntry {
@@ -65,7 +73,7 @@ export class ResumePreview {
   protected readonly contactLine = computed(() => {
     const r = this.resume();
     return (
-      join([r.location.trim(), r.phone.trim(), r.email.trim()], '  ·  ') ||
+      join([r.location.trim(), phoneWithCode(r), r.email.trim()], '  ·  ') ||
       'City, State  ·  Phone  ·  Email'
     );
   });

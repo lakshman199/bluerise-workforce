@@ -67,6 +67,22 @@
                         {{ counts()[section.id] === 1 ? 'item' : 'items' }}
                       </span>
                     }
+                    <span
+                      class="builder__weight"
+                      [class.builder__weight--done]="done()[section.id]"
+                    >
+                      @if (done()[section.id]) {
+                        <span aria-hidden="true">✓</span>
+                      }
+                      {{ weights[section.id] }}%
+                      <span class="br-sr-only">
+                        {{
+                          done()[section.id]
+                            ? 'of your resume, complete'
+                            : 'of your resume, not complete yet'
+                        }}
+                      </span>
+                    </span>
                   </span>
                   <span class="builder__section-sub">{{ section.sub }}</span>
                 </span>
@@ -160,16 +176,51 @@
                           Phone
                           <ng-container *ngTemplateOutlet="required" />
                         </label>
-                        <input
-                          id="rb-phone"
-                          class="br-input"
-                          type="tel"
-                          autocomplete="tel"
-                          maxlength="32"
-                          placeholder="(201) 555-0100"
-                          [value]="resume().phone"
-                          (input)="setText('phone', $event)"
-                        />
+                        <div class="builder__phone">
+                          <!-- The real select sits invisibly on top of a short "flag +code" face. -->
+                          <div class="builder__phone-code">
+                            <span class="builder__phone-face" aria-hidden="true">
+                              {{ phoneCountry().flag }} {{ phoneCountry().dial }}
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <path
+                                  d="m6 9 6 6 6-6"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </span>
+                            <label class="br-sr-only" for="rb-phone-country">Country code</label>
+                            <select
+                              id="rb-phone-country"
+                              autocomplete="tel-country-code"
+                              (change)="setText('phoneCountry', $event)"
+                            >
+                              @for (c of phoneCountries; track c.code) {
+                                <option
+                                  [value]="c.code"
+                                  [selected]="resume().phoneCountry === c.code"
+                                >
+                                  {{ c.flag }} {{ c.name }} ({{ c.dial }})
+                                </option>
+                              }
+                            </select>
+                          </div>
+                          <input
+                            id="rb-phone"
+                            class="br-input"
+                            type="tel"
+                            autocomplete="tel-national"
+                            maxlength="32"
+                            placeholder="(201) 555-0100"
+                            [value]="resume().phone"
+                            (input)="setText('phone', $event)"
+                          />
+                        </div>
                       </div>
                       <div class="br-field builder__full">
                         <label class="br-label" for="rb-location">
@@ -497,7 +548,7 @@
                             }
                           </div>
                           <label class="br-button br-button--secondary br-button--sm builder__file">
-                            Upload photo
+                            {{ photo() ? 'Change photo' : 'Upload photo' }}
                             <input
                               type="file"
                               accept="image/jpeg,image/png"
@@ -505,6 +556,13 @@
                             />
                           </label>
                           @if (photo()) {
+                            <button
+                              type="button"
+                              class="br-button br-button--secondary br-button--sm"
+                              (click)="openPhotoEditor($event)"
+                            >
+                              Zoom &amp; position
+                            </button>
                             <button
                               type="button"
                               class="br-button br-button--ghost br-button--sm"
@@ -997,6 +1055,20 @@
     <div class="builder__col builder__preview" role="region" aria-label="Live preview">
       <div class="builder__preview-bar">
         <p class="builder__preview-label">Live preview</p>
+        <div class="builder__progress">
+          <span class="builder__progress-text" aria-hidden="true">{{ percent() }}% complete</span>
+          <span
+            class="builder__progress-track"
+            role="progressbar"
+            aria-label="Resume completion"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="percent()"
+            [attr.aria-valuetext]="percent() + '% complete'"
+          >
+            <span class="builder__progress-fill" [style.width.%]="percent()"></span>
+          </span>
+        </div>
         <span class="builder__preview-template">
           <span aria-hidden="true"></span>
           BlueRise Classic
@@ -1005,6 +1077,15 @@
       <br-resume-preview [resume]="resume()" [photo]="photo()" [videoUrl]="videoUrl()" />
     </div>
   </div>
+
+  @if (photoEditorOpen()) {
+    <br-photo-editor
+      [src]="photoOriginal()"
+      [start]="photoCrop()"
+      (saved)="onPhotoEdited($event)"
+      (closed)="closePhotoEditor()"
+    />
+  }
 
   @if (recorderOpen()) {
     <br-video-recorder
