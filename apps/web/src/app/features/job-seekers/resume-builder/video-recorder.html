@@ -1,0 +1,177 @@
+<div class="br-modal-overlay rec-overlay">
+  <button
+    type="button"
+    class="br-modal-overlay__backdrop"
+    tabindex="-1"
+    aria-label="Close the video recorder"
+    (click)="close()"
+  ></button>
+
+  <div
+    class="br-modal rec"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rec-title"
+    aria-describedby="rec-help"
+  >
+    <div class="rec__head">
+      <div>
+        <h2 id="rec-title" class="rec__title">Record your 90-second video</h2>
+        <p id="rec-help" class="br-hint">
+          Look at the camera and read your pitch. Recording stops at 1:30. Nothing is uploaded.
+        </p>
+      </div>
+      <button
+        #firstButton
+        type="button"
+        class="br-button br-button--ghost br-button--sm"
+        (click)="close()"
+      >
+        Close
+      </button>
+    </div>
+
+    <div class="rec__stage">
+      @if (state() === 'review') {
+        <video
+          class="rec__video"
+          [src]="reviewUrl()"
+          controls
+          playsinline
+          aria-label="Your recording"
+        ></video>
+      } @else if (state() === 'error') {
+        <div class="rec__message" role="alert">
+          <p>{{ errorMessage() }}</p>
+          <button
+            type="button"
+            class="br-button br-button--inverse br-button--sm"
+            (click)="startCamera()"
+          >
+            Try again
+          </button>
+        </div>
+      } @else {
+        <video
+          #live
+          class="rec__video rec__video--mirror"
+          autoplay
+          muted
+          playsinline
+          aria-hidden="true"
+        ></video>
+        @if (state() === 'starting') {
+          <p class="rec__message" role="status">
+            Starting the camera… Allow camera and microphone access if your browser asks.
+          </p>
+        }
+        @if (showScript() && script()) {
+          <div
+            #prompter
+            class="rec__prompter"
+            tabindex="0"
+            role="region"
+            aria-label="Your pitch"
+            [style.font-size.rem]="textSize()"
+          >
+            {{ script() }}
+          </div>
+        }
+        @if (state() === 'recording' || state() === 'paused') {
+          <p class="rec__clock" [class.rec__clock--paused]="state() === 'paused'" aria-live="off">
+            <span aria-hidden="true"></span>
+            {{ state() === 'paused' ? 'Paused' : 'Recording' }} {{ formatTime(elapsed()) }} / 1:30
+          </p>
+        }
+      }
+    </div>
+
+    <p class="br-sr-only" aria-live="polite">
+      @switch (state()) {
+        @case ('recording') {
+          Recording.
+        }
+        @case ('paused') {
+          Paused at {{ formatTime(elapsed()) }}.
+        }
+        @case ('review') {
+          Recording finished. Play it back to check it.
+        }
+      }
+    </p>
+
+    <div class="rec__bar">
+      @if (isLive() && script()) {
+        <div class="rec__tools" role="group" aria-label="Teleprompter">
+          <button
+            type="button"
+            class="br-button br-button--secondary br-button--sm"
+            [attr.aria-pressed]="showScript()"
+            (click)="showScript.set(!showScript())"
+          >
+            {{ showScript() ? 'Hide pitch' : 'Show pitch' }}
+          </button>
+          <button
+            type="button"
+            class="br-button br-button--secondary br-button--sm"
+            aria-label="Smaller text"
+            (click)="smallerText()"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            class="br-button br-button--secondary br-button--sm"
+            aria-label="Bigger text"
+            (click)="biggerText()"
+          >
+            A+
+          </button>
+        </div>
+      } @else if (isLive()) {
+        <p class="br-hint rec__no-script">
+          Tip: write your pitch first and it will scroll here while you record.
+        </p>
+      }
+
+      <div class="rec__actions">
+        @switch (state()) {
+          @case ('ready') {
+            <button
+              type="button"
+              class="br-button br-button--primary rec__record"
+              (click)="start()"
+            >
+              <span class="rec__dot" aria-hidden="true"></span>
+              Start recording
+            </button>
+          }
+          @case ('recording') {
+            <button type="button" class="br-button br-button--secondary" (click)="pause()">
+              Pause
+            </button>
+            <button type="button" class="br-button br-button--primary" (click)="stop()">
+              Stop
+            </button>
+          }
+          @case ('paused') {
+            <button type="button" class="br-button br-button--secondary" (click)="resume()">
+              Resume
+            </button>
+            <button type="button" class="br-button br-button--primary" (click)="stop()">
+              Stop
+            </button>
+          }
+          @case ('review') {
+            <button type="button" class="br-button br-button--secondary" (click)="recordAgain()">
+              Record again
+            </button>
+            <button type="button" class="br-button br-button--primary" (click)="useVideo()">
+              Use this video
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

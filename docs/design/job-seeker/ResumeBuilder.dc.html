@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Seeker – BlueRise Resume Builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEF2F7}
+a{color:#1D5FD1}a:hover{color:#123E8C}
+input,select,textarea,button{font:inherit}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#2A3B55;min-width:0}
+.inp{height:42px;padding:0 12px;border:1px solid #C9D4E3;border-radius:8px;font-size:14px;color:#0F1E36;background:#FFFFFF;box-sizing:border-box;width:100%}
+.inp:focus{outline:2px solid #1D5FD1;outline-offset:1px;border-color:#1D5FD1}
+textarea.inp{height:auto;padding:10px 12px;line-height:1.5;resize:vertical}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid #C9D4E3;background:#FFFFFF;color:#2A3B55;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ibtn{width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:#5A6B85;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ibtn:hover{background:#E8EEF6}
+.col{overflow-y:auto}
+@media (max-width: 1100px){.cols{height:auto!important;flex-wrap:wrap!important}.col{overflow:visible!important;flex-basis:100%!important;max-width:none!important;height:auto!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1100px; background: #EEF2F7; font-family: Inter, system-ui, sans-serif; color: #0F1E36">
+  <header style="background: #0B2A5B">
+    <div style="padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 34px; height: 34px; border-radius: 9px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D5FD1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: #FFFFFF">BlueRise</span>
+      </div>
+      <nav style="display: flex; gap: 28px; font-size: 14px; font-weight: 500; flex-wrap: wrap">
+        <a href="#" style="color: #B9D8FF; text-decoration: none">Pricing</a>
+        <a href="#" style="color: #B9D8FF; text-decoration: none">Employers</a>
+        <a href="#" style="color: #FFFFFF; text-decoration: none; font-weight: 700">Job Seekers</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; font-size: 14px">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #7CC4FF; color: #0B2A5B; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ navInitial }}</span>
+        <span>{{ navName }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div style="padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #FFFFFF; border-bottom: 1px solid #DCE4EF">
+    <div>
+      <p style="margin: 0 0 4px; font-size: 13px; color: #5A6B85">My Resumes › <span style="color: #0F1E36; font-weight: 600">Create New Resume</span></p>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: #0B2A5B">Resume Builder</h1>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <button type="button" class="btn" onClick="{{ openWizard }}">Quick start</button>
+      <button type="button" class="btn" onClick="{{ fillSample }}">Fill sample</button>
+      <button type="button" class="btn" onClick="{{ clearAll }}" style="border-color: #F1B8B2; color: #B42318">Clear all</button>
+      <button type="button" class="btn" onClick="{{ togglePreview }}" aria-pressed="{{ previewPressed }}" style="background: {{ previewBtnBg }}; color: {{ previewBtnFg }}">{{ previewBtnText }}</button>
+      <button type="button" class="btn">Save Draft</button>
+      <button type="button" class="btn" style="background: #1D5FD1; border-color: #1D5FD1; color: #FFFFFF">Export PDF</button>
+    </div>
+  </div>
+
+  <div class="cols" style="height: 940px; display: flex; gap: 0">
+    <sc-if value="{{ showEditor }}" hint-placeholder-val="{{ true }}">
+
+
+    <!-- LEFT: form -->
+    <main class="col" style="flex: 1 1 520px; min-width: 0; min-height: 0; height: 100%; box-sizing: border-box; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{ formSections }}" as="fs" hint-placeholder-count="4">
+        <section id="sec-{{ fs.id }}" style="flex: none; scroll-margin-top: 12px; background: #FFFFFF; border: 1px solid #DCE4EF; border-radius: 12px; overflow: hidden; opacity: {{ fs.opacity }}">
+          <button type="button" onClick="{{ fs.toggle }}" aria-expanded="{{ fs.expanded }}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 0; background: #FFFFFF; cursor: pointer; text-align: left">
+            <span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #E1EDFF; color: #1D5FD1; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ fs.num }}</span>
+            <span style="flex: 1; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16px; font-weight: 700; color: #0B2A5B">{{ fs.title }}<sc-if value="{{ fs.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #44556F; background: #EEF2F7; padding: 2px 8px; border-radius: 999px">{{ fs.countText }}</span></sc-if><sc-if value="{{ fs.isHidden }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #8A4B00; background: #FDE7C4; padding: 2px 8px; border-radius: 999px">Hidden on resume</span></sc-if></span>
+              <span style="display: block; margin-top: 2px; font-size: 13px; color: #5A6B85">{{ fs.sub }}</span>
+            </span>
+            <span style="font-size: 12px; color: #5A6B85; flex: none">{{ fs.toggleText }}</span>
+          </button>
+
+          <sc-if value="{{ fs.open }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 4px 16px 18px; border-top: 1px solid #EEF2F7">
+
+            <sc-if value="{{ fs.isPersonal }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                <label class="lbl">First name *<input class="inp" value="{{ fs.v.first }}" onChange="{{ fs.v.onFirst }}"></input></label>
+                <label class="lbl">Last name *<input class="inp" value="{{ fs.v.last }}" onChange="{{ fs.v.onLast }}"></input></label>
+                <label class="lbl">Professional title<input class="inp" value="{{ fs.v.title }}" onChange="{{ fs.v.onTitle }}" placeholder="e.g. Shift Supervisor"></input></label>
+                <label class="lbl">Years of experience<input class="inp" inputMode="numeric" value="{{ fs.v.years }}" onChange="{{ fs.v.onYears }}" placeholder="0"></input></label>
+                <label class="lbl">Email *<input class="inp" value="{{ fs.v.email }}" onChange="{{ fs.v.onEmail }}" placeholder="you@email.com"></input></label>
+                <label class="lbl">Phone *<input class="inp" value="{{ fs.v.phone }}" onChange="{{ fs.v.onPhone }}" placeholder="(201) 555-0100"></input></label>
+                <label class="lbl" style="grid-column: 1 / -1">Location *<input class="inp" value="{{ fs.v.location }}" onChange="{{ fs.v.onLocation }}" placeholder="City, State"></input></label>
+                <label class="lbl">LinkedIn<input class="inp" value="{{ fs.v.linkedin }}" onChange="{{ fs.v.onLinkedin }}" placeholder="linkedin.com/in/yourname"></input></label>
+                <label class="lbl">GitHub<input class="inp" value="{{ fs.v.github }}" onChange="{{ fs.v.onGithub }}" placeholder="github.com/yourname"></input></label>
+                <label class="lbl" style="grid-column: 1 / -1">Portfolio website<input class="inp" value="{{ fs.v.portfolio }}" onChange="{{ fs.v.onPortfolio }}" placeholder="yourname.com"></input></label>
+              </div>
+              <sc-if value="{{ fs.v.personalMissing }}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 0 0; font-size: 13px; font-weight: 600; color: #B42318">! Please complete all required fields ({{ fs.v.personalMissingText }})</p></sc-if>
+            </sc-if>
+
+            <sc-if value="{{ fs.isPrefs }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                <label class="lbl">Job category<select class="inp" value="{{ fs.v.category }}" onChange="{{ fs.v.onCategory }}">
+                  <option value="">Select a category…</option>
+                  <optgroup label="Hospitality"><option>Restaurant &amp; Food Service</option><option>Hotel &amp; Housekeeping</option></optgroup>
+                  <optgroup label="Hands-on work"><option>Warehouse &amp; Logistics</option><option>Construction &amp; Trades</option><option>Cleaning &amp; Janitorial</option><option>Driving &amp; Delivery</option><option>Landscaping &amp; Snow Removal</option></optgroup>
+                  <optgroup label="Services"><option>Retail &amp; Convenience Store</option><option>Beauty &amp; Nail Salon</option><option>Car Wash &amp; Auto Care</option><option>Healthcare Support</option></optgroup>
+                  <optgroup label="Office &amp; tech"><option>Office &amp; Administration</option><option>IT &amp; Software</option><option>Accounting &amp; Finance</option></optgroup>
+                </select></label>
+                <label class="lbl">Desired position type<input class="inp" value="{{ fs.v.ptype }}" onChange="{{ fs.v.onPtype }}" placeholder="Type a position"></input></label>
+              </div>
+              <p style="margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #2A3B55">Desired work mode (pick all that fit)</p>
+              <div role="group" aria-label="Work mode" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #EEF2F7; border-radius: 10px">
+                <sc-for list="{{ fs.v.modeOpts }}" as="m" hint-placeholder-count="4"><button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height: 38px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: {{ m.bg }}; color: {{ m.fg }}">{{ m.label }}</button></sc-for>
+              </div>
+              <p style="margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #2A3B55">Target salary (optional)</p>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+                <div role="group" aria-label="Salary period" style="display: flex; gap: 4px; padding: 4px; background: #EEF2F7; border-radius: 10px">
+                  <button type="button" onClick="{{ fs.v.setAnnual }}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: {{ fs.v.annualBg }}; color: {{ fs.v.annualFg }}">Annual</button>
+                  <button type="button" onClick="{{ fs.v.setHourly }}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: {{ fs.v.hourlyBg }}; color: {{ fs.v.hourlyFg }}">Hourly</button>
+                </div>
+                <input class="inp" aria-label="Minimum" inputMode="numeric" value="{{ fs.v.salMin }}" onChange="{{ fs.v.onSalMin }}" placeholder="$ from" style="width: 110px"></input>
+                <span style="font-weight: 600; color: #44556F">to</span>
+                <input class="inp" aria-label="Maximum" inputMode="numeric" value="{{ fs.v.salMax }}" onChange="{{ fs.v.onSalMax }}" placeholder="$ to" style="width: 110px"></input>
+              </div>
+              <label style="margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #2A3B55"><input type="checkbox" checked="{{ fs.v.relocate }}" onChange="{{ fs.v.onRelocate }}" style="width: 18px; height: 18px"></input>Willing to relocate</label>
+            </sc-if>
+
+            <sc-if value="{{ fs.isDigital }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+                <div style="border: 1px solid #E1E8F2; border-radius: 10px; padding: 14px; background: #FAFCFF">
+                  <p style="margin: 0; font-size: 14px; font-weight: 700">90-second video introduction</p>
+                  <p style="margin: 4px 0 10px; font-size: 12px; color: #5A6B85">Upload your video or paste a YouTube, Vimeo or Loom link. It shows on the right side of your profile.</p>
+                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                    <label class="btn" style="position: relative; border-color: #1D5FD1; color: #1D5FD1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M16 10l6-3v10l-6-3"></path></svg>Upload video<input type="file" accept="video/*" onChange="{{ fs.v.onVideoFile }}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden"></input></label>
+                    <sc-if value="{{ fs.v.hasVideoFile }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ fs.v.removeVideoFile }}">Remove</button></sc-if>
+                  </div>
+                  <p style="margin: 6px 0 10px; font-size: 12px; color: {{ fs.v.videoFileColor }}; overflow-wrap: anywhere">{{ fs.v.videoFileNote }}</p>
+                  <p style="margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #5A6B85">Or paste a link</p>
+                  <input class="inp" aria-label="Video link" value="{{ fs.v.video }}" onChange="{{ fs.v.onVideo }}" placeholder="https://youtube.com/…"></input>
+                  <p style="margin: 8px 0 0; font-size: 12px; color: {{ fs.v.videoStatusColor }}">{{ fs.v.videoStatus }}</p>
+                </div>
+                <div style="border: 1px solid #E1E8F2; border-radius: 10px; padding: 14px; background: #FAFCFF">
+                  <p style="margin: 0; font-size: 14px; font-weight: 700">Profile photo</p>
+                  <p style="margin: 4px 0 10px; font-size: 12px; color: #5A6B85">Face clearly visible, plain background. JPG or PNG, max 5 MB.</p>
+                  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: #E1EDFF; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center">
+                      <sc-if value="{{ fs.v.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ fs.v.photo }}" alt="Your photo" style="width: 100%; height: 100%; object-fit: cover"></sc-if>
+                      <sc-if value="{{ fs.v.noPhoto }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D5FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if>
+                    </div>
+                    <label class="btn" style="position: relative; border-color: #1D5FD1; color: #1D5FD1">Upload photo<input type="file" accept="image/*" onChange="{{ fs.v.onPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden"></input></label>
+                    <sc-if value="{{ fs.v.hasPhoto }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ fs.v.removePhoto }}">Remove</button></sc-if>
+                  </div>
+                  <p style="margin: 8px 0 0; font-size: 12px; color: #5A6B85; overflow-wrap: anywhere">{{ fs.v.photoNote }}</p>
+                </div>
+              </div>
+              <p style="margin: 16px 0 8px; font-size: 14px; font-weight: 700">Display preferences</p>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <label style="display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #E1E8F2; border-radius: 10px; font-size: 13px; color: #2A3B55"><input type="checkbox" checked="{{ fs.v.showPhoto }}" onChange="{{ fs.v.onShowPhoto }}" style="width: 18px; height: 18px; margin: 0"></input><span><strong>Profile photo</strong><br>Show on resume</span></label>
+                <label style="display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #E1E8F2; border-radius: 10px; font-size: 13px; color: #2A3B55"><input type="checkbox" checked="{{ fs.v.showQr }}" onChange="{{ fs.v.onShowQr }}" style="width: 18px; height: 18px; margin: 0"></input><span><strong>Video intro</strong><br>Right side of profile</span></label>
+                <label style="display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid #E1E8F2; border-radius: 10px; font-size: 13px; color: #2A3B55"><input type="checkbox" checked="{{ fs.v.showLogo }}" onChange="{{ fs.v.onShowLogo }}" style="width: 18px; height: 18px; margin: 0"></input><span><strong>BlueRise logo</strong><br>At the bottom</span></label>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fs.isSummary }}" hint-placeholder-val="{{ false }}">
+              <label class="lbl" style="padding-top: 12px">Summary<textarea class="inp" rows="4" value="{{ fs.v.summary }}" onChange="{{ fs.v.onSummary }}" placeholder="2–3 sentences about your experience, strengths and the job you want"></textarea></label>
+            </sc-if>
+
+            <sc-if value="{{ fs.isWork }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ fs.v.jobs }}" as="job" hint-placeholder-count="1">
+                  <div style="border: 1px solid #E1E8F2; background: #FAFCFF; border-radius: 10px; padding: 14px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span style="font-size: 12px; font-weight: 700; color: #5A6B85; text-transform: uppercase; letter-spacing: 0.04em">Job {{ job.num }}</span><button type="button" onClick="{{ job.remove }}" style="height: 30px; border: 0; background: transparent; color: #B42318; font-size: 13px; font-weight: 600; cursor: pointer">Remove</button></div>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                      <label class="lbl">Job title<input class="inp" value="{{ job.title }}" onChange="{{ job.on_title }}"></input></label>
+                      <label class="lbl">Company<input class="inp" value="{{ job.company }}" onChange="{{ job.on_company }}"></input></label>
+                      <label class="lbl">Location<input class="inp" value="{{ job.place }}" onChange="{{ job.on_place }}"></input></label>
+                      <label class="lbl">Dates<input class="inp" value="{{ job.dates }}" onChange="{{ job.on_dates }}" placeholder="2021 – Present"></input></label>
+                    </div>
+                    <label class="lbl" style="margin-top: 10px">What you did<textarea class="inp" rows="2" value="{{ job.desc }}" onChange="{{ job.on_desc }}"></textarea></label>
+                  </div>
+                </sc-for>
+                <button type="button" class="btn" onClick="{{ fs.v.addJob }}" style="align-self: flex-start; border-color: #1D5FD1; color: #1D5FD1">+ Add work experience</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fs.isEdu }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ fs.v.edus }}" as="ed" hint-placeholder-count="1">
+                  <div style="border: 1px solid #E1E8F2; background: #FAFCFF; border-radius: 10px; padding: 14px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span style="font-size: 12px; font-weight: 700; color: #5A6B85; text-transform: uppercase; letter-spacing: 0.04em">Education {{ ed.num }}</span><button type="button" onClick="{{ ed.remove }}" style="height: 30px; border: 0; background: transparent; color: #B42318; font-size: 13px; font-weight: 600; cursor: pointer">Remove</button></div>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                      <label class="lbl">School or college<input class="inp" value="{{ ed.school }}" onChange="{{ ed.on_school }}"></input></label>
+                      <label class="lbl">Degree or program<input class="inp" value="{{ ed.degree }}" onChange="{{ ed.on_degree }}"></input></label>
+                      <label class="lbl">Location<input class="inp" value="{{ ed.place }}" onChange="{{ ed.on_place }}"></input></label>
+                      <label class="lbl">Year finished<input class="inp" value="{{ ed.year }}" onChange="{{ ed.on_year }}"></input></label>
+                    </div>
+                  </div>
+                </sc-for>
+                <button type="button" class="btn" onClick="{{ fs.v.addEdu }}" style="align-self: flex-start; border-color: #1D5FD1; color: #1D5FD1">+ Add education</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fs.isSkills }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2A3B55"><input type="checkbox" checked="{{ fs.v.showLevels }}" onChange="{{ fs.v.onShowLevels }}" style="width: 18px; height: 18px; margin: 0"></input>Show skill level on resume (Beginner → Intermediate → Advanced → Expert)</label>
+                <p style="margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: #2A3B55">Your skills</p>
+                <sc-if value="{{ fs.v.noSkills }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #8A98AD">No skills yet. Tap a suggestion below or add your own.</p></sc-if>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <sc-for list="{{ fs.v.mySkills }}" as="sk" hint-placeholder-count="0">
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid #CFE0F7; background: #F1F7FF; border-radius: 8px">
+                      <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #123E8C">{{ sk.name }}</span>
+                      <select class="inp" aria-label="Level for {{ sk.name }}" value="{{ sk.level }}" onChange="{{ sk.onLevel }}" style="width: 140px; height: 34px; font-size: 13px"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select>
+                      <button type="button" class="ibtn" onClick="{{ sk.remove }}" aria-label="Remove {{ sk.name }}" style="color: #B42318">×</button>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top: 10px; display: flex; gap: 8px">
+                  <input class="inp" aria-label="Add your own skill" value="{{ fs.v.customSkill }}" onChange="{{ fs.v.onCustomSkill }}" onKeyDown="{{ fs.v.onCustomKey }}" placeholder="Add your own skill and press Enter"></input>
+                  <button type="button" class="btn" onClick="{{ fs.v.addCustom }}">Add</button>
+                </div>
+                <p style="margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: #2A3B55">Suggestions</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px">
+                  <sc-for list="{{ fs.v.skillCats }}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 13px; font-weight: 600; cursor: pointer">{{ c.label }} · {{ c.count }}</button></sc-for>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{ fs.v.catSkills }}" as="cs" hint-placeholder-count="6"><button type="button" onClick="{{ cs.add }}" disabled="{{ cs.added }}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px dashed #9DB8DE; background: #FFFFFF; color: {{ cs.fg }}; font-size: 13px; cursor: pointer">{{ cs.text }}</button></sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fs.isAch }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ fs.v.achs }}" as="ac" hint-placeholder-count="1">
+                  <div style="border: 1px solid #E1E8F2; background: #FAFCFF; border-radius: 10px; padding: 14px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span style="font-size: 12px; font-weight: 700; color: #5A6B85; text-transform: uppercase; letter-spacing: 0.04em">Achievement {{ ac.num }}</span><button type="button" onClick="{{ ac.remove }}" style="height: 30px; border: 0; background: transparent; color: #B42318; font-size: 13px; font-weight: 600; cursor: pointer">Remove</button></div>
+                    <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 10px">
+                      <label class="lbl">Title<input class="inp" value="{{ ac.title }}" onChange="{{ ac.on_title }}" placeholder="e.g. Employee of the Month"></input></label>
+                      <label class="lbl">Year<input class="inp" value="{{ ac.year }}" onChange="{{ ac.on_year }}"></input></label>
+                    </div>
+                    <label class="lbl" style="margin-top: 10px">Details (optional)<input class="inp" value="{{ ac.desc }}" onChange="{{ ac.on_desc }}"></input></label>
+                  </div>
+                </sc-for>
+                <button type="button" class="btn" onClick="{{ fs.v.addAch }}" style="align-self: flex-start; border-color: #1D5FD1; color: #1D5FD1">+ Add achievement</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fs.isRefs }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ fs.v.refs }}" as="rf" hint-placeholder-count="1">
+                  <div style="border: 1px solid #E1E8F2; background: #FAFCFF; border-radius: 10px; padding: 14px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span style="font-size: 12px; font-weight: 700; color: #5A6B85; text-transform: uppercase; letter-spacing: 0.04em">Reference {{ rf.num }}</span><button type="button" onClick="{{ rf.remove }}" style="height: 30px; border: 0; background: transparent; color: #B42318; font-size: 13px; font-weight: 600; cursor: pointer">Remove</button></div>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                      <label class="lbl">Name<input class="inp" value="{{ rf.name }}" onChange="{{ rf.on_name }}"></input></label>
+                      <label class="lbl">Relationship<input class="inp" value="{{ rf.role }}" onChange="{{ rf.on_role }}" placeholder="e.g. Former manager"></input></label>
+                      <label class="lbl">Company<input class="inp" value="{{ rf.company }}" onChange="{{ rf.on_company }}"></input></label>
+                      <label class="lbl">Phone or email<input class="inp" value="{{ rf.contact }}" onChange="{{ rf.on_contact }}"></input></label>
+                    </div>
+                  </div>
+                </sc-for>
+                <button type="button" class="btn" onClick="{{ fs.v.addRef }}" style="align-self: flex-start; border-color: #1D5FD1; color: #1D5FD1">+ Add reference</button>
+              </div>
+            </sc-if>
+
+          </div>
+          </sc-if>
+        </section>
+      </sc-for>
+    </main>
+    </sc-if>
+
+    <!-- RIGHT: live preview -->
+    <aside class="col" style="flex: 1 1 560px; min-width: 0; max-width: {{ previewMax }}; height: 100%; margin: 0 auto; box-sizing: border-box; padding: 16px 20px 40px; background: #E3E9F2">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px">
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #2A3B55">Live preview</p>
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1A6B40"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1A9E5C"></span>BlueRise Classic</span>
+      </div>
+      <article style="background: #FFFFFF; box-shadow: 0 6px 24px rgba(11,42,91,0.14); border-radius: 4px; overflow: hidden">
+        <div style="padding: 26px 28px 20px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; border-bottom: 3px solid #0B2A5B">
+          <sc-if value="{{ pv.showPhotoBox }}" hint-placeholder-val="{{ true }}">
+            <div style="width: 96px; height: 96px; border-radius: 50%; border: 3px solid #7CC4FF; background: #E1EDFF; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{ pv.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ pv.photo }}" alt="Profile photo" style="width: 100%; height: 100%; object-fit: cover"></sc-if>
+              <sc-if value="{{ pv.noPhoto }}" hint-placeholder-val="{{ true }}"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; color: #1D5FD1">{{ pv.initials }}</span></sc-if>
+            </div>
+          </sc-if>
+          <div style="flex: 1 1 200px; min-width: 0">
+            <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.15; color: #0B2A5B; overflow-wrap: anywhere">{{ pv.name }}</h2>
+            <p style="margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #1D5FD1">{{ pv.titleLine }}</p>
+            <p style="margin: 8px 0 0; font-size: 13px; color: #44556F; overflow-wrap: anywhere">{{ pv.contactLine }}</p>
+            <sc-if value="{{ pv.hasLinks }}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; font-size: 13px; color: #1D5FD1; overflow-wrap: anywhere">{{ pv.linksLine }}</p></sc-if>
+          </div>
+          <sc-if value="{{ pv.showVideoArea }}" hint-placeholder-val="{{ false }}">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 10px; align-items: center">
+              <sc-if value="{{ pv.hasVideoFile }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+                  <video src="{{ pv.videoFile }}" controls playsInline preload="metadata" aria-label="90-second video introduction" style="width: 168px; height: 96px; border-radius: 8px; background: #0B2A5B; object-fit: cover; display: block"></video>
+                  <span style="font-size: 11px; font-weight: 600; color: #44556F">Watch: 90-sec intro</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ pv.showQrBox }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+                  <svg width="96" height="96" viewBox="0 0 {{ pv.qrSize }} {{ pv.qrSize }}" shape-rendering="crispEdges" role="img" aria-label="QR code for the video introduction"><rect width="100%" height="100%" fill="#FFFFFF"></rect><path d="{{ pv.qrPath }}" fill="#0B2A5B"></path></svg>
+                  <span style="font-size: 11px; font-weight: 600; color: #44556F">Scan: 90-sec intro</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="padding: 6px 28px 24px">
+          <sc-for list="{{ pSections }}" as="ps" hint-placeholder-count="4">
+            <div style="padding-top: 16px">
+              <h3 style="margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #DCE4EF; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0B2A5B">{{ ps.title }}</h3>
+              <sc-if value="{{ ps.empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-style: italic; color: #8A98AD">{{ ps.emptyText }}</p></sc-if>
+              <sc-if value="{{ ps.isPrefs }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 13px">
+                  <sc-for list="{{ ps.rows }}" as="r" hint-placeholder-count="2"><div style="min-width: 0"><span style="color: #5A6B85">{{ r.k }}: </span><span style="font-weight: 600; overflow-wrap: anywhere">{{ r.v }}</span></div></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ ps.isSummary }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #2A3B55; white-space: pre-line; overflow-wrap: anywhere">{{ ps.text }}</p></sc-if>
+              <sc-if value="{{ ps.isEntries }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <sc-for list="{{ ps.entries }}" as="e" hint-placeholder-count="1">
+                    <div style="min-width: 0">
+                      <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><p style="margin: 0; font-size: 14px; font-weight: 700; color: #0F1E36; overflow-wrap: anywhere; min-width: 0">{{ e.head }}</p><span style="font-size: 12px; color: #5A6B85; flex: none">{{ e.right }}</span></div>
+                      <sc-if value="{{ e.hasSub }}" hint-placeholder-val="{{ true }}"><p style="margin: 2px 0 0; font-size: 13px; color: #5A6B85; overflow-wrap: anywhere">{{ e.sub }}</p></sc-if>
+                      <sc-if value="{{ e.hasDesc }}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: #2A3B55; white-space: pre-line; overflow-wrap: anywhere">{{ e.desc }}</p></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ ps.isSkills }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{ ps.chips }}" as="k" hint-placeholder-count="3"><span style="font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #EEF5FF; color: #123E8C; font-weight: 600">{{ k.text }}</span></sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ pv.showLogo }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 22px; padding-top: 10px; border-top: 1px solid #EEF2F7; display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 11px; color: #8A98AD">Built with <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; color: #0B2A5B">BlueRise</span></div>
+          </sc-if>
+        </div>
+      </article>
+    </aside>
+  </div>
+
+  <!-- Quick start wizard -->
+  <sc-if value="{{ wizOpen }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; background: rgba(11,30,60,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 140px 16px 16px; box-sizing: border-box">
+      <div role="dialog" aria-modal="true" aria-labelledby="wiz-title" style="width: 100%; max-width: 600px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); padding: 28px">
+        <h2 id="wiz-title" style="margin: 0; text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: #0B2A5B">{{ wizTitle }}</h2>
+        <p style="margin: 6px 0 22px; text-align: center; font-size: 14px; color: #5A6B85">{{ wizSub }}</p>
+
+        <sc-if value="{{ wiz1 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label class="lbl">First name *<input class="inp" value="{{ first }}" onChange="{{ onFirst }}"></input></label>
+            <label class="lbl">Last name *<input class="inp" value="{{ last }}" onChange="{{ onLast }}"></input></label>
+            <label class="lbl" style="grid-column: 1 / -1">Professional title *<input class="inp" value="{{ title }}" onChange="{{ onTitle }}" placeholder="e.g. Line Cook, Forklift Operator"></input></label>
+            <label class="lbl">Phone number *<input class="inp" value="{{ phone }}" onChange="{{ onPhone }}"></input></label>
+            <label class="lbl">Years of experience<input class="inp" inputMode="numeric" value="{{ years }}" onChange="{{ onYears }}" placeholder="0"></input></label>
+          </div>
+        </sc-if>
+        <sc-if value="{{ wiz2 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label class="lbl">Job category<select class="inp" value="{{ category }}" onChange="{{ onCategory }}">
+              <option value="">Select a category…</option>
+              <option>Restaurant &amp; Food Service</option><option>Hotel &amp; Housekeeping</option><option>Warehouse &amp; Logistics</option><option>Construction &amp; Trades</option><option>Cleaning &amp; Janitorial</option><option>Driving &amp; Delivery</option><option>Landscaping &amp; Snow Removal</option><option>Retail &amp; Convenience Store</option><option>Beauty &amp; Nail Salon</option><option>Car Wash &amp; Auto Care</option><option>Healthcare Support</option><option>Office &amp; Administration</option><option>IT &amp; Software</option><option>Accounting &amp; Finance</option>
+            </select></label>
+            <label class="lbl">Desired position type<input class="inp" value="{{ ptype }}" onChange="{{ onPtype }}" placeholder="Type a position"></input></label>
+          </div>
+          <p style="margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: #2A3B55">Desired work mode</p>
+          <div role="group" aria-label="Work mode" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #EEF2F7; border-radius: 10px">
+            <sc-for list="{{ modeOpts }}" as="m" hint-placeholder-count="4"><button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.pressed }}" style="height: 40px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: {{ m.bg }}; color: {{ m.fg }}">{{ m.label }}</button></sc-for>
+          </div>
+          <label class="lbl" style="margin-top: 14px">Location *<input class="inp" value="{{ location }}" onChange="{{ onLocation }}" placeholder="City, State"></input></label>
+        </sc-if>
+        <sc-if value="{{ wiz3 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px; border: 1px solid #E1E8F2; border-radius: 12px; background: #FAFCFF">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: #E1EDFF; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="Your photo" style="width: 100%; height: 100%; object-fit: cover"></sc-if>
+              <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1D5FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if>
+            </div>
+            <div style="flex: 1 1 200px; min-width: 0"><p style="margin: 0; font-size: 14px; font-weight: 700">Profile photo</p><p style="margin: 2px 0 0; font-size: 12px; color: #5A6B85; overflow-wrap: anywhere">{{ photoNote }}</p></div>
+            <label class="btn" style="position: relative; border-color: #1D5FD1; color: #1D5FD1">Choose file<input type="file" accept="image/*" onChange="{{ onPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden"></input></label>
+          </div>
+          <label class="lbl" style="margin-top: 14px">90-second video link (becomes a QR code)<input class="inp" value="{{ video }}" onChange="{{ onVideo }}" placeholder="https://youtube.com/…"></input></label>
+          <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label class="lbl">LinkedIn<input class="inp" value="{{ linkedin }}" onChange="{{ onLinkedin }}"></input></label>
+            <label class="lbl">GitHub<input class="inp" value="{{ github }}" onChange="{{ onGithub }}"></input></label>
+          </div>
+        </sc-if>
+
+        <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span style="font-size: 13px; font-weight: 600; color: #5A6B85">Step {{ wizStep }} of 3</span>
+            <button type="button" onClick="{{ closeWizard }}" style="height: 36px; border: 0; background: transparent; color: #5A6B85; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0">Skip for now</button>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <sc-if value="{{ wizCanBack }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ wizBack }}" style="height: 44px">Back</button></sc-if>
+            <button type="button" onClick="{{ wizNext }}" disabled="{{ wizBlocked }}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: {{ wizNextBg }}; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">{{ wizNextText }} →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  meta() {
+    return {
+      personal: ['Personal Information', 'Your contact details and professional links'],
+      prefs: ['Job Preferences', 'Category, position, work mode and salary'],
+      digital: ['Digital Profile', 'Profile photo and 90-second video QR code'],
+      summary: ['Professional Summary', 'A short overview of your background'],
+      work: ['Work Experience', 'Add your experience, most recent first'],
+      edu: ['Education', 'Your schools, programs and certificates'],
+      skills: ['Skills', 'Pick from suggestions or add your own'],
+      ach: ['Achievements & Awards', 'Highlight things you are proud of'],
+      refs: ['References', 'People who can vouch for your work']
+    };
+  }
+  order0() { return ['personal', 'prefs', 'digital', 'summary', 'work', 'edu', 'skills', 'ach', 'refs']; }
+  blank() {
+    return { order: this.order0(), hidden: {}, open: { personal: true }, wiz: 0, previewOnly: false,
+      first: '', last: '', title: '', years: '', email: '', phone: '', location: '', linkedin: '', github: '', portfolio: '',
+      category: '', ptype: '', modes: [], unit: 'year', salMin: '', salMax: '', relocate: false,
+      video: '', videoFile: '', videoFileNote: '', videoFileWarn: false, photo: '', photoNote: '', showPhoto: true, showQr: true, showLogo: true,
+      summary: '', jobs: [{ id: 1, title: '', company: '', place: '', dates: '', desc: '' }], edus: [{ id: 1, school: '', degree: '', place: '', year: '' }],
+      skills: [], showLevels: true, customSkill: '', cat: 'Food Service', achs: [], refs: [] };
+  }
+  sample() {
+    return {
+      first: 'Daniel', last: 'Rivera', title: 'Shift Supervisor', years: '7', email: 'daniel.rivera@email.com', phone: '(201) 555-0148', location: 'Jersey City, NJ',
+      linkedin: 'linkedin.com/in/danielrivera', github: '', portfolio: 'danielrivera.com',
+      category: 'Restaurant & Food Service', ptype: 'Kitchen Shift Supervisor', modes: ['Full Time', 'Weekends'], unit: 'hour', salMin: '20', salMax: '24', relocate: false,
+      video: 'https://www.youtube.com/', showQr: true, showPhoto: true, showLogo: true,
+      summary: 'Dependable shift supervisor with 7 years in busy restaurant kitchens. I train new cooks, keep food safety tight, and keep the line moving during rush.',
+      jobs: [{ id: 1, title: 'Shift Supervisor', company: 'Harbor Grill', place: 'Hoboken, NJ', dates: '2021 – Present', desc: 'Lead a team of 8 cooks on evening shifts. Track prep and inventory each week.' }],
+      edus: [{ id: 1, school: 'Hudson County Community College', degree: 'Culinary Arts Certificate', place: 'Jersey City, NJ', year: '2017' }],
+      skills: [{ name: 'Food safety', level: 'Expert' }, { name: 'Line cooking', level: 'Advanced' }, { name: 'Inventory', level: 'Advanced' }, { name: 'Leadership', level: 'Intermediate' }],
+      achs: [{ id: 1, title: 'Employee of the Month, Harbor Grill', year: '2023', desc: '' }, { id: 2, title: 'ServSafe Food Protection Manager', year: '2022', desc: 'Certified food safety manager' }],
+      refs: [{ id: 1, name: 'Maria Lopez', role: 'Former manager', company: 'Harbor Grill', contact: 'Available on request' }],
+      open: { personal: true, digital: true }
+    };
+  }
+  defaults() { return { ...this.blank(), ...this.sample() }; }
+  v(k) { const s = this.state || {}; return s[k] !== undefined ? s[k] : this.defaults()[k]; }
+  skillBank() {
+    return {
+      'Food Service': ['Food safety', 'Line cooking', 'Food prep', 'Grill & sauté', 'Cash handling', 'Barista', 'Customer service'],
+      'Warehouse': ['Forklift', 'Pallet jack', 'Inventory', 'Shipping & receiving', 'Order picking', 'Packing'],
+      'Trades': ['Painting', 'Drywall', 'Carpentry', 'Power tools', 'Snow removal', 'Landscaping'],
+      'Office & Tech': ['Microsoft Excel', 'Data entry', 'Scheduling', 'QuickBooks', 'SQL', 'Python'],
+      'Soft skills': ['Teamwork', 'Communication', 'Reliability', 'Problem solving', 'Leadership', 'Time management']
+    };
+  }
+  addSkill(name) {
+    const n = String(name || '').trim(); const cur = this.v('skills');
+    if (!n || cur.some(s => s.name.toLowerCase() === n.toLowerCase())) return cur;
+    return cur.concat([{ name: n, level: 'Intermediate' }]);
+  }
+  qr(text) { if (this._qt === text) return this._qv; this._qt = text; this._qv = this.makeQr(text); return this._qv; }
+  makeQr(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    const ECC = [10,16,26,18,24,16,18,22,22,26], NB = [1,1,1,2,2,4,4,4,5,5];
+    const raw = (v) => { let r = (16*v+128)*v+64; if (v >= 2) { const n = Math.floor(v/7)+2; r -= (25*n-10)*n-55; if (v >= 7) r -= 36; } return r; };
+    let ver = 0, cap = 0;
+    for (let v = 1; v <= 10; v++) { const c = Math.floor(raw(v)/8) - ECC[v-1]*NB[v-1]; if (4 + (v < 10 ? 8 : 16) + bytes.length*8 <= c*8) { ver = v; cap = c; break; } }
+    if (!ver) return null;
+    const bits = []; const put = (val, n) => { for (let i = n-1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap*8 - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i+j]; data.push(b); }
+    for (let p = 0xEC; data.length < cap; p ^= 0xEC ^ 0x11) data.push(p);
+    const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+    const deg = ECC[ver-1], nb = NB[ver-1];
+    const div = new Array(deg).fill(0); div[deg-1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { div[j] = mul(div[j], root); if (j+1 < deg) div[j] ^= div[j+1]; } root = mul(root, 2); }
+    const rem = (d) => { const r = new Array(deg).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); for (let i = 0; i < deg; i++) r[i] ^= mul(div[i], f); }); return r; };
+    const rawCw = Math.floor(raw(ver)/8), nShort = nb - rawCw % nb, shortLen = Math.floor(rawCw/nb);
+    const blocks = []; let k = 0;
+    for (let i = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += dat.length; const blk = dat.concat(rem(dat)); if (i < nShort) blk.splice(shortLen - deg, 0, 0); blocks.push(blk); }
+    const cw = []; for (let i = 0; i < blocks[0].length; i++) for (let j = 0; j < nb; j++) if (i !== shortLen - deg || j >= nShort) cw.push(blocks[j][i]);
+    const n = ver*4 + 17; const M = [], F = [];
+    for (let y = 0; y < n; y++) { M.push(new Array(n).fill(false)); F.push(new Array(n).fill(false)); }
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3,3],[n-4,3],[3,n-4]].forEach(([cx, cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx+dx, y = cy+dy; if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } });
+    if (ver > 1) {
+      const na = Math.floor(ver/7)+2, step = Math.ceil((ver*4+4)/(na*2-2))*2; const pos = [6];
+      for (let p = n-7; pos.length < na; p -= step) pos.splice(1, 0, p);
+      for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) { if ((i === 0 && j === 0) || (i === 0 && j === na-1) || (i === na-1 && j === 0)) continue; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(pos[i]+dx, pos[j]+dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+    }
+    const fmt = () => {
+      let r = 0; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((0 << 10) | r) ^ 0x5412; const g = (i) => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14-i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(n-1-i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, n-15+i, g(i)); set(8, n-8, true);
+    };
+    if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) === 1, a = n-11+i%3, c = Math.floor(i/3); set(a, c, d); set(c, a, d); } }
+    fmt();
+    let bi = 0;
+    for (let right = n-1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vv = 0; vv < n; vv++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n-1-vv : vv; if (!F[y][x] && bi < cw.length*8) { M[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; } } }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && (x + y) % 2 === 0) M[y][x] = !M[y][x];
+    fmt();
+    let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x]) d += 'M' + (x+4) + ' ' + (y+4) + 'h1v1h-1z';
+    return { d, size: n + 8 };
+  }
+  renderVals() {
+    const f = (k) => (e) => this.setState({ [k]: e.target.value });
+    const num = (k) => (e) => this.setState({ [k]: e.target.value.replace(/[^0-9]/g, '') });
+    const chk = (k) => (e) => this.setState({ [k]: e.target.checked });
+    const T = (k) => String(this.v(k) || '').trim();
+    const list = (key, fields, blank) => {
+      const cur = this.v(key);
+      const upd = (i, k) => (e) => { const val = e.target.value; this.setState({ [key]: this.v(key).map((x, j) => j === i ? { ...x, [k]: val } : x) }); };
+      return {
+        items: cur.map((x, i) => { const o = { ...x, num: i + 1, remove: () => this.setState({ [key]: this.v(key).filter((_, j) => j !== i) }) }; fields.forEach(k => { o['on_' + k] = upd(i, k); }); return o; }),
+        add: () => this.setState({ [key]: this.v(key).concat([{ ...blank, id: Date.now() }]) })
+      };
+    };
+    const META = this.meta();
+    const order = this.v('order'), hidden = this.v('hidden'), open = this.v('open');
+    const unit = this.v('unit'), modes = this.v('modes'), photo = this.v('photo');
+    const MODES = ['Part Time', 'Full Time', 'Weekends', 'Weekdays'];
+    const jobsL = list('jobs', ['title', 'company', 'place', 'dates', 'desc'], { title: '', company: '', place: '', dates: '', desc: '' });
+    const edusL = list('edus', ['school', 'degree', 'place', 'year'], { school: '', degree: '', place: '', year: '' });
+    const achsL = list('achs', ['title', 'year', 'desc'], { title: '', year: '', desc: '' });
+    const refsL = list('refs', ['name', 'role', 'company', 'contact'], { name: '', role: '', company: '', contact: '' });
+    const skills = this.v('skills'), bank = this.skillBank(), cat = this.v('cat');
+    const reqMissing = [['First name', T('first')], ['Last name', T('last')], ['Email', T('email')], ['Phone', T('phone')], ['Location', T('location')]].filter(x => !x[1]).map(x => x[0]);
+    const video = T('video'); const q = video ? this.qr(video) : null;
+    const money = (n) => '$' + Number(n).toLocaleString('en-US');
+    const per = unit === 'hour' ? ' / hour' : ' / year';
+    const salMin = this.v('salMin'), salMax = this.v('salMax');
+    const salary = salMin && salMax ? money(salMin) + ' – ' + money(salMax) + per : salMin ? 'From ' + money(salMin) + per : salMax ? 'Up to ' + money(salMax) + per : '';
+    const onPhoto = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!/^image\//.test(file.type)) { this.setState({ photoNote: 'Please choose an image file (JPG or PNG).' }); return; }
+      if (file.size > 5 * 1024 * 1024) { this.setState({ photoNote: 'That photo is over 5 MB. Please pick a smaller one.' }); return; }
+      const reader = new FileReader();
+      reader.onload = () => this.setState({ photo: reader.result, photoNote: file.name });
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+    const modeOpts = MODES.map(label => { const on = modes.includes(label); return { label, pressed: on ? 'true' : 'false', bg: on ? '#1D5FD1' : 'transparent', fg: on ? '#FFFFFF' : '#44556F',
+      toggle: () => { const cur = this.v('modes'); this.setState({ modes: cur.includes(label) ? cur.filter(m => m !== label) : MODES.filter(m => m === label || cur.includes(m)) }); } }; });
+
+    const V = {
+      first: this.v('first'), last: this.v('last'), title: this.v('title'), years: this.v('years'), email: this.v('email'), phone: this.v('phone'), location: this.v('location'),
+      linkedin: this.v('linkedin'), github: this.v('github'), portfolio: this.v('portfolio'),
+      onFirst: f('first'), onLast: f('last'), onTitle: f('title'), onYears: num('years'), onEmail: f('email'), onPhone: f('phone'), onLocation: f('location'),
+      onLinkedin: f('linkedin'), onGithub: f('github'), onPortfolio: f('portfolio'),
+      personalMissing: reqMissing.length > 0, personalMissingText: reqMissing.join(', '),
+      category: this.v('category'), ptype: this.v('ptype'), onCategory: f('category'), onPtype: f('ptype'), modeOpts,
+      salMin, salMax, onSalMin: num('salMin'), onSalMax: num('salMax'), relocate: this.v('relocate'), onRelocate: chk('relocate'),
+      setAnnual: () => this.setState({ unit: 'year' }), setHourly: () => this.setState({ unit: 'hour' }),
+      annualBg: unit === 'year' ? '#1D5FD1' : 'transparent', annualFg: unit === 'year' ? '#FFFFFF' : '#44556F',
+      hourlyBg: unit === 'hour' ? '#1D5FD1' : 'transparent', hourlyFg: unit === 'hour' ? '#FFFFFF' : '#44556F',
+      video: this.v('video'), onVideo: f('video'),
+      videoStatus: !video ? 'No video added for this resume yet' : q ? 'QR code ready — shown next to your photo' : 'Link too long for a QR code',
+      videoStatusColor: video && q ? '#1A6B40' : '#5A6B85',
+      hasVideoFile: !!this.v('videoFile'),
+      videoFileNote: this.v('videoFileNote') || 'MP4 or MOV, about 90 seconds, up to 100 MB',
+      videoFileColor: this.v('videoFileWarn') ? '#B42318' : (this.v('videoFile') ? '#1A6B40' : '#5A6B85'),
+      onVideoFile: (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^video\//.test(file.type)) { this.setState({ videoFileNote: 'Please choose a video file (MP4 or MOV).', videoFileWarn: true }); return; }
+        if (file.size > 100 * 1024 * 1024) { this.setState({ videoFileNote: 'That video is over 100 MB. Please pick a shorter or smaller one.', videoFileWarn: true }); return; }
+        const old = this.v('videoFile'); if (old) URL.revokeObjectURL(old);
+        const url = URL.createObjectURL(file);
+        this.setState({ videoFile: url, videoFileNote: file.name + ' — shown on your profile', videoFileWarn: false });
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.onloadedmetadata = () => {
+          const secs = Math.round(probe.duration || 0);
+          if (secs > 95) this.setState({ videoFileNote: file.name + ' is ' + secs + ' seconds. Aim for about 90 seconds.', videoFileWarn: true });
+          else if (secs) this.setState({ videoFileNote: file.name + ' (' + secs + ' sec) — shown on your profile' });
+        };
+        probe.src = url;
+      },
+      removeVideoFile: () => { const old = this.v('videoFile'); if (old) URL.revokeObjectURL(old); this.setState({ videoFile: '', videoFileNote: '', videoFileWarn: false }); },
+      photo, hasPhoto: !!photo, noPhoto: !photo, onPhoto, removePhoto: () => this.setState({ photo: '', photoNote: '' }),
+      photoNote: this.v('photoNote') || 'No photo uploaded yet',
+      showPhoto: this.v('showPhoto'), showQr: this.v('showQr'), showLogo: this.v('showLogo'),
+      onShowPhoto: chk('showPhoto'), onShowQr: chk('showQr'), onShowLogo: chk('showLogo'),
+      summary: this.v('summary'), onSummary: f('summary'),
+      jobs: jobsL.items, addJob: jobsL.add, edus: edusL.items, addEdu: edusL.add, achs: achsL.items, addAch: achsL.add, refs: refsL.items, addRef: refsL.add,
+      showLevels: this.v('showLevels'), onShowLevels: chk('showLevels'),
+      noSkills: skills.length === 0,
+      mySkills: skills.map((s, i) => ({ ...s,
+        onLevel: (e) => { const val = e.target.value; this.setState({ skills: this.v('skills').map((x, j) => j === i ? { ...x, level: val } : x) }); },
+        remove: () => this.setState({ skills: this.v('skills').filter((_, j) => j !== i) }) })),
+      customSkill: this.v('customSkill'), onCustomSkill: f('customSkill'),
+      addCustom: () => this.setState({ skills: this.addSkill(this.v('customSkill')), customSkill: '' }),
+      onCustomKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.setState({ skills: this.addSkill(this.v('customSkill')), customSkill: '' }); } },
+      skillCats: Object.keys(bank).map(label => { const on = label === cat; return { label, count: bank[label].length, pressed: on ? 'true' : 'false',
+        bg: on ? '#0B2A5B' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A3B55', border: on ? '#0B2A5B' : '#C9D4E3', pick: () => this.setState({ cat: label }) }; }),
+      catSkills: (bank[cat] || []).map(name => { const added = skills.some(s => s.name.toLowerCase() === name.toLowerCase());
+        return { text: (added ? '✓ ' : '+ ') + name, added, fg: added ? '#8A98AD' : '#123E8C', add: () => this.setState({ skills: this.addSkill(name) }) }; })
+    };
+
+    const counts = { work: this.v('jobs').length, edu: this.v('edus').length, skills: skills.length, ach: this.v('achs').length, refs: this.v('refs').length };
+    const move = (i, d) => () => { const o = this.v('order').slice(); const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; this.setState({ order: o }); };
+    const goTo = (id) => () => {
+      this.setState({ open: { ...this.v('open'), [id]: true }, previewOnly: false });
+      setTimeout(() => { const el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    };
+    const navItems = order.map((id, i) => {
+      const isHidden = !!hidden[id]; const isOpen = !!open[id];
+      return { label: META[id][0], required: id === 'personal', canHide: id !== 'personal', shown: !isHidden, hidden: isHidden, hiddenStr: isHidden ? 'true' : 'false',
+        eyeLabel: (isHidden ? 'Show ' : 'Hide ') + META[id][0] + ' on resume',
+        bg: isOpen ? '#E8F1FF' : '#FFFFFF', border: isOpen ? '#9DB8DE' : '#DCE4EF', fg: isHidden ? '#8A98AD' : '#0F1E36',
+        go: goTo(id), up: move(i, -1), down: move(i, 1),
+        toggleHide: () => this.setState({ hidden: { ...this.v('hidden'), [id]: !this.v('hidden')[id] } }) };
+    });
+    const formSections = order.map((id, i) => {
+      const isOpen = !!open[id];
+      return { id, v: V, num: i + 1, title: META[id][0], sub: META[id][1], open: isOpen, expanded: isOpen ? 'true' : 'false',
+        toggleText: isOpen ? 'Click to collapse' : 'Click to expand', isHidden: !!hidden[id], opacity: hidden[id] ? '0.7' : '1',
+        hasCount: counts[id] !== undefined, countText: counts[id] + (counts[id] === 1 ? ' item' : ' items'),
+        toggle: () => this.setState({ open: { ...this.v('open'), [id]: !this.v('open')[id] } }),
+        isPersonal: id === 'personal', isPrefs: id === 'prefs', isDigital: id === 'digital', isSummary: id === 'summary', isWork: id === 'work',
+        isEdu: id === 'edu', isSkills: id === 'skills', isAch: id === 'ach', isRefs: id === 'refs' };
+    });
+
+    const pJobs = this.v('jobs').filter(j => j.title || j.company || j.desc).map(j => ({ head: [j.title, j.company].filter(Boolean).join(' · '), right: j.dates, sub: j.place, hasSub: !!j.place, desc: j.desc, hasDesc: !!String(j.desc || '').trim() }));
+    const pEdus = this.v('edus').filter(x => x.school || x.degree).map(x => ({ head: x.degree || x.school, right: x.year, sub: [x.degree ? x.school : '', x.place].filter(Boolean).join(' · '), hasSub: !!(x.degree && x.school) || !!x.place, desc: '', hasDesc: false }));
+    const pAchs = this.v('achs').filter(x => x.title).map(x => ({ head: x.title, right: x.year, sub: '', hasSub: false, desc: x.desc, hasDesc: !!String(x.desc || '').trim() }));
+    const pRefs = this.v('refs').filter(x => x.name).map(x => ({ head: x.name, right: '', sub: [x.role, x.company, x.contact].filter(Boolean).join(' · '), hasSub: !!(x.role || x.company || x.contact), desc: '', hasDesc: false }));
+    const prefRows = [['Category', [this.v('category'), T('ptype')].filter(Boolean).join(' · ')], ['Work mode', modes.join(' · ')], ['Target salary', salary], ['Relocation', this.v('relocate') ? 'Open to relocate' : '']].filter(r => r[1]).map(r => ({ k: r[0], v: r[1] }));
+    const showLevels = this.v('showLevels');
+    const pSections = order.filter(id => !hidden[id] && id !== 'personal' && id !== 'digital').map(id => {
+      const base = { title: META[id][0], isPrefs: false, isSummary: false, isEntries: false, isSkills: false, empty: false, emptyText: '', rows: [], text: '', entries: [], chips: [] };
+      if (id === 'prefs') return { ...base, isPrefs: prefRows.length > 0, rows: prefRows, empty: !prefRows.length, emptyText: 'Add your job preferences on the left' };
+      if (id === 'summary') return { ...base, isSummary: !!T('summary'), text: T('summary'), empty: !T('summary'), emptyText: 'Write a short summary on the left' };
+      if (id === 'skills') return { ...base, isSkills: skills.length > 0, chips: skills.map(s => ({ text: showLevels ? s.name + ' · ' + s.level : s.name })), empty: !skills.length, emptyText: 'Add skills on the left' };
+      const e = { work: pJobs, edu: pEdus, ach: pAchs, refs: pRefs }[id];
+      const et = { work: 'Add your work experience on the left', edu: 'Add your education on the left', ach: 'Add achievements on the left', refs: 'Add references on the left' }[id];
+      return { ...base, isEntries: e.length > 0, entries: e, empty: !e.length, emptyText: et };
+    });
+
+    const name = [T('first'), T('last')].filter(Boolean).join(' ');
+    const yrs = T('years');
+    const links = [['LinkedIn', T('linkedin')], ['GitHub', T('github')], ['Portfolio', T('portfolio')]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]);
+    const pv = {
+      name: name || 'Your Name',
+      titleLine: [T('title') || 'Professional Title', yrs && yrs !== '0' ? yrs + (yrs === '1' ? ' year' : ' years') + ' experience' : ''].filter(Boolean).join(' · '),
+      contactLine: [T('location'), T('phone'), T('email')].filter(Boolean).join('  ·  ') || 'City, State  ·  Phone  ·  Email',
+      hasLinks: links.length > 0, linksLine: links.join('   ·   '),
+      showPhotoBox: !!this.v('showPhoto'), hasPhoto: !!photo, noPhoto: !photo, photo,
+      initials: ((T('first')[0] || '') + (T('last')[0] || '')).toUpperCase() || '?',
+      showQrBox: !!this.v('showQr') && !!q, qrPath: q ? q.d : '', qrSize: q ? q.size : 29,
+      hasVideoFile: !!this.v('videoFile'), videoFile: this.v('videoFile') || '',
+      showVideoArea: !!this.v('showQr') && (!!q || !!this.v('videoFile')),
+      showLogo: !!this.v('showLogo')
+    };
+
+    const wiz = this.v('wiz');
+    const wizBlocked = wiz === 1 && !(T('first') && T('last') && T('title') && T('phone'));
+    const previewOnly = this.v('previewOnly');
+    const titles = ['', "Let's build your BlueRise profile", 'What kind of work do you want?', 'Add your photo and video'];
+    const subs = ['', 'Start by telling employers who you are.', 'This helps us match you with the right jobs.', 'Both are optional, and you can add them later.'];
+    return {
+      ...V, navItems, formSections, pSections, pv,
+      visibleCount: order.filter(id => !hidden[id]).length, totalCount: order.length,
+      resetOrder: () => this.setState({ order: this.order0(), hidden: {} }),
+      navName: name || 'Job Seeker', navInitial: (T('first')[0] || 'J').toUpperCase(),
+      showEditor: !previewOnly, previewMax: previewOnly ? '900px' : 'none',
+      togglePreview: () => this.setState({ previewOnly: !this.v('previewOnly') }),
+      previewPressed: previewOnly ? 'true' : 'false', previewBtnText: previewOnly ? 'Back to editor' : 'Preview Mode',
+      previewBtnBg: previewOnly ? '#0B2A5B' : '#FFFFFF', previewBtnFg: previewOnly ? '#FFFFFF' : '#2A3B55',
+      wizOpen: wiz > 0, wiz1: wiz === 1, wiz2: wiz === 2, wiz3: wiz === 3, wizStep: wiz, wizTitle: titles[wiz] || '', wizSub: subs[wiz] || '',
+      wizCanBack: wiz > 1, wizBlocked, wizNextBg: wizBlocked ? '#9DB0CC' : '#1D5FD1', wizNextText: wiz === 3 ? 'Finish' : 'Continue',
+      wizNext: () => { if (wizBlocked) return; this.setState({ wiz: wiz >= 3 ? 0 : wiz + 1 }); },
+      wizBack: () => this.setState({ wiz: Math.max(1, wiz - 1) }),
+      closeWizard: () => this.setState({ wiz: 0 }), openWizard: () => this.setState({ wiz: 1, previewOnly: false }),
+      fillSample: () => this.setState({ ...this.sample(), wiz: 0, previewOnly: false }),
+      clearAll: () => { const old = this.v('videoFile'); if (old) URL.revokeObjectURL(old); this.setState({ ...this.blank(), wiz: 0 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

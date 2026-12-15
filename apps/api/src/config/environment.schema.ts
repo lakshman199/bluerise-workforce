@@ -36,6 +36,12 @@ export const environmentSchema = z
     RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(120),
 
     SWAGGER_ENABLED: z.enum(['true', 'false']).default('true'),
+
+    // Optional: without it the API still starts and AI pitch writing answers 503.
+    ANTHROPIC_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
   })
   .superRefine((value, ctx) => {
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in

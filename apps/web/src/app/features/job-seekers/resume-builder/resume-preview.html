@@ -1,0 +1,127 @@
+<article class="preview" aria-label="Resume preview">
+  <header class="preview__head">
+    @if (resume().showPhoto) {
+      <div class="preview__photo">
+        @if (photo()) {
+          <img [src]="photo()" alt="Profile photo" />
+        } @else {
+          <span aria-hidden="true">{{ initials() }}</span>
+        }
+      </div>
+    }
+
+    <div class="preview__who">
+      <h2 class="preview__name">{{ name() }}</h2>
+      <p class="preview__title">{{ titleLine() }}</p>
+      <p class="preview__contact">{{ contactLine() }}</p>
+      @if (linksLine()) {
+        <p class="preview__links">{{ linksLine() }}</p>
+      }
+    </div>
+
+    @if (showVideoArea()) {
+      <div class="preview__video">
+        @if (videoUrl()) {
+          <figure class="preview__media">
+            <video
+              [src]="videoUrl()"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="90-second video introduction"
+            ></video>
+            <figcaption>Watch: 90-sec intro</figcaption>
+          </figure>
+        }
+        @if (qr(); as code) {
+          <figure class="preview__media">
+            <svg
+              class="preview__qr"
+              [attr.viewBox]="'0 0 ' + code.size + ' ' + code.size"
+              shape-rendering="crispEdges"
+              role="img"
+              aria-label="QR code for the video introduction"
+            >
+              <rect width="100%" height="100%" fill="#fff" />
+              <path [attr.d]="code.path" />
+            </svg>
+            <figcaption>Scan: 90-sec intro</figcaption>
+          </figure>
+        }
+      </div>
+    }
+  </header>
+
+  <div class="preview__body">
+    @for (section of sections(); track section.title) {
+      <section class="preview__section">
+        <h3>{{ section.title }}</h3>
+        @switch (section.kind) {
+          @case ('prefs') {
+            @if (section.rows.length) {
+              <dl class="preview__prefs">
+                @for (row of section.rows; track row.label) {
+                  <div>
+                    <dt>{{ row.label }}:</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <p class="preview__empty">{{ section.empty }}</p>
+            }
+          }
+          @case ('text') {
+            @if (section.text) {
+              <p class="preview__text">{{ section.text }}</p>
+            } @else {
+              <p class="preview__empty">{{ section.empty }}</p>
+            }
+          }
+          @case ('entries') {
+            @if (section.entries.length) {
+              <div class="preview__entries">
+                @for (entry of section.entries; track $index) {
+                  <div class="preview__entry">
+                    <div class="preview__entry-top">
+                      <p class="preview__entry-head">{{ entry.head }}</p>
+                      @if (entry.right) {
+                        <span>{{ entry.right }}</span>
+                      }
+                    </div>
+                    @if (entry.sub) {
+                      <p class="preview__entry-sub">{{ entry.sub }}</p>
+                    }
+                    @if (entry.desc) {
+                      <p class="preview__entry-desc">{{ entry.desc }}</p>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="preview__empty">{{ section.empty }}</p>
+            }
+          }
+          @case ('chips') {
+            @if (section.chips.length) {
+              <ul class="preview__chips">
+                @for (chip of section.chips; track chip) {
+                  <li>{{ chip }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="preview__empty">{{ section.empty }}</p>
+            }
+          }
+        }
+      </section>
+    }
+
+    @if (resume().showLogo) {
+      <p class="preview__logo">
+        Built with
+        <span>BlueRise</span>
+      </p>
+    }
+  </div>
+</article>
