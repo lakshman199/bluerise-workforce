@@ -65,3 +65,26 @@ can view photos in the Supabase dashboard under Storage.
 
 Set up once in the Supabase dashboard: Storage, New bucket, name `resume-photos`, Public
 off.
+
+## Staff
+
+BlueRise staff see every saved resume at `/staff/resumes` (a **Staff** link appears in
+the header). Staff are accounts whose Supabase `app_metadata.role` is `staff`. Only the
+project can set `app_metadata` (dashboard SQL or the secret key); a person cannot make
+themselves staff, unlike `user_metadata`, which they can edit.
+
+The API checks the role on every staff request (`SupabaseAuthGuard`, then `StaffGuard`)
+and logs each resume a staff member opens, by IDs only. The website reads the role only
+to show or hide the link and the pages.
+
+To make an existing account staff, run this in the Supabase SQL editor with the real
+email address, then log out and back in on the website:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "staff"}'::jsonb
+where email = 'person@example.com';
+```
+
+To remove staff access, run the same statement with `raw_app_meta_data - 'role'`
+instead.

@@ -41,6 +41,18 @@
         </nav>
 
         <div class="header__actions">
+          @if (isStaff()) {
+            <a
+              class="account-link account-link--staff"
+              routerLink="/staff/resumes"
+              routerLinkActive="account-link--active"
+              ariaCurrentWhenActive="page"
+              aria-label="Staff: saved resumes"
+              (click)="closeMenu()"
+            >
+              Staff
+            </a>
+          }
           @if (signedIn()) {
             <a
               class="account-link"

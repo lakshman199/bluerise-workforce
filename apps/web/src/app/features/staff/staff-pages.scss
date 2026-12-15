@@ -1,0 +1,123 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.staff {
+  padding: var(--br-space-8) 0 var(--br-space-12);
+  background: var(--br-color-page);
+}
+
+.staff__header {
+  margin-bottom: var(--br-space-6);
+
+  h1 {
+    margin: 0;
+    font-size: var(--br-text-3xl);
+  }
+}
+
+.staff__header--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--br-space-4);
+}
+
+.staff__eyebrow {
+  margin: 0 0 var(--br-space-1);
+  font-size: var(--br-text-xs);
+  font-weight: var(--br-weight-semibold);
+  letter-spacing: var(--br-tracking-wide);
+  text-transform: uppercase;
+  color: var(--br-color-text-muted);
+}
+
+.staff__lead {
+  margin: var(--br-space-2) 0 0;
+  color: var(--br-color-text-muted);
+}
+
+.staff__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--br-space-4);
+  margin-bottom: var(--br-space-4);
+
+  .br-field {
+    margin: 0;
+  }
+}
+
+.staff__search-text {
+  flex: 1 1 18rem;
+}
+
+.staff__count {
+  margin: 0 0 var(--br-space-3);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.staff__name {
+  font-weight: var(--br-weight-semibold);
+}
+
+.staff__muted {
+  display: block;
+  font-size: var(--br-text-xs);
+  color: var(--br-color-text-muted);
+}
+
+.staff__nowrap {
+  white-space: nowrap;
+}
+
+.staff__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--br-space-5);
+}
+
+.staff__empty {
+  padding: var(--br-space-8);
+  border: 1px dashed var(--br-color-border);
+  border-radius: var(--br-radius-lg);
+  text-align: center;
+  color: var(--br-color-text-muted);
+}
+
+.staff__back {
+  margin: 0 0 var(--br-space-4);
+}
+
+.staff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+}
+
+.staff__resume {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+// Print only the resume itself.
+@media print {
+  .staff {
+    padding: 0;
+    background: none;
+  }
+
+  .staff__back,
+  .staff__header {
+    display: none;
+  }
+
+  .staff__resume {
+    max-width: none;
+  }
+}

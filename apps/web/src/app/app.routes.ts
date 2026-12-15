@@ -1,6 +1,6 @@
 import { type Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, staffGuard } from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -286,6 +286,34 @@ export const routes: Routes = [
       seo: {
         title: 'My account',
         description: 'Manage your BlueRise account details.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'staff/resumes',
+    canActivate: [staffGuard],
+    loadComponent: () =>
+      import('./features/staff/staff-resumes-page').then((m) => m.StaffResumesPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Saved resumes (staff)',
+        description: 'BlueRise staff: saved job seeker resumes.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'staff/resumes/:id',
+    canActivate: [staffGuard],
+    loadComponent: () =>
+      import('./features/staff/staff-resume-page').then((m) => m.StaffResumePage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Resume (staff)',
+        description: 'BlueRise staff: one saved job seeker resume.',
         noIndex: true,
       },
     },

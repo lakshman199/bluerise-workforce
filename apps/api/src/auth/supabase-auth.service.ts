@@ -11,6 +11,11 @@ import { AppConfigService } from '../config/app-config.service';
 export interface AuthUser {
   id: string;
   email: string | null;
+  /**
+   * From Supabase `app_metadata.role`, e.g. 'staff'. Only the project (dashboard, SQL or
+   * secret key) can set app_metadata; a person cannot change it about themselves.
+   */
+  role: string | null;
 }
 
 const CHECK_TIMEOUT_MS = 5_000;
@@ -69,13 +74,18 @@ export class SupabaseAuthService {
       );
     }
 
-    const body = (await response.json()) as { id?: unknown; email?: unknown };
+    const body = (await response.json()) as {
+      id?: unknown;
+      email?: unknown;
+      app_metadata?: { role?: unknown } | null;
+    };
     if (typeof body.id !== 'string' || !body.id) {
       throw new UnauthorizedException('Your session has expired. Please log in again.');
     }
     const user: AuthUser = {
       id: body.id,
       email: typeof body.email === 'string' ? body.email : null,
+      role: typeof body.app_metadata?.role === 'string' ? body.app_metadata.role : null,
     };
     this.remember(token, user);
     return user;

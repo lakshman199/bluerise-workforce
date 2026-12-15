@@ -19,12 +19,15 @@ const STUB_ROUTES = [
   { path: 'contact', children: [] },
   { path: 'cost-calculator', children: [] },
   { path: 'design-system', children: [] },
+  { path: 'staff/resumes', children: [] },
 ];
 
 const profileState = signal<AccountProfile | null>(null);
+const staffState = signal(false);
 const authStub = {
   profile: profileState.asReadonly(),
   isSignedIn: computed(() => profileState() !== null),
+  isStaff: staffState.asReadonly(),
 };
 
 async function renderAt(path: string) {
@@ -236,5 +239,20 @@ describe('SiteHeader profile button', () => {
     const link = (fixture.nativeElement as HTMLElement).querySelector('.account-link');
     expect(link?.getAttribute('href')).toBe('/account');
     expect(link?.querySelector('.account-link__avatar')?.textContent?.trim()).toBe('AL');
+  });
+
+  it('shows the Staff link only to staff', async () => {
+    const staffLink = (fixture: { nativeElement: unknown }) =>
+      (fixture.nativeElement as HTMLElement).querySelector('a[href="/staff/resumes"]');
+
+    staffState.set(false);
+    expect(staffLink(await renderAt('/'))).toBeNull();
+
+    TestBed.resetTestingModule();
+    staffState.set(true);
+    const link = staffLink(await renderAt('/'));
+    expect(link?.textContent?.trim()).toBe('Staff');
+    expect(link?.getAttribute('aria-label')).toBe('Staff: saved resumes');
+    staffState.set(false);
   });
 });

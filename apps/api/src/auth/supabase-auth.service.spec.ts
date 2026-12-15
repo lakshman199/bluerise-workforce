@@ -47,6 +47,7 @@ describe('SupabaseAuthService', () => {
     await expect(makeService().verify('token-1')).resolves.toEqual({
       id: 'user-1',
       email: 'a@example.com',
+      role: null,
     });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://example-project.supabase.co/auth/v1/user');
@@ -54,6 +55,19 @@ describe('SupabaseAuthService', () => {
       apikey: 'sb_publishable_test',
       Authorization: 'Bearer token-1',
     });
+  });
+
+  it('reads the staff role from app_metadata, never from user_metadata', async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer(200, { id: 'user-1', app_metadata: { role: 'staff' } }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      answer(200, { id: 'user-2', user_metadata: { role: 'staff' } }),
+    );
+    const service = makeService();
+
+    expect((await service.verify('token-1')).role).toBe('staff');
+    expect((await service.verify('token-2')).role).toBeNull();
   });
 
   it('asks only once for the same token within a minute', async () => {
