@@ -17,27 +17,40 @@ function fakeAuth(signedIn: boolean) {
   };
 }
 
-function fakeSavedResumes(saved: SavedResume | null = null) {
+function fakeSavedResumes(saved: SavedResume | null = null, photo: Blob | null = null) {
   return {
     load: vi.fn(() => Promise.resolve(saved)),
     save: vi.fn((resume: object) =>
       Promise.resolve({
         resume: resume as Record<string, unknown>,
         updatedAt: '2026-12-15T18:30:00.000Z',
+        hasPhoto: saved?.hasPhoto ?? false,
       }),
     ),
     remove: vi.fn(() => Promise.resolve()),
+    savePhoto: vi.fn((_photo: Blob) => Promise.resolve()),
+    loadPhoto: vi.fn(() => Promise.resolve(photo)),
+    removePhoto: vi.fn(() => Promise.resolve()),
   };
 }
+
+/** A tiny saved JPEG, as the API would send it back. */
+const SAVED_JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], {
+  type: 'image/jpeg',
+});
 
 describe('ResumeBuilderPage', () => {
   let fixture: ComponentFixture<ResumeBuilderPage>;
   let root: HTMLElement;
   let savedResumes: ReturnType<typeof fakeSavedResumes>;
 
-  async function setUp(signedIn = false, saved: SavedResume | null = null) {
+  async function setUp(
+    signedIn = false,
+    saved: SavedResume | null = null,
+    photo: Blob | null = null,
+  ) {
     TestBed.resetTestingModule();
-    savedResumes = fakeSavedResumes(saved);
+    savedResumes = fakeSavedResumes(saved, photo);
     TestBed.configureTestingModule({
       imports: [ResumeBuilderPage],
       providers: [
@@ -478,6 +491,7 @@ describe('ResumeBuilderPage', () => {
       await setUp(true, {
         resume: { first: 'Maria', category: 'My own category', positionType: 'Baker' },
         updatedAt: '2026-12-14T09:00:00.000Z',
+        hasPhoto: false,
       });
 
       expect(savedResumes.load).toHaveBeenCalledTimes(1);
@@ -519,6 +533,7 @@ describe('ResumeBuilderPage', () => {
       await setUp(true, {
         resume: { first: 'Maria' },
         updatedAt: '2026-12-14T09:00:00.000Z',
+        hasPhoto: false,
       });
       const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
 
@@ -532,6 +547,82 @@ describe('ResumeBuilderPage', () => {
       expect(savedResumes.remove).toHaveBeenCalledTimes(1);
       expect(status()).toContain('Your saved resume was deleted.');
       expect(button('Delete saved resume')).toBeUndefined();
+    });
+
+    const savedWithPhoto: SavedResume = {
+      resume: { first: 'Maria' },
+      updatedAt: '2026-12-14T09:00:00.000Z',
+      hasPhoto: true,
+    };
+    const photoImg = () =>
+      preview().querySelector<HTMLImageElement>('img[alt="Profile photo"]');
+
+    it('loads the saved photo and does not upload it again', async () => {
+      await setUp(true, savedWithPhoto, SAVED_JPEG);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(photoImg()?.src).toMatch(/^data:image\/jpeg;base64,/);
+      });
+      expect(status()).not.toContain('unsaved');
+
+      await click('Save resume');
+      await fixture.whenStable();
+      expect(savedResumes.savePhoto).not.toHaveBeenCalled();
+      expect(savedResumes.removePhoto).not.toHaveBeenCalled();
+    });
+
+    it('uploads a new photo after the written details', async () => {
+      await setUp(true);
+      await openSection('Digital Profile');
+      const png = new File([new Uint8Array([137, 80, 78, 71])], 'me.png', {
+        type: 'image/png',
+      });
+      await upload('input[accept="image/jpeg,image/png"]', png);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(photoImg()).not.toBeNull();
+      });
+      await click('Cancel');
+
+      await click('Save resume');
+      await vi.waitFor(() => expect(savedResumes.savePhoto).toHaveBeenCalledTimes(1));
+      const sent = savedResumes.savePhoto.mock.calls[0]![0];
+      expect(sent.type).toBe('image/png');
+      expect(sent.size).toBe(4);
+      expect(savedResumes.save.mock.invocationCallOrder[0]).toBeLessThan(
+        savedResumes.savePhoto.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it('deletes the saved photo when it was removed before saving', async () => {
+      await setUp(true, savedWithPhoto, SAVED_JPEG);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(photoImg()).not.toBeNull();
+      });
+      await openSection('Digital Profile');
+      await click('Remove photo');
+      expect(status()).toContain('You have unsaved changes.');
+
+      await click('Save resume');
+      await vi.waitFor(() => expect(savedResumes.removePhoto).toHaveBeenCalledTimes(1));
+    });
+
+    it('says so when the photo cannot be saved', async () => {
+      await setUp(true, savedWithPhoto, SAVED_JPEG);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(photoImg()).not.toBeNull();
+      });
+      savedResumes.removePhoto.mockRejectedValueOnce(new Error('offline'));
+      await openSection('Digital Profile');
+      await click('Remove photo');
+
+      await click('Save resume');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(status()).toContain('Your resume was saved, but the photo could not be.');
+      });
     });
   });
 });

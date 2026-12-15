@@ -21,6 +21,9 @@ import {
   RESUME_LOAD_FAILED,
   RESUME_MEDIA_NOT_SAVED,
   RESUME_NOT_SAVED_YET,
+  RESUME_PHOTO_LOAD_FAILED,
+  RESUME_PHOTO_SAVE_FAILED,
+  RESUME_SAVED_PHOTO_NOTE,
   RESUME_SAVE_FAILED,
   RESUME_SIGNED_OUT_NOTE,
   RESUME_UNSAVED_CHANGES,
@@ -85,8 +88,8 @@ type SaveState = 'idle' | 'loading' | 'saving' | 'deleting';
 
 /**
  * Job seeker resume builder: the form on the left, the live BlueRise resume on the right.
- * A logged-in job seeker can save the written details to their account (one resume per
- * person); the photo and video stay in the browser tab.
+ * A logged-in job seeker can save the written details and the photo to their account (one
+ * resume per person); a video file stays in the browser tab.
  */
 @Component({
   selector: 'br-resume-builder-page',
@@ -195,10 +198,14 @@ export class ResumeBuilderPage {
   protected readonly savedAt = signal('');
   /** The resume as last saved or loaded, to tell whether there are unsaved changes. */
   private readonly savedJson = signal<string | null>(null);
+  /** The photo as last saved or loaded ('' for none). */
+  private readonly savedPhoto = signal('');
   protected readonly saveMessage = signal('');
   protected readonly saveError = signal(false);
   protected readonly unsaved = computed(
-    () => this.savedJson() !== JSON.stringify(this.resume()),
+    () =>
+      this.savedJson() !== JSON.stringify(this.resume()) ||
+      this.savedPhoto() !== this.photo(),
   );
 
   /** The line under the title: an error or news first, otherwise where saving stands. */
@@ -230,6 +237,7 @@ export class ResumeBuilderPage {
         if (saved) {
           this.applyResume(saved.resume);
           this.markSaved(saved.updatedAt);
+          if (saved.hasPhoto) await this.restorePhoto();
         }
       } catch (error) {
         this.problem(`${RESUME_LOAD_FAILED} ${toApiError(error).message}`);
@@ -243,15 +251,42 @@ export class ResumeBuilderPage {
     }
   }
 
+  private async restorePhoto(): Promise<void> {
+    try {
+      const blob = await this.savedResumes.loadPhoto();
+      if (!blob) return;
+      const url = await blobToDataUrl(blob);
+      this.photoOriginal.set(url);
+      this.photo.set(url);
+      this.photoCrop.set(NO_CROP);
+      this.photoNote.set(RESUME_SAVED_PHOTO_NOTE);
+      this.photoError.set(false);
+      this.savedPhoto.set(url);
+    } catch (error) {
+      this.problem(`${RESUME_PHOTO_LOAD_FAILED} ${toApiError(error).message}`);
+    }
+  }
+
+  /** Saves the written details, then the photo if it changed (added, replaced or removed). */
   protected async saveResume(): Promise<void> {
     if (this.saveState() !== 'idle') return;
     this.saveState.set('saving');
     const resume = this.resume();
+    const photo = this.photo();
     try {
       const saved = await this.savedResumes.save(resume);
       this.savedJson.set(JSON.stringify(resume));
       this.savedAt.set(saved.updatedAt);
       this.notice('');
+      if (photo !== this.savedPhoto()) {
+        try {
+          if (photo) await this.savedResumes.savePhoto(dataUrlToBlob(photo));
+          else if (saved.hasPhoto) await this.savedResumes.removePhoto();
+          this.savedPhoto.set(photo);
+        } catch (error) {
+          this.problem(`${RESUME_PHOTO_SAVE_FAILED} ${toApiError(error).message}`);
+        }
+      }
     } catch (error) {
       this.problem(`${RESUME_SAVE_FAILED} ${toApiError(error).message}`);
     } finally {
@@ -265,6 +300,7 @@ export class ResumeBuilderPage {
     try {
       await this.savedResumes.remove();
       this.savedJson.set(null);
+      this.savedPhoto.set('');
       this.savedAt.set('');
       this.notice(RESUME_DELETED);
     } catch (error) {
@@ -654,6 +690,23 @@ function takeDraft(): unknown {
   } catch {
     return null;
   }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the photo.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** The photo on screen is a data URL; the API wants the image file itself. */
+function dataUrlToBlob(url: string): Blob {
+  const [head = '', base64 = ''] = url.split(',');
+  const type = /^data:([^;]+);base64$/.exec(head)?.[1] ?? 'image/jpeg';
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type });
 }
 
 function formatTime(iso: string): string {

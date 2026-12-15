@@ -39,6 +39,8 @@ export interface AuthConfig {
   /** Both null when Supabase Auth is not configured, which switches saved resumes off. */
   supabaseUrl: string | null;
   supabasePublishableKey: string | null;
+  /** Secret. Null when not configured, which switches saving photos off. */
+  supabaseSecretKey: string | null;
 }
 
 export interface Configuration {
@@ -66,6 +68,7 @@ export function buildConfiguration(env: ValidatedEnvironment): Configuration {
     auth: {
       supabaseUrl: env.SUPABASE_URL ?? null,
       supabasePublishableKey: env.SUPABASE_PUBLISHABLE_KEY ?? null,
+      supabaseSecretKey: env.SUPABASE_SECRET_KEY ?? null,
     },
     app: {
       environment: env.APP_ENV,

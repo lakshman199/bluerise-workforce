@@ -1,7 +1,11 @@
 /** Resume builder page copy. Form labels and options live in resume-builder-data.ts. */
 
 export const RESUME_MEDIA_NOT_SAVED =
-  'Your photo and video are not saved yet: they stay in this browser tab only.';
+  'Your video file is not saved yet: it stays in this browser tab only. A video link is saved.';
+export const RESUME_PHOTO_SAVE_FAILED =
+  'Your resume was saved, but the photo could not be.';
+export const RESUME_PHOTO_LOAD_FAILED = 'Your saved photo could not be loaded.';
+export const RESUME_SAVED_PHOTO_NOTE = 'Your saved photo';
 export const RESUME_SIGNED_OUT_NOTE = 'Log in to save your resume to your account.';
 export const RESUME_NOT_SAVED_YET =
   'Not saved yet. Press Save resume to keep it in your account.';

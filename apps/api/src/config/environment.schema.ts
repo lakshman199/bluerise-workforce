@@ -56,6 +56,12 @@ export const environmentSchema = z
       .string()
       .optional()
       .transform((value) => (value?.trim() ? value.trim() : undefined)),
+    // Optional and SECRET: lets the API write resume photos to Supabase Storage. Never
+    // log it or send it to the browser. Without it, saving photos answers 503.
+    SUPABASE_SECRET_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
   })
   .superRefine((value, ctx) => {
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in
