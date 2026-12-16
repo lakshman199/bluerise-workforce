@@ -31,6 +31,11 @@ export class AuthService {
   readonly user = computed(() => this.sessionState()?.user ?? null);
   readonly isSignedIn = computed(() => this.user() !== null);
   readonly profile = computed(() => profileFrom(this.user()));
+  /**
+   * BlueRise staff (Supabase `app_metadata.role` is 'staff'). Only shows or hides staff
+   * links; the API checks the role again on every staff request.
+   */
+  readonly isStaff = computed(() => this.user()?.app_metadata?.['role'] === 'staff');
 
   private readonly initialised: Promise<void>;
 

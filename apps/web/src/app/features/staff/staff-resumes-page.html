@@ -1,0 +1,135 @@
+<section class="staff">
+  <div class="br-container br-container--wide">
+    <header class="staff__header">
+      <p class="staff__eyebrow">Staff only</p>
+      <h1>Saved resumes</h1>
+      <p class="staff__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+    </header>
+
+    <form class="staff__search" role="search" (submit)="onSearch($event)">
+      <div class="br-field staff__search-text">
+        <label class="br-label" for="staff-q">Search</label>
+        <input
+          id="staff-q"
+          name="q"
+          class="br-input"
+          type="search"
+          maxlength="100"
+          placeholder="Name, email, title or position"
+        />
+      </div>
+      <div class="br-field">
+        <label class="br-label" for="staff-category">Job category</label>
+        <select id="staff-category" name="category" class="br-select">
+          <option value="">All categories</option>
+          @for (group of categoryGroups; track group.label) {
+            <optgroup [label]="group.label">
+              @for (option of group.options; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+      <button type="submit" class="br-button br-button--primary" [disabled]="loading()">
+        Search
+      </button>
+    </form>
+
+    <p class="staff__count" role="status">
+      @if (loading() && !items().length) {
+        Loading resumes…
+      } @else if (!error()) {
+        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes' }}{{ searched() ? ' match' : '' }}
+      }
+    </p>
+
+    @if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (items().length) {
+      <div class="br-table-wrap">
+        <table class="br-table">
+          <caption class="br-sr-only">Saved resumes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Looking for</th>
+              <th scope="col">Contact</th>
+              <th scope="col">Video</th>
+              <th scope="col">Photo</th>
+              <th scope="col">Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td>
+                  <a class="staff__name" [routerLink]="['/staff/resumes', item.id]">
+                    {{ item.name || 'No name given' }}
+                  </a>
+                  @if (item.title) {
+                    <span class="staff__muted">{{ item.title }}</span>
+                  }
+                </td>
+                <td>
+                  {{ item.positionType || '—' }}
+                  @if (item.category) {
+                    <span class="staff__muted">{{ item.category }}</span>
+                  }
+                </td>
+                <td>
+                  @if (item.email) {
+                    <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                  }
+                  @if (item.phone) {
+                    <span class="staff__muted">{{ item.phone }}</span>
+                  }
+                  @if (!item.email && !item.phone) {
+                    —
+                  }
+                </td>
+                <td>
+                  @if (videoLink(item.videoLink); as link) {
+                    <a [href]="link" target="_blank" rel="noopener noreferrer">
+                      Watch
+                      <span class="br-sr-only">video of {{ item.name }} (opens in a new tab)</span>
+                    </a>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  @if (item.hasPhoto) {
+                    <span class="br-badge br-badge--success">Yes</span>
+                  } @else {
+                    <span class="br-badge br-badge--neutral">No</span>
+                  }
+                </td>
+                <td class="staff__nowrap">{{ formatDate(item.updatedAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (items().length < total()) {
+        <div class="staff__more">
+          <button
+            type="button"
+            class="br-button br-button--secondary"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            {{ loading() ? 'Loading…' : 'Load more' }}
+          </button>
+        </div>
+      }
+    } @else if (!loading() && !error()) {
+      <p class="staff__empty">
+        {{ searched() ? 'No saved resumes match this search.' : 'No saved resumes yet.' }}
+      </p>
+    }
+  </div>
+</section>

@@ -1,0 +1,50 @@
+<section class="staff">
+  <div class="br-container br-container--wide">
+    <p class="staff__back">
+      <a routerLink="/staff/resumes">← All saved resumes</a>
+    </p>
+
+    @if (loading()) {
+      <p role="status">Loading resume…</p>
+    } @else if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    } @else if (resume(); as r) {
+      <header class="staff__header staff__header--row">
+        <div>
+          <p class="staff__eyebrow">Staff only</p>
+          <h1>{{ name() || 'No name given' }}</h1>
+          <p class="staff__lead">Last saved {{ formatDate(updatedAt(), true) }}</p>
+        </div>
+        <div class="staff__actions">
+          @if (r.email) {
+            <a class="br-button br-button--secondary br-button--sm" [href]="'mailto:' + r.email">
+              Email
+            </a>
+          }
+          @if (videoLink(); as link) {
+            <a
+              class="br-button br-button--secondary br-button--sm"
+              [href]="link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch video
+              <span class="br-sr-only">(opens in a new tab)</span>
+            </a>
+          }
+          <button
+            type="button"
+            class="br-button br-button--primary br-button--sm"
+            (click)="print()"
+          >
+            Print or save as PDF
+          </button>
+        </div>
+      </header>
+
+      <div class="staff__resume">
+        <br-resume-preview [resume]="r" [photo]="photo()" />
+      </div>
+    }
+  </div>
+</section>
