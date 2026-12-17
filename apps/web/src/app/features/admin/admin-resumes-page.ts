@@ -23,6 +23,8 @@ import { formatDate, safeVideoLink } from './admin-links';
 import { UsStateMap } from './us-state-map';
 
 const PAGE_SIZE = 25;
+/** The id of the line above the list; picking a state scrolls there. */
+const RESULTS_ANCHOR = 'admin-results';
 
 /** "New Jersey", "Outside the US" or "No state given" for the filter line. */
 function stateLabel(code: string): string {
@@ -64,6 +66,8 @@ export class AdminResumesPage {
   protected readonly stateName = computed(() => stateLabel(this.state()));
   protected readonly counts = signal<AdminStateCounts | null>(null);
   protected readonly countsError = signal('');
+  /** The job category the map's numbers are for ('' for all). */
+  protected readonly countsCategory = signal('');
   protected readonly countByState = computed(() =>
     Object.fromEntries((this.counts()?.states ?? []).map((s) => [s.state, s.count])),
   );
@@ -86,13 +90,13 @@ export class AdminResumesPage {
     this.go({ map: this.showMap() ? null : '1' });
   }
 
+  /** Picking the shown state again shows all states. Either way the page moves to the list. */
   protected pickState(code: string): void {
-    this.go({ state: code === this.state() ? null : code });
-    if (code !== this.state()) this.scrollToResults();
+    this.go({ state: code === this.state() ? null : code }, RESULTS_ANCHOR);
   }
 
   protected clearState(): void {
-    this.go({ state: null });
+    this.go({ state: null }, RESULTS_ANCHOR);
   }
 
   protected onSearch(event: Event): void {
@@ -104,32 +108,37 @@ export class AdminResumesPage {
     };
     this.searched.set(!!(this.search.q || this.search.category));
     void this.load(false);
+    // The map's numbers follow the chosen job category.
+    if (this.showMap()) void this.loadCounts();
+  }
+
+  /** A new job category applies straight away, without pressing Search. */
+  protected onCategory(event: Event): void {
+    (event.target as HTMLSelectElement).form?.requestSubmit();
   }
 
   protected loadMore(): void {
     void this.load(true);
   }
 
-  private go(queryParams: Record<string, string | null>): void {
+  /**
+   * Changes the address (so Back works). With an anchor, the router scrolls to it after the
+   * change; without one it goes to the top, as for any new page.
+   */
+  private go(queryParams: Record<string, string | null>, fragment?: string): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
       queryParamsHandling: 'merge',
+      fragment,
     });
-  }
-
-  private scrollToResults(): void {
-    const results = document.getElementById('admin-results');
-    if (!results) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    // The status line under the map announces the new count to screen readers.
-    setTimeout(() => results.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth' }));
   }
 
   private async loadCounts(): Promise<void> {
     this.countsError.set('');
     try {
-      this.counts.set(await this.adminResumes.stateCounts());
+      this.counts.set(await this.adminResumes.stateCounts(this.search.category));
+      this.countsCategory.set(this.search.category);
     } catch (error) {
       this.countsError.set(`The map could not be loaded. ${toApiError(error).message}`);
     }

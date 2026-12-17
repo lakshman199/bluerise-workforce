@@ -160,6 +160,9 @@
   margin: 0 0 var(--br-space-2);
 }
 
-#admin-results {
-  scroll-margin-top: 6rem;
+// Invisible scroll target, moved up so the sticky header does not cover the list.
+.admin__anchor {
+  position: relative;
+  top: -6rem;
+  height: 0;
 }

@@ -144,6 +144,13 @@ describe('/api/v1/admin/resumes', () => {
       .set(ADMIN)
       .expect(200);
     expect(response.body).toEqual({ data: counts });
+    expect(adminResumes.stateCounts).toHaveBeenLastCalledWith(undefined);
+
+    await request(server)
+      .get('/api/v1/admin/resumes/states?category=Warehouse%20%26%20Logistics')
+      .set(ADMIN)
+      .expect(200);
+    expect(adminResumes.stateCounts).toHaveBeenLastCalledWith('Warehouse & Logistics');
   });
 
   it('rejects a page size over the limit', async () => {

@@ -148,6 +148,18 @@ describe('AdminResumesService persistence', () => {
     expect(counts.states.map((s) => s.count)).toEqual(sorted.map((s) => s.count));
   });
 
+  it('counts per state within one job category', async () => {
+    const all = await service.stateCounts();
+    const food = await service.stateCounts('Restaurant & Food Service');
+    const tx = (c: typeof all) => c.states.find((s) => s.state === 'TX')?.count ?? 0;
+    // The Texas test person works in Warehouse & Logistics, so is not counted for food.
+    expect(tx(food)).toBeLessThan(tx(all));
+    expect(food.total).toBeLessThan(all.total);
+    expect(food.states.find((s) => s.state === 'NJ')?.count ?? 0).toBeGreaterThanOrEqual(
+      1,
+    );
+  });
+
   it('narrows by category and pages through results', async () => {
     const warehouse = await service.list({ q: tag, category: 'Warehouse & Logistics' });
     expect(warehouse.total).toBe(2);

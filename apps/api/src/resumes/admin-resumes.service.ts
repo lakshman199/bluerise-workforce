@@ -58,14 +58,15 @@ export class AdminResumesService {
     return { items: rows.map(toSummary), total };
   }
 
-  /** How many saved resumes there are per state, for the admin map. */
-  async stateCounts(): Promise<AdminStateCounts> {
-    const raw = await this.rows
+  /** How many saved resumes there are per state (optionally in one job category), for the map. */
+  async stateCounts(category?: string): Promise<AdminStateCounts> {
+    const qb = this.rows
       .createQueryBuilder('r')
       .select('r.state', 'state')
       .addSelect('COUNT(*)::int', 'count')
-      .groupBy('r.state')
-      .getRawMany<{ state: string | null; count: number }>();
+      .groupBy('r.state');
+    if (category) qb.where('r.category = :category', { category });
+    const raw = await qb.getRawMany<{ state: string | null; count: number }>();
     const counts: AdminStateCounts = { states: [], outsideUs: 0, noState: 0, total: 0 };
     for (const { state, count } of raw) {
       const n = Number(count);

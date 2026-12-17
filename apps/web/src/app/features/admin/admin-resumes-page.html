@@ -39,8 +39,9 @@
             <p class="br-alert br-alert--danger" role="alert">{{ countsError() }}</p>
           } @else if (counts(); as c) {
             <p class="admin__map-lead">
-              {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes' }}. Click a state to see
-              its resumes below.
+              {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes'
+              }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}. Click a state to see its
+              resumes below.
             </p>
             <br-us-state-map
               [counts]="countByState()"
@@ -70,7 +71,7 @@
       </div>
       <div class="br-field">
         <label class="br-label" for="admin-category">Job category</label>
-        <select id="admin-category" name="category" class="br-select">
+        <select id="admin-category" name="category" class="br-select" (change)="onCategory($event)">
           <option value="">All categories</option>
           @for (group of categoryGroups; track group.label) {
             <optgroup [label]="group.label">
@@ -86,6 +87,9 @@
       </button>
     </form>
 
+    <!-- Picking a state scrolls here; it sits above the list to clear the sticky header. -->
+    <div class="admin__anchor" id="admin-results" aria-hidden="true"></div>
+
     @if (state()) {
       <p class="admin__filter">
         Showing resumes from
@@ -100,7 +104,7 @@
       </p>
     }
 
-    <p class="admin__count" id="admin-results" role="status">
+    <p class="admin__count" role="status">
       @if (loading() && !items().length) {
         Loading resumes…
       } @else if (!error()) {

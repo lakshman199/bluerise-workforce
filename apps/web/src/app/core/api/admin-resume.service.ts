@@ -40,11 +40,15 @@ export class AdminResumeService {
     return response.data;
   }
 
-  /** How many saved resumes there are per state, for the map. */
-  async stateCounts(): Promise<AdminStateCounts> {
+  /** How many saved resumes there are per state (in one category, if given), for the map. */
+  async stateCounts(category = ''): Promise<AdminStateCounts> {
     const headers = await this.headers();
+    const params = category ? new HttpParams().set('category', category) : undefined;
     const response = await firstValueFrom(
-      this.http.get<ApiResponse<AdminStateCounts>>(`${this.url}/states`, { headers }),
+      this.http.get<ApiResponse<AdminStateCounts>>(`${this.url}/states`, {
+        headers,
+        params,
+      }),
     );
     return response.data;
   }

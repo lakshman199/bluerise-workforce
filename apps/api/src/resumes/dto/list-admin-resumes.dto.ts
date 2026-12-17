@@ -62,3 +62,12 @@ export class ListAdminResumesDto {
   @Max(100_000)
   offset?: number;
 }
+
+export class AdminStateCountsDto {
+  @ApiPropertyOptional({ description: 'Count only resumes in this exact job category.' })
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  category?: string;
+}

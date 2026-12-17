@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import type { AdminResumeSummary } from '@bluerise/shared-types';
 
 import { AdminResumeService } from '../../core/api/admin-resume.service';
@@ -92,6 +92,21 @@ describe('AdminResumesPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector('.admin__filter')?.textContent).toContain('New Jersey');
+    // The address ends with #admin-results, so the router scrolls down to the list.
+    expect(TestBed.inject(Router).url).toBe('/?map=1&state=NJ#admin-results');
+
+    // Picking a job category applies at once, to the list and to the map's numbers.
+    const category = root.querySelector<HTMLSelectElement>('#admin-category')!;
+    category.value = 'Warehouse & Logistics';
+    category.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(service.stateCounts).toHaveBeenLastCalledWith('Warehouse & Logistics');
+      expect(root.textContent).toContain('in Warehouse & Logistics');
+    });
+    expect(service.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ state: 'NJ', category: 'Warehouse & Logistics' }),
+    );
 
     [...root.querySelectorAll('button')]
       .find((b) => b.textContent?.includes('Show all states'))!

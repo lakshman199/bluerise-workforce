@@ -28,7 +28,7 @@ import type { Response } from 'express';
 import { AdminGuard } from '../auth/admin.guard';
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import type { AuthUser } from '../auth/supabase-auth.service';
-import { ListAdminResumesDto } from './dto/list-admin-resumes.dto';
+import { AdminStateCountsDto, ListAdminResumesDto } from './dto/list-admin-resumes.dto';
 import { AdminResumesService } from './admin-resumes.service';
 
 @ApiTags('Admin')
@@ -53,8 +53,8 @@ export class AdminResumesController {
   @ApiOkResponse({
     description: '{ states: [{ state, count }], outsideUs, noState, total }',
   })
-  stateCounts(): Promise<AdminStateCounts> {
-    return this.adminResumes.stateCounts();
+  stateCounts(@Query() query: AdminStateCountsDto): Promise<AdminStateCounts> {
+    return this.adminResumes.stateCounts(query.category);
   }
 
   @Get(':id')
