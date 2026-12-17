@@ -6,7 +6,7 @@ import { DataSource, In } from 'typeorm';
 
 import type { PhotoStorageService } from './photo-storage.service';
 import { SavedResumeRow } from './saved-resume.entity';
-import { StaffResumesService, escapeLike } from './staff-resumes.service';
+import { AdminResumesService, escapeLike } from './admin-resumes.service';
 
 /** Loads DATABASE_URL from the nearest .env, like the other persistence tests. */
 function loadEnvironment(): void {
@@ -30,9 +30,9 @@ function loadEnvironment(): void {
 }
 loadEnvironment();
 
-describe('StaffResumesService persistence', () => {
+describe('AdminResumesService persistence', () => {
   let dataSource: DataSource;
-  let service: StaffResumesService;
+  let service: AdminResumesService;
   const ids: string[] = [];
   const tag = `persist-${randomUUID().slice(0, 8)}`;
 
@@ -48,7 +48,7 @@ describe('StaffResumesService persistence', () => {
     });
     await dataSource.initialize();
     const repo = dataSource.getRepository(SavedResumeRow);
-    service = new StaffResumesService(repo, {} as PhotoStorageService);
+    service = new AdminResumesService(repo, {} as PhotoStorageService);
 
     const people = [
       {
@@ -130,7 +130,7 @@ describe('StaffResumesService persistence', () => {
   });
 
   it('opens one resume by ID', async () => {
-    const detail = await service.find(ids[1]!, 'staff-1');
+    const detail = await service.find(ids[1]!, 'admin-1');
     expect(detail.resume['first']).toBe('Daniel');
     expect(detail.hasPhoto).toBe(false);
   });

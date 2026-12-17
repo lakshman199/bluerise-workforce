@@ -1,16 +1,16 @@
-<section class="staff">
+<section class="admin">
   <div class="br-container br-container--wide">
-    <header class="staff__header">
-      <p class="staff__eyebrow">Staff only</p>
+    <header class="admin__header">
+      <p class="admin__eyebrow">Admin only</p>
       <h1>Saved resumes</h1>
-      <p class="staff__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+      <p class="admin__lead">Resumes job seekers saved in the resume builder, newest first.</p>
     </header>
 
-    <form class="staff__search" role="search" (submit)="onSearch($event)">
-      <div class="br-field staff__search-text">
-        <label class="br-label" for="staff-q">Search</label>
+    <form class="admin__search" role="search" (submit)="onSearch($event)">
+      <div class="br-field admin__search-text">
+        <label class="br-label" for="admin-q">Search</label>
         <input
-          id="staff-q"
+          id="admin-q"
           name="q"
           class="br-input"
           type="search"
@@ -19,8 +19,8 @@
         />
       </div>
       <div class="br-field">
-        <label class="br-label" for="staff-category">Job category</label>
-        <select id="staff-category" name="category" class="br-select">
+        <label class="br-label" for="admin-category">Job category</label>
+        <select id="admin-category" name="category" class="br-select">
           <option value="">All categories</option>
           @for (group of categoryGroups; track group.label) {
             <optgroup [label]="group.label">
@@ -36,7 +36,7 @@
       </button>
     </form>
 
-    <p class="staff__count" role="status">
+    <p class="admin__count" role="status">
       @if (loading() && !items().length) {
         Loading resumes…
       } @else if (!error()) {
@@ -66,17 +66,17 @@
             @for (item of items(); track item.id) {
               <tr>
                 <td>
-                  <a class="staff__name" [routerLink]="['/staff/resumes', item.id]">
+                  <a class="admin__name" [routerLink]="['/admin/resumes', item.id]">
                     {{ item.name || 'No name given' }}
                   </a>
                   @if (item.title) {
-                    <span class="staff__muted">{{ item.title }}</span>
+                    <span class="admin__muted">{{ item.title }}</span>
                   }
                 </td>
                 <td>
                   {{ item.positionType || '—' }}
                   @if (item.category) {
-                    <span class="staff__muted">{{ item.category }}</span>
+                    <span class="admin__muted">{{ item.category }}</span>
                   }
                 </td>
                 <td>
@@ -84,7 +84,7 @@
                     <a [href]="'mailto:' + item.email">{{ item.email }}</a>
                   }
                   @if (item.phone) {
-                    <span class="staff__muted">{{ item.phone }}</span>
+                    <span class="admin__muted">{{ item.phone }}</span>
                   }
                   @if (!item.email && !item.phone) {
                     —
@@ -107,7 +107,7 @@
                     <span class="br-badge br-badge--neutral">No</span>
                   }
                 </td>
-                <td class="staff__nowrap">{{ formatDate(item.updatedAt) }}</td>
+                <td class="admin__nowrap">{{ formatDate(item.updatedAt) }}</td>
               </tr>
             }
           </tbody>
@@ -115,7 +115,7 @@
       </div>
 
       @if (items().length < total()) {
-        <div class="staff__more">
+        <div class="admin__more">
           <button
             type="button"
             class="br-button br-button--secondary"
@@ -127,7 +127,7 @@
         </div>
       }
     } @else if (!loading() && !error()) {
-      <p class="staff__empty">
+      <p class="admin__empty">
         {{ searched() ? 'No saved resumes match this search.' : 'No saved resumes yet.' }}
       </p>
     }

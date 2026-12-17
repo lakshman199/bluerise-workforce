@@ -57,16 +57,16 @@ describe('SupabaseAuthService', () => {
     });
   });
 
-  it('reads the staff role from app_metadata, never from user_metadata', async () => {
+  it('reads the admin role from app_metadata, never from user_metadata', async () => {
     fetchMock.mockResolvedValueOnce(
-      answer(200, { id: 'user-1', app_metadata: { role: 'staff' } }),
+      answer(200, { id: 'user-1', app_metadata: { role: 'admin' } }),
     );
     fetchMock.mockResolvedValueOnce(
-      answer(200, { id: 'user-2', user_metadata: { role: 'staff' } }),
+      answer(200, { id: 'user-2', user_metadata: { role: 'admin' } }),
     );
     const service = makeService();
 
-    expect((await service.verify('token-1')).role).toBe('staff');
+    expect((await service.verify('token-1')).role).toBe('admin');
     expect((await service.verify('token-2')).role).toBeNull();
   });
 

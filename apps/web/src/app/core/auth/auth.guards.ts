@@ -13,15 +13,15 @@ export const authGuard: CanActivateFn = async (_route, state) => {
     : router.createUrlTree(['/log-in'], { queryParams: { returnUrl: state.url } });
 };
 
-/** Staff pages: signed-out visitors log in first; everyone who is not staff goes home. */
-export const staffGuard: CanActivateFn = async (_route, state) => {
+/** Admin pages: signed-out visitors log in first; everyone who is not an admin goes home. */
+export const adminGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.whenReady();
   if (!auth.isSignedIn()) {
     return router.createUrlTree(['/log-in'], { queryParams: { returnUrl: state.url } });
   }
-  return auth.isStaff() ? true : router.createUrlTree(['/']);
+  return auth.isAdmin() ? true : router.createUrlTree(['/']);
 };
 
 /** Sign-up and login pages make no sense once signed in, so they go to the home page. */

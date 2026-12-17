@@ -1,12 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { STAFF_RESUME_PAGE_MAX } from '@bluerise/shared-types';
+import { ADMIN_RESUME_PAGE_MAX } from '@bluerise/shared-types';
 import { Transform, Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() || undefined : value;
 
-export class ListStaffResumesDto {
+export class ListAdminResumesDto {
   @ApiPropertyOptional({
     description: 'Name, email, title, category or position contains this.',
   })
@@ -23,12 +23,12 @@ export class ListStaffResumesDto {
   @MaxLength(120)
   category?: string;
 
-  @ApiPropertyOptional({ default: 25, maximum: STAFF_RESUME_PAGE_MAX })
+  @ApiPropertyOptional({ default: 25, maximum: ADMIN_RESUME_PAGE_MAX })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(STAFF_RESUME_PAGE_MAX)
+  @Max(ADMIN_RESUME_PAGE_MAX)
   limit?: number;
 
   @ApiPropertyOptional({ default: 0 })

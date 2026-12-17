@@ -1,6 +1,6 @@
 import { type Routes } from '@angular/router';
 
-import { authGuard, guestGuard, staffGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, adminGuard } from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -290,30 +290,34 @@ export const routes: Routes = [
       },
     },
   },
+  // Admin pages. The older /staff/... addresses forward here.
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/resumes' },
+  { path: 'staff/resumes', pathMatch: 'full', redirectTo: 'admin/resumes' },
+  { path: 'staff/resumes/:id', redirectTo: 'admin/resumes/:id' },
   {
-    path: 'staff/resumes',
-    canActivate: [staffGuard],
+    path: 'admin/resumes',
+    canActivate: [adminGuard],
     loadComponent: () =>
-      import('./features/staff/staff-resumes-page').then((m) => m.StaffResumesPage),
+      import('./features/admin/admin-resumes-page').then((m) => m.AdminResumesPage),
     resolve: { seo: seoResolver },
     data: {
       seo: {
-        title: 'Saved resumes (staff)',
-        description: 'BlueRise staff: saved job seeker resumes.',
+        title: 'Saved resumes (admin)',
+        description: 'BlueRise admin: saved job seeker resumes.',
         noIndex: true,
       },
     },
   },
   {
-    path: 'staff/resumes/:id',
-    canActivate: [staffGuard],
+    path: 'admin/resumes/:id',
+    canActivate: [adminGuard],
     loadComponent: () =>
-      import('./features/staff/staff-resume-page').then((m) => m.StaffResumePage),
+      import('./features/admin/admin-resume-page').then((m) => m.AdminResumePage),
     resolve: { seo: seoResolver },
     data: {
       seo: {
-        title: 'Resume (staff)',
-        description: 'BlueRise staff: one saved job seeker resume.',
+        title: 'Resume (admin)',
+        description: 'BlueRise admin: one saved job seeker resume.',
         noIndex: true,
       },
     },

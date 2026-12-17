@@ -4,12 +4,12 @@
   display: block;
 }
 
-.staff {
+.admin {
   padding: var(--br-space-8) 0 var(--br-space-12);
   background: var(--br-color-page);
 }
 
-.staff__header {
+.admin__header {
   margin-bottom: var(--br-space-6);
 
   h1 {
@@ -18,7 +18,7 @@
   }
 }
 
-.staff__header--row {
+.admin__header--row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -26,7 +26,7 @@
   gap: var(--br-space-4);
 }
 
-.staff__eyebrow {
+.admin__eyebrow {
   margin: 0 0 var(--br-space-1);
   font-size: var(--br-text-xs);
   font-weight: var(--br-weight-semibold);
@@ -35,12 +35,12 @@
   color: var(--br-color-text-muted);
 }
 
-.staff__lead {
+.admin__lead {
   margin: var(--br-space-2) 0 0;
   color: var(--br-color-text-muted);
 }
 
-.staff__search {
+.admin__search {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -52,37 +52,37 @@
   }
 }
 
-.staff__search-text {
+.admin__search-text {
   flex: 1 1 18rem;
 }
 
-.staff__count {
+.admin__count {
   margin: 0 0 var(--br-space-3);
   font-size: var(--br-text-sm);
   color: var(--br-color-text-muted);
 }
 
-.staff__name {
+.admin__name {
   font-weight: var(--br-weight-semibold);
 }
 
-.staff__muted {
+.admin__muted {
   display: block;
   font-size: var(--br-text-xs);
   color: var(--br-color-text-muted);
 }
 
-.staff__nowrap {
+.admin__nowrap {
   white-space: nowrap;
 }
 
-.staff__more {
+.admin__more {
   display: flex;
   justify-content: center;
   margin-top: var(--br-space-5);
 }
 
-.staff__empty {
+.admin__empty {
   padding: var(--br-space-8);
   border: 1px dashed var(--br-color-border);
   border-radius: var(--br-radius-lg);
@@ -90,34 +90,34 @@
   color: var(--br-color-text-muted);
 }
 
-.staff__back {
+.admin__back {
   margin: 0 0 var(--br-space-4);
 }
 
-.staff__actions {
+.admin__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--br-space-2);
 }
 
-.staff__resume {
+.admin__resume {
   max-width: 52rem;
   margin: 0 auto;
 }
 
 // Print only the resume itself.
 @media print {
-  .staff {
+  .admin {
     padding: 0;
     background: none;
   }
 
-  .staff__back,
-  .staff__header {
+  .admin__back,
+  .admin__header {
     display: none;
   }
 
-  .staff__resume {
+  .admin__resume {
     max-width: none;
   }
 }

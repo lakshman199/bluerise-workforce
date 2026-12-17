@@ -1,4 +1,4 @@
-import { formatDate, safeVideoLink } from './staff-links';
+import { formatDate, safeVideoLink } from './admin-links';
 
 describe('safeVideoLink', () => {
   it('links web addresses and common video sites typed without https', () => {

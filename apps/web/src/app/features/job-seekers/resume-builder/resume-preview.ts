@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { makeQrCode } from './qr-code';
 import { dialCode } from '../../../core/phone/phone-countries';
-import { type Resume } from './resume-builder-data';
+import { type Resume, locationText } from './resume-builder-data';
 
 /** "+1 (201) 555-0148"; no code is added when the number already starts with "+". */
 function phoneWithCode(r: Resume): string {
@@ -73,7 +73,7 @@ export class ResumePreview {
   protected readonly contactLine = computed(() => {
     const r = this.resume();
     return (
-      join([r.location.trim(), phoneWithCode(r), r.email.trim()], '  ·  ') ||
+      join([locationText(r), phoneWithCode(r), r.email.trim()], '  ·  ') ||
       'City, State  ·  Phone  ·  Email'
     );
   });

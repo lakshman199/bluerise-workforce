@@ -41,16 +41,16 @@
         </nav>
 
         <div class="header__actions">
-          @if (isStaff()) {
+          @if (isAdmin()) {
             <a
-              class="account-link account-link--staff"
-              routerLink="/staff/resumes"
+              class="account-link account-link--admin"
+              routerLink="/admin"
               routerLinkActive="account-link--active"
               ariaCurrentWhenActive="page"
-              aria-label="Staff: saved resumes"
+              aria-label="Admin: saved resumes"
               (click)="closeMenu()"
             >
-              Staff
+              Admin
             </a>
           }
           @if (signedIn()) {

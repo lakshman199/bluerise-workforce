@@ -2,8 +2,8 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
   ApiResponse,
-  StaffResumeDetail,
-  StaffResumeList,
+  AdminResumeDetail,
+  AdminResumeList,
 } from '@bluerise/shared-types';
 import { firstValueFrom } from 'rxjs';
 
@@ -11,36 +11,36 @@ import { AuthService } from '../auth/auth.service';
 import { API_BASE_URL } from './api.tokens';
 import { NotLoggedInError } from './saved-resume.service';
 
-export interface StaffResumeQuery {
+export interface AdminResumeQuery {
   q?: string;
   category?: string;
   limit?: number;
   offset?: number;
 }
 
-/** Staff only: every saved resume (`/api/v1/staff/resumes`). */
+/** Admin only: every saved resume (`/api/v1/admin/resumes`). */
 @Injectable({ providedIn: 'root' })
-export class StaffResumeService {
+export class AdminResumeService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly url = `${inject(API_BASE_URL)}/staff/resumes`;
+  private readonly url = `${inject(API_BASE_URL)}/admin/resumes`;
 
-  async list(query: StaffResumeQuery): Promise<StaffResumeList> {
+  async list(query: AdminResumeQuery): Promise<AdminResumeList> {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== '') params = params.set(key, String(value));
     }
     const headers = await this.headers();
     const response = await firstValueFrom(
-      this.http.get<ApiResponse<StaffResumeList>>(this.url, { headers, params }),
+      this.http.get<ApiResponse<AdminResumeList>>(this.url, { headers, params }),
     );
     return response.data;
   }
 
-  async get(id: string): Promise<StaffResumeDetail> {
+  async get(id: string): Promise<AdminResumeDetail> {
     const headers = await this.headers();
     const response = await firstValueFrom(
-      this.http.get<ApiResponse<StaffResumeDetail>>(
+      this.http.get<ApiResponse<AdminResumeDetail>>(
         `${this.url}/${encodeURIComponent(id)}`,
         { headers },
       ),

@@ -1,13 +1,13 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import type { StaffResumeSummary } from '@bluerise/shared-types';
+import type { AdminResumeSummary } from '@bluerise/shared-types';
 
-import { StaffResumeService } from '../../core/api/staff-resume.service';
-import { StaffResumePage } from './staff-resume-page';
-import { StaffResumesPage } from './staff-resumes-page';
+import { AdminResumeService } from '../../core/api/admin-resume.service';
+import { AdminResumePage } from './admin-resume-page';
+import { AdminResumesPage } from './admin-resumes-page';
 
-function summary(n: number): StaffResumeSummary {
+function summary(n: number): AdminResumeSummary {
   return {
     id: `id-${n}`,
     name: `Person ${n}`,
@@ -22,19 +22,19 @@ function summary(n: number): StaffResumeSummary {
   };
 }
 
-describe('StaffResumesPage', () => {
+describe('AdminResumesPage', () => {
   const service = { list: vi.fn(), get: vi.fn(), photo: vi.fn() };
 
   async function render() {
     TestBed.configureTestingModule({
-      imports: [StaffResumesPage],
+      imports: [AdminResumesPage],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
-        { provide: StaffResumeService, useValue: service },
+        { provide: AdminResumeService, useValue: service },
       ],
     });
-    const fixture = TestBed.createComponent(StaffResumesPage);
+    const fixture = TestBed.createComponent(AdminResumesPage);
     await fixture.whenStable();
     await vi.waitFor(() => {
       fixture.detectChanges();
@@ -55,8 +55,8 @@ describe('StaffResumesPage', () => {
     expect(root.textContent).toContain('2 resumes');
     const rows = root.querySelectorAll('tbody tr');
     expect(rows).toHaveLength(2);
-    expect(rows[0]!.querySelector('a.staff__name')?.getAttribute('href')).toBe(
-      '/staff/resumes/id-1',
+    expect(rows[0]!.querySelector('a.admin__name')?.getAttribute('href')).toBe(
+      '/admin/resumes/id-1',
     );
     expect(rows[0]!.querySelector('a[href="mailto:p1@example.com"]')).not.toBeNull();
     expect(rows[0]!.querySelector('a[href="https://youtu.be/abc"]')).not.toBeNull();
@@ -69,8 +69,8 @@ describe('StaffResumesPage', () => {
     service.list.mockResolvedValue({ items: [], total: 0 });
     const { fixture, root } = await render();
 
-    root.querySelector<HTMLInputElement>('#staff-q')!.value = ' maria ';
-    root.querySelector<HTMLSelectElement>('#staff-category')!.value =
+    root.querySelector<HTMLInputElement>('#admin-q')!.value = ' maria ';
+    root.querySelector<HTMLSelectElement>('#admin-category')!.value =
       'Warehouse & Logistics';
     root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
@@ -112,23 +112,23 @@ describe('StaffResumesPage', () => {
   });
 });
 
-describe('StaffResumePage', () => {
+describe('AdminResumePage', () => {
   const service = { list: vi.fn(), get: vi.fn(), photo: vi.fn() };
 
   async function render() {
     TestBed.configureTestingModule({
-      imports: [StaffResumePage],
+      imports: [AdminResumePage],
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
-        { provide: StaffResumeService, useValue: service },
+        { provide: AdminResumeService, useValue: service },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: new Map([['id', 'id-1']]) } },
         },
       ],
     });
-    const fixture = TestBed.createComponent(StaffResumePage);
+    const fixture = TestBed.createComponent(AdminResumePage);
     const root = fixture.nativeElement as HTMLElement;
     await vi.waitFor(() => {
       fixture.detectChanges();

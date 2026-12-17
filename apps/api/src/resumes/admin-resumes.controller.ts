@@ -18,50 +18,50 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { StaffResumeDetail, StaffResumeList } from '@bluerise/shared-types';
+import type { AdminResumeDetail, AdminResumeList } from '@bluerise/shared-types';
 import type { Response } from 'express';
 
-import { StaffGuard } from '../auth/staff.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import type { AuthUser } from '../auth/supabase-auth.service';
-import { ListStaffResumesDto } from './dto/list-staff-resumes.dto';
-import { StaffResumesService } from './staff-resumes.service';
+import { ListAdminResumesDto } from './dto/list-admin-resumes.dto';
+import { AdminResumesService } from './admin-resumes.service';
 
-@ApiTags('Staff')
+@ApiTags('Admin')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Not logged in, or the session has expired.' })
-@ApiForbiddenResponse({ description: 'Logged in, but not BlueRise staff.' })
-@UseGuards(SupabaseAuthGuard, StaffGuard)
-@Controller({ path: 'staff/resumes', version: '1' })
-export class StaffResumesController {
-  constructor(private readonly staffResumes: StaffResumesService) {}
+@ApiForbiddenResponse({ description: 'Logged in, but not a BlueRise admin.' })
+@UseGuards(SupabaseAuthGuard, AdminGuard)
+@Controller({ path: 'admin/resumes', version: '1' })
+export class AdminResumesController {
+  constructor(private readonly adminResumes: AdminResumesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List saved resumes, newest first (staff only)' })
+  @ApiOperation({ summary: 'List saved resumes, newest first (admin only)' })
   @ApiOkResponse({ description: '{ items, total }' })
-  list(@Query() query: ListStaffResumesDto): Promise<StaffResumeList> {
-    return this.staffResumes.list(query);
+  list(@Query() query: ListAdminResumesDto): Promise<AdminResumeList> {
+    return this.adminResumes.list(query);
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'One saved resume (staff only)' })
+  @ApiOperation({ summary: 'One saved resume (admin only)' })
   @ApiNotFoundResponse({ description: 'No such resume.' })
   find(
     @Param('id', new ParseUUIDPipe()) id: string,
-    @CurrentUser() staff: AuthUser,
-  ): Promise<StaffResumeDetail> {
-    return this.staffResumes.find(id, staff.id);
+    @CurrentUser() admin: AuthUser,
+  ): Promise<AdminResumeDetail> {
+    return this.adminResumes.find(id, admin.id);
   }
 
   @Get(':id/photo')
-  @ApiOperation({ summary: 'The photo of one saved resume (staff only)' })
+  @ApiOperation({ summary: 'The photo of one saved resume (admin only)' })
   @ApiProduces('image/jpeg', 'image/png')
   @ApiNotFoundResponse({ description: 'No photo is saved.' })
   async findPhoto(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Res() response: Response,
   ): Promise<void> {
-    const photo = await this.staffResumes.findPhoto(id);
+    const photo = await this.adminResumes.findPhoto(id);
     response
       .status(HttpStatus.OK)
       .type(photo.contentType)
