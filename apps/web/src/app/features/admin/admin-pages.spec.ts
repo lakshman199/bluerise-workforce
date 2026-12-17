@@ -14,6 +14,8 @@ function summary(n: number): AdminResumeSummary {
     email: `p${n}@example.com`,
     phone: '201-555-0148',
     title: 'Line Cook',
+    location: 'Newark, NJ',
+    state: 'NJ',
     category: 'Restaurant & Food Service',
     positionType: 'Line Cook',
     videoLink: n === 1 ? 'https://youtu.be/abc' : '',
@@ -23,7 +25,7 @@ function summary(n: number): AdminResumeSummary {
 }
 
 describe('AdminResumesPage', () => {
-  const service = { list: vi.fn(), get: vi.fn(), photo: vi.fn() };
+  const service = { list: vi.fn(), stateCounts: vi.fn(), get: vi.fn(), photo: vi.fn() };
 
   async function render() {
     TestBed.configureTestingModule({
@@ -46,6 +48,61 @@ describe('AdminResumesPage', () => {
 
   beforeEach(() => {
     service.list.mockReset();
+    service.stateCounts.mockReset();
+  });
+
+  it('opens the map, and picking a state lists only that state', async () => {
+    service.list.mockResolvedValue({ items: [summary(1)], total: 1 });
+    service.stateCounts.mockResolvedValue({
+      states: [
+        { state: 'NY', count: 6 },
+        { state: 'NJ', count: 5 },
+        { state: 'TX', count: 2 },
+      ],
+      outsideUs: 1,
+      noState: 0,
+      total: 14,
+    });
+    const { fixture, root } = await render();
+    expect(root.querySelector('br-us-state-map')).toBeNull();
+    expect(root.textContent).toContain('Newark, NJ');
+
+    const toggle = [...root.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Map by state'),
+    )!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('br-us-state-map')).not.toBeNull();
+    });
+    expect(service.stateCounts).toHaveBeenCalledTimes(1);
+    expect(root.textContent).toContain('14 saved resumes');
+
+    // New Jersey is small, so it is picked from its labelled box beside the map.
+    root
+      .querySelector<SVGElement>('.map__callout[data-state="NJ"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(service.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ state: 'NJ', offset: 0 }),
+      );
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('.admin__filter')?.textContent).toContain('New Jersey');
+
+    [...root.querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Show all states'))!
+      .click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('.admin__filter')).toBeNull();
+    });
+    expect(service.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ state: undefined }),
+    );
   });
 
   it('lists saved resumes with links, contact, video and photo', async () => {

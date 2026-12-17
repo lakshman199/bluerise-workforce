@@ -74,6 +74,10 @@ whose Supabase `app_metadata.role` is `admin`. Only the project can set `app_met
 (dashboard SQL or the secret key); a person cannot make themselves admin, unlike
 `user_metadata`, which they can edit.
 
+**Map by state** on that page shows a US map with the number of saved resumes in each
+state (from the resume's State answer, kept in the `resumes.state` column); clicking a
+state lists only its resumes (`/admin/resumes?map=1&state=NJ`).
+
 The API checks the role on every admin request (`SupabaseAuthGuard`, then `AdminGuard`)
 and logs each resume an admin opens, by IDs only. The website reads the role only to
 show or hide the link and the pages.

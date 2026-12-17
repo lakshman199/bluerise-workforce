@@ -105,3 +105,15 @@ function findState(text: string): string {
       ?.code ?? ''
   );
 }
+
+/**
+ * The state a saved resume belongs to: its State answer, or for resumes saved before State
+ * was asked, the state found in the old Location text. null when there is none.
+ */
+export function resumeStateCode(data: Record<string, unknown>): string | null {
+  const state = data['state'];
+  if (typeof state === 'string' && isStateChoice(state)) return state;
+  const location = data['location'];
+  if (typeof location === 'string') return splitUsLocation(location).state || null;
+  return null;
+}

@@ -1,9 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type {
-  AdminResumeDetail,
-  AdminResumeList,
-  AdminResumeSummary,
+import {
+  type AdminResumeDetail,
+  type AdminResumeList,
+  type AdminResumeSummary,
+  type AdminStateCounts,
+  NO_STATE,
+  OUTSIDE_US,
 } from '@bluerise/shared-types';
 import { Repository } from 'typeorm';
 
@@ -36,6 +39,11 @@ export class AdminResumesService {
     if (query.category) {
       qb.andWhere('r.category = :category', { category: query.category });
     }
+    if (query.state === NO_STATE) {
+      qb.andWhere('r.state IS NULL');
+    } else if (query.state) {
+      qb.andWhere('r.state = :state', { state: query.state });
+    }
     if (query.q) {
       qb.andWhere(
         `(concat_ws(' ', r.data->>'first', r.data->>'last') ILIKE :q
@@ -48,6 +56,26 @@ export class AdminResumesService {
     }
     const [rows, total] = await qb.getManyAndCount();
     return { items: rows.map(toSummary), total };
+  }
+
+  /** How many saved resumes there are per state, for the admin map. */
+  async stateCounts(): Promise<AdminStateCounts> {
+    const raw = await this.rows
+      .createQueryBuilder('r')
+      .select('r.state', 'state')
+      .addSelect('COUNT(*)::int', 'count')
+      .groupBy('r.state')
+      .getRawMany<{ state: string | null; count: number }>();
+    const counts: AdminStateCounts = { states: [], outsideUs: 0, noState: 0, total: 0 };
+    for (const { state, count } of raw) {
+      const n = Number(count);
+      counts.total += n;
+      if (state === null) counts.noState += n;
+      else if (state === OUTSIDE_US) counts.outsideUs += n;
+      else counts.states.push({ state, count: n });
+    }
+    counts.states.sort((a, b) => b.count - a.count || a.state.localeCompare(b.state));
+    return counts;
   }
 
   async find(id: string, adminId: string): Promise<AdminResumeDetail> {
@@ -78,12 +106,23 @@ function toSummary(row: SavedResumeRow): AdminResumeSummary {
     email: text(d['email']),
     phone: text(d['phone']),
     title: text(d['title']),
+    location: locationOf(d, row.state),
+    state: row.state,
     category: row.category,
     positionType: row.positionType,
     videoLink: text(d['videoLink']),
     hasPhoto: !!row.photoPath,
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** "Jersey City, NJ"; resumes saved before City and State had one location text. */
+function locationOf(d: Record<string, unknown>, state: string | null): string {
+  const city = text(d['city']);
+  const old = text(d['location']);
+  if (!city && old) return old;
+  const code = state && state !== OUTSIDE_US ? state : '';
+  return [city, code].filter(Boolean).join(', ');
 }
 
 function text(value: unknown): string {

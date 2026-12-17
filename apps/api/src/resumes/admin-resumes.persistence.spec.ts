@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DataSource, In } from 'typeorm';
 
+import { resumeStateCode } from '@bluerise/shared-types';
+
 import type { PhotoStorageService } from './photo-storage.service';
 import { SavedResumeRow } from './saved-resume.entity';
 import { AdminResumesService, escapeLike } from './admin-resumes.service';
@@ -57,6 +59,8 @@ describe('AdminResumesService persistence', () => {
         title: 'Line Cook',
         category: 'Restaurant & Food Service',
         positionType: 'Line Cook',
+        city: 'Newark',
+        state: 'NJ',
       },
       {
         first: 'Daniel',
@@ -64,6 +68,7 @@ describe('AdminResumesService persistence', () => {
         title: 'Forklift Operator',
         category: 'Warehouse & Logistics',
         positionType: 'Forklift Operator',
+        location: 'Austin, Texas',
       },
       {
         first: '100%',
@@ -80,6 +85,7 @@ describe('AdminResumesService persistence', () => {
           data: { ...p, email: `${p.first.toLowerCase()}@example.com`, videoLink: '' },
           category: p.category,
           positionType: p.positionType,
+          state: resumeStateCode(p),
           photoPath: i === 0 ? 'user/photo' : null,
           updatedAt: new Date(Date.UTC(2026, 0, i + 1)),
         }),
@@ -110,8 +116,36 @@ describe('AdminResumesService persistence', () => {
         title: 'Line Cook',
         positionType: 'Line Cook',
         hasPhoto: true,
+        location: 'Newark, NJ',
+        state: 'NJ',
       }),
     );
+    // Saved before City and State were separate: the old text is shown as it was.
+    expect(items[1]).toEqual(
+      expect.objectContaining({ location: 'Austin, Texas', state: 'TX' }),
+    );
+  });
+
+  it('narrows by state, including resumes with no state', async () => {
+    const nj = await service.list({ q: tag, state: 'NJ' });
+    expect(nj.items.map((i) => i.name)).toEqual([`Maria Lopez ${tag}`]);
+
+    const none = await service.list({ q: tag, state: 'NONE' });
+    expect(none.items.map((i) => i.name)).toEqual([`100% Ready ${tag}`]);
+  });
+
+  it('counts resumes per state', async () => {
+    const counts = await service.stateCounts();
+    const count = (code: string) =>
+      counts.states.find((s) => s.state === code)?.count ?? 0;
+    // Other rows may be in the test database, so check these three are included.
+    expect(count('NJ')).toBeGreaterThanOrEqual(1);
+    expect(count('TX')).toBeGreaterThanOrEqual(1);
+    expect(counts.noState).toBeGreaterThanOrEqual(1);
+    const sum = counts.states.reduce((n, s) => n + s.count, 0);
+    expect(sum + counts.outsideUs + counts.noState).toBe(counts.total);
+    const sorted = [...counts.states].sort((a, b) => b.count - a.count);
+    expect(counts.states.map((s) => s.count)).toEqual(sorted.map((s) => s.count));
   });
 
   it('narrows by category and pages through results', async () => {

@@ -1,0 +1,234 @@
+// Shades 0 (no resumes) to 4 (the most). Dark text on the light shades, white on the dark.
+$fills: (
+  0: var(--br-neutral-100),
+  1: var(--br-blue-100),
+  2: var(--br-blue-200),
+  3: var(--br-blue-400),
+  4: var(--br-blue-700),
+);
+
+:host {
+  display: block;
+}
+
+.map {
+  margin: 0;
+}
+
+.map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.map__state,
+.map__callout-box {
+  stroke: var(--br-neutral-0);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: fill var(--br-duration-fast) var(--br-ease-out);
+
+  @each $level, $fill in $fills {
+    &[data-shade='#{$level}'] {
+      fill: $fill;
+    }
+  }
+}
+
+.map__callout-box {
+  stroke: var(--br-neutral-300);
+}
+
+.map__state--pickable {
+  cursor: pointer;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    fill: var(--br-blue-500);
+  }
+
+  &:focus-visible {
+    stroke: var(--br-color-focus);
+    stroke-width: 3;
+  }
+}
+
+.map__callout.map__state--pickable {
+  &:hover .map__callout-box,
+  &:focus-visible .map__callout-box {
+    fill: var(--br-blue-500);
+  }
+
+  &:focus-visible .map__callout-box {
+    stroke: var(--br-color-focus);
+    stroke-width: 3;
+  }
+
+  &:hover .map__callout-text,
+  &:focus-visible .map__callout-text {
+    fill: var(--br-neutral-0);
+  }
+}
+
+// The picked state: dark blue with a thick outline, so it stands out from any shade.
+.map__state.map__state--on,
+.map__state--on .map__callout-box {
+  fill: var(--br-blue-800);
+  stroke: var(--br-navy-900, var(--br-neutral-900));
+  stroke-width: 2.5;
+}
+
+.map__state--on .map__callout-text {
+  fill: var(--br-neutral-0);
+}
+
+.map__labels {
+  pointer-events: none;
+}
+
+.map__code,
+.map__count,
+.map__callout-text {
+  text-anchor: middle;
+  font-family: inherit;
+  fill: var(--br-color-text);
+
+  &[data-shade='3'],
+  &[data-shade='4'] {
+    fill: var(--br-neutral-0);
+  }
+}
+
+.map__code {
+  font-size: 11px;
+  font-weight: var(--br-weight-semibold);
+  opacity: 0.75;
+}
+
+.map__count {
+  font-size: 17px;
+  font-weight: var(--br-weight-bold);
+}
+
+.map__callout-text {
+  font-size: 12px;
+  font-weight: var(--br-weight-bold);
+  pointer-events: none;
+}
+
+.map__leader {
+  stroke: var(--br-neutral-400);
+  stroke-width: 0.75;
+}
+
+.map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-2) var(--br-space-4);
+  margin-top: var(--br-space-3);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.map__legend-title {
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-color-text);
+}
+
+.map__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+}
+
+.map__swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--br-radius-xs);
+  border: 1px solid var(--br-color-border-strong);
+
+  @each $level, $fill in $fills {
+    &[data-shade='#{$level}'] {
+      background: $fill;
+    }
+  }
+}
+
+.map__list {
+  margin-top: var(--br-space-5);
+}
+
+.map__list-title {
+  margin: 0 0 var(--br-space-2);
+  font-size: var(--br-text-sm);
+  font-weight: var(--br-weight-semibold);
+}
+
+.map__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--br-space-3);
+  border: 1px solid var(--br-color-border-strong);
+  border-radius: var(--br-radius-full);
+  background: var(--br-color-surface);
+  color: var(--br-color-text);
+  font: inherit;
+  font-size: var(--br-text-sm);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--br-color-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--br-shadow-focus);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--br-color-primary);
+    border-color: var(--br-color-primary);
+    color: var(--br-neutral-0);
+
+    .map__chip-count {
+      background: var(--br-neutral-0);
+      color: var(--br-color-primary);
+    }
+  }
+}
+
+.map__chip-count {
+  min-width: 1.5rem;
+  padding: 0 var(--br-space-2);
+  border-radius: var(--br-radius-full);
+  background: var(--br-blue-100);
+  color: var(--br-blue-800);
+  font-weight: var(--br-weight-bold);
+  text-align: center;
+}
+
+.map__empty {
+  margin: 0;
+  color: var(--br-color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map__state,
+  .map__callout-box {
+    transition: none;
+  }
+}

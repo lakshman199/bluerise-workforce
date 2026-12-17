@@ -4,6 +4,7 @@ import type {
   ApiResponse,
   AdminResumeDetail,
   AdminResumeList,
+  AdminStateCounts,
 } from '@bluerise/shared-types';
 import { firstValueFrom } from 'rxjs';
 
@@ -14,6 +15,8 @@ import { NotLoggedInError } from './saved-resume.service';
 export interface AdminResumeQuery {
   q?: string;
   category?: string;
+  /** A state code, OUTSIDE_US, or NONE for resumes with no state. */
+  state?: string;
   limit?: number;
   offset?: number;
 }
@@ -33,6 +36,15 @@ export class AdminResumeService {
     const headers = await this.headers();
     const response = await firstValueFrom(
       this.http.get<ApiResponse<AdminResumeList>>(this.url, { headers, params }),
+    );
+    return response.data;
+  }
+
+  /** How many saved resumes there are per state, for the map. */
+  async stateCounts(): Promise<AdminStateCounts> {
+    const headers = await this.headers();
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<AdminStateCounts>>(`${this.url}/states`, { headers }),
     );
     return response.data;
   }

@@ -24,6 +24,7 @@ describe('/api/v1/admin/resumes', () => {
   let app: INestApplication;
   const adminResumes = {
     list: jest.fn(),
+    stateCounts: jest.fn(),
     find: jest.fn(),
     findPhoto: jest.fn(),
   };
@@ -114,6 +115,35 @@ describe('/api/v1/admin/resumes', () => {
         offset: 20,
       }),
     );
+  });
+
+  it('filters by state and rejects an unknown state', async () => {
+    const server = app.getHttpServer();
+    await request(server).get('/api/v1/admin/resumes?state=nj').set(ADMIN).expect(200);
+    expect(adminResumes.list).toHaveBeenCalledWith(
+      expect.objectContaining({ state: 'NJ' }),
+    );
+    await request(server).get('/api/v1/admin/resumes?state=NONE').set(ADMIN).expect(200);
+    await request(server).get('/api/v1/admin/resumes?state=ZZ').set(ADMIN).expect(422);
+  });
+
+  it('returns the number of resumes per state, for admins only', async () => {
+    const counts = {
+      states: [{ state: 'NJ', count: 5 }],
+      outsideUs: 1,
+      noState: 2,
+      total: 8,
+    };
+    adminResumes.stateCounts.mockResolvedValue(counts);
+    const server = app.getHttpServer();
+
+    await request(server).get('/api/v1/admin/resumes/states').expect(401);
+    await request(server).get('/api/v1/admin/resumes/states').set(JOB_SEEKER).expect(403);
+    const response = await request(server)
+      .get('/api/v1/admin/resumes/states')
+      .set(ADMIN)
+      .expect(200);
+    expect(response.body).toEqual({ data: counts });
   });
 
   it('rejects a page size over the limit', async () => {

@@ -18,7 +18,11 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AdminResumeDetail, AdminResumeList } from '@bluerise/shared-types';
+import type {
+  AdminResumeDetail,
+  AdminResumeList,
+  AdminStateCounts,
+} from '@bluerise/shared-types';
 import type { Response } from 'express';
 
 import { AdminGuard } from '../auth/admin.guard';
@@ -41,6 +45,16 @@ export class AdminResumesController {
   @ApiOkResponse({ description: '{ items, total }' })
   list(@Query() query: ListAdminResumesDto): Promise<AdminResumeList> {
     return this.adminResumes.list(query);
+  }
+
+  // Declared before ':id' so "states" is not read as a resume ID.
+  @Get('states')
+  @ApiOperation({ summary: 'Number of saved resumes per US state (admin only)' })
+  @ApiOkResponse({
+    description: '{ states: [{ state, count }], outsideUs, noState, total }',
+  })
+  stateCounts(): Promise<AdminStateCounts> {
+    return this.adminResumes.stateCounts();
   }
 
   @Get(':id')

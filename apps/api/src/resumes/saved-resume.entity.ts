@@ -26,6 +26,10 @@ export class SavedResumeRow {
   @Column({ name: 'position_type', type: 'varchar', length: 120, nullable: true })
   positionType: string | null;
 
+  /** US state code, OUTSIDE_US, or null; copied out of `data` for the admin map. */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  state: string | null;
+
   /** Where the profile photo is in Supabase Storage (bucket `resume-photos`), if saved. */
   @Column({ name: 'photo_path', type: 'varchar', length: 255, nullable: true })
   photoPath: string | null;

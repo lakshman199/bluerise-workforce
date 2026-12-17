@@ -121,3 +121,45 @@
     max-width: none;
   }
 }
+
+.admin__map-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--br-space-2);
+  align-self: flex-start;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.admin__map {
+  margin-bottom: var(--br-space-6);
+  padding: var(--br-space-5);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-lg);
+  background: var(--br-color-surface);
+}
+
+.admin__map-title {
+  margin: 0 0 var(--br-space-1);
+  font-size: var(--br-text-lg);
+}
+
+.admin__map-lead {
+  margin: 0 0 var(--br-space-4);
+  color: var(--br-color-text-muted);
+}
+
+.admin__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-2);
+  margin: 0 0 var(--br-space-2);
+}
+
+#admin-results {
+  scroll-margin-top: 6rem;
+}

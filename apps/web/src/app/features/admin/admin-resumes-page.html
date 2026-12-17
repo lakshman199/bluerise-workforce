@@ -1,10 +1,60 @@
 <section class="admin">
   <div class="br-container br-container--wide">
-    <header class="admin__header">
-      <p class="admin__eyebrow">Admin only</p>
-      <h1>Saved resumes</h1>
-      <p class="admin__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+    <header class="admin__header admin__header--row">
+      <div>
+        <p class="admin__eyebrow">Admin only</p>
+        <h1>Saved resumes</h1>
+        <p class="admin__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+      </div>
+      <button
+        type="button"
+        class="br-button br-button--sm admin__map-toggle"
+        [class.br-button--primary]="showMap()"
+        [class.br-button--secondary]="!showMap()"
+        [attr.aria-expanded]="showMap()"
+        aria-controls="admin-map"
+        (click)="toggleMap()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+          <path d="M9 3v15M15 6v15" />
+        </svg>
+        {{ showMap() ? 'Hide map' : 'Map by state' }}
+      </button>
     </header>
+
+    <div id="admin-map">
+      @if (showMap()) {
+        <section class="admin__map" aria-labelledby="admin-map-title">
+          <h2 class="admin__map-title" id="admin-map-title">Resumes by state</h2>
+          @if (countsError()) {
+            <p class="br-alert br-alert--danger" role="alert">{{ countsError() }}</p>
+          } @else if (counts(); as c) {
+            <p class="admin__map-lead">
+              {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes' }}. Click a state to see
+              its resumes below.
+            </p>
+            <br-us-state-map
+              [counts]="countByState()"
+              [outsideUs]="c.outsideUs"
+              [noState]="c.noState"
+              [selected]="state()"
+              (pick)="pickState($event)"
+            />
+          } @else {
+            <p class="admin__map-lead">Loading the map…</p>
+          }
+        </section>
+      }
+    </div>
 
     <form class="admin__search" role="search" (submit)="onSearch($event)">
       <div class="br-field admin__search-text">
@@ -36,11 +86,26 @@
       </button>
     </form>
 
-    <p class="admin__count" role="status">
+    @if (state()) {
+      <p class="admin__filter">
+        Showing resumes from
+        <strong>{{ stateName() }}</strong>
+        <button
+          type="button"
+          class="br-button br-button--ghost br-button--sm"
+          (click)="clearState()"
+        >
+          Show all states
+        </button>
+      </p>
+    }
+
+    <p class="admin__count" id="admin-results" role="status">
       @if (loading() && !items().length) {
         Loading resumes…
       } @else if (!error()) {
-        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes' }}{{ searched() ? ' match' : '' }}
+        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes'
+        }}{{ searched() || state() ? ' match' : '' }}
       }
     </p>
 
@@ -56,6 +121,7 @@
             <tr>
               <th scope="col">Name</th>
               <th scope="col">Looking for</th>
+              <th scope="col">Location</th>
               <th scope="col">Contact</th>
               <th scope="col">Video</th>
               <th scope="col">Photo</th>
@@ -79,6 +145,7 @@
                     <span class="admin__muted">{{ item.category }}</span>
                   }
                 </td>
+                <td>{{ item.location || '—' }}</td>
                 <td>
                   @if (item.email) {
                     <a [href]="'mailto:' + item.email">{{ item.email }}</a>
@@ -128,7 +195,9 @@
       }
     } @else if (!loading() && !error()) {
       <p class="admin__empty">
-        {{ searched() ? 'No saved resumes match this search.' : 'No saved resumes yet.' }}
+        {{
+          searched() || state() ? 'No saved resumes match this search.' : 'No saved resumes yet.'
+        }}
       </p>
     }
   </div>

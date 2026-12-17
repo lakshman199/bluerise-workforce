@@ -1,0 +1,155 @@
+<figure class="map">
+  <svg
+    class="map__svg"
+    [attr.viewBox]="'0 0 1035 ' + height"
+    role="group"
+    aria-label="Map of saved resumes by US state"
+  >
+    @for (s of states(); track s.code) {
+      <path
+        class="map__state"
+        [attr.d]="s.d"
+        [attr.data-shade]="s.shade"
+        [attr.data-state]="s.code"
+        [class.map__state--on]="selected() === s.code"
+        [class.map__state--pickable]="s.count > 0"
+        [attr.role]="s.count > 0 ? 'button' : null"
+        [attr.tabindex]="s.count > 0 ? 0 : null"
+        [attr.aria-label]="s.count > 0 ? label(s.name, s.count) : null"
+        [attr.aria-pressed]="s.count > 0 ? selected() === s.code : null"
+        (click)="choose(s.code, s.count)"
+        (keydown)="onKey($event, s.code, s.count)"
+      >
+        <title>{{ label(s.name, s.count) }}</title>
+      </path>
+    }
+
+    <!-- Numbers sit on top of the shapes; clicks pass through to the state underneath. -->
+    <g class="map__labels" aria-hidden="true">
+      @for (s of states(); track s.code) {
+        @if (!s.small) {
+          <text
+            class="map__code"
+            [attr.x]="s.x"
+            [attr.y]="s.count ? s.y - 6 : s.y + 4"
+            [attr.data-shade]="s.shade"
+          >
+            {{ s.code }}
+          </text>
+          @if (s.count) {
+            <text class="map__count" [attr.x]="s.x" [attr.y]="s.y + 12" [attr.data-shade]="s.shade">
+              {{ s.count }}
+            </text>
+          }
+        }
+      }
+    </g>
+
+    @for (c of callouts(); track c.code) {
+      <line
+        class="map__leader"
+        [attr.x1]="c.x"
+        [attr.y1]="c.y"
+        [attr.x2]="c.bx"
+        [attr.y2]="c.by + 11"
+        aria-hidden="true"
+      />
+      <g
+        class="map__callout"
+        [class.map__state--on]="selected() === c.code"
+        [class.map__state--pickable]="c.count > 0"
+        [attr.data-state]="c.code"
+        [attr.role]="c.count > 0 ? 'button' : null"
+        [attr.tabindex]="c.count > 0 ? 0 : null"
+        [attr.aria-label]="c.count > 0 ? label(c.name, c.count) : null"
+        [attr.aria-pressed]="c.count > 0 ? selected() === c.code : null"
+        (click)="choose(c.code, c.count)"
+        (keydown)="onKey($event, c.code, c.count)"
+      >
+        <title>{{ label(c.name, c.count) }}</title>
+        <rect
+          class="map__callout-box"
+          [attr.x]="c.bx"
+          [attr.y]="c.by"
+          width="62"
+          height="22"
+          rx="4"
+          [attr.data-shade]="c.shade"
+        />
+        <text
+          class="map__callout-text"
+          [attr.x]="c.bx + 31"
+          [attr.y]="c.by + 15"
+          [attr.data-shade]="c.shade"
+          aria-hidden="true"
+        >
+          {{ c.code }}{{ c.count ? ' ' + c.count : '' }}
+        </text>
+      </g>
+    }
+  </svg>
+
+  <figcaption class="map__legend">
+    <span class="map__legend-title">Resumes per state</span>
+    <span class="map__legend-item">
+      <span class="map__swatch" data-shade="0" aria-hidden="true"></span>
+      None
+    </span>
+    @for (l of legend(); track l.level) {
+      @if (l.to >= l.from) {
+        <span class="map__legend-item">
+          <span class="map__swatch" [attr.data-shade]="l.level" aria-hidden="true"></span>
+          {{ l.from === l.to ? l.from : l.from + '–' + l.to }}
+        </span>
+      }
+    }
+  </figcaption>
+
+  <div class="map__list">
+    <p class="map__list-title" id="map-list-title">Pick a state</p>
+    <ul class="map__chips" aria-labelledby="map-list-title">
+      @for (s of ranked(); track s.code) {
+        <li>
+          <button
+            type="button"
+            class="map__chip"
+            [attr.aria-pressed]="selected() === s.code"
+            (click)="pick.emit(s.code)"
+          >
+            {{ s.name }}
+            <span class="map__chip-count">{{ s.count }}</span>
+          </button>
+        </li>
+      }
+      @if (outsideUs()) {
+        <li>
+          <button
+            type="button"
+            class="map__chip"
+            [attr.aria-pressed]="selected() === outsideUsCode"
+            (click)="pick.emit(outsideUsCode)"
+          >
+            Outside the US
+            <span class="map__chip-count">{{ outsideUs() }}</span>
+          </button>
+        </li>
+      }
+      @if (noState()) {
+        <li>
+          <button
+            type="button"
+            class="map__chip"
+            [attr.aria-pressed]="selected() === noStateCode"
+            (click)="pick.emit(noStateCode)"
+          >
+            No state given
+            <span class="map__chip-count">{{ noState() }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (!ranked().length && !outsideUs() && !noState()) {
+      <p class="map__empty">No saved resumes yet.</p>
+    }
+  </div>
+</figure>
