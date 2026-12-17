@@ -88,6 +88,20 @@ describe('SupabaseAuthService', () => {
     );
   });
 
+  it('answers 503, not "session expired", when our project key is wrong', async () => {
+    const error = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    fetchMock.mockResolvedValue(answer(401, { message: 'Invalid API key' }));
+
+    await expect(makeService().verify('token-1')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining('SUPABASE_PUBLISHABLE_KEY'),
+    );
+  });
+
   it('answers 503 when Supabase cannot be reached', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));
 
