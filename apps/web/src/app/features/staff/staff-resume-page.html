@@ -1,7 +1,7 @@
 <section class="staff">
   <div class="br-container br-container--wide">
     <p class="staff__back">
-      <a routerLink="/staff/resumes">← All saved resumes</a>
+      <a routerLink="/admin/resumes">← All saved resumes</a>
     </p>
 
     @if (loading()) {
@@ -11,7 +11,7 @@
     } @else if (resume(); as r) {
       <header class="staff__header staff__header--row">
         <div>
-          <p class="staff__eyebrow">Staff only</p>
+          <p class="staff__eyebrow">Admin only</p>
           <h1>{{ name() || 'No name given' }}</h1>
           <p class="staff__lead">Last saved {{ formatDate(updatedAt(), true) }}</p>
         </div>

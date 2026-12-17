@@ -290,30 +290,34 @@ export const routes: Routes = [
       },
     },
   },
+  // Admin pages (BlueRise staff). The older /staff/... addresses forward here.
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/resumes' },
+  { path: 'staff/resumes', pathMatch: 'full', redirectTo: 'admin/resumes' },
+  { path: 'staff/resumes/:id', redirectTo: 'admin/resumes/:id' },
   {
-    path: 'staff/resumes',
+    path: 'admin/resumes',
     canActivate: [staffGuard],
     loadComponent: () =>
       import('./features/staff/staff-resumes-page').then((m) => m.StaffResumesPage),
     resolve: { seo: seoResolver },
     data: {
       seo: {
-        title: 'Saved resumes (staff)',
-        description: 'BlueRise staff: saved job seeker resumes.',
+        title: 'Saved resumes (admin)',
+        description: 'BlueRise admin: saved job seeker resumes.',
         noIndex: true,
       },
     },
   },
   {
-    path: 'staff/resumes/:id',
+    path: 'admin/resumes/:id',
     canActivate: [staffGuard],
     loadComponent: () =>
       import('./features/staff/staff-resume-page').then((m) => m.StaffResumePage),
     resolve: { seo: seoResolver },
     data: {
       seo: {
-        title: 'Resume (staff)',
-        description: 'BlueRise staff: one saved job seeker resume.',
+        title: 'Resume (admin)',
+        description: 'BlueRise admin: one saved job seeker resume.',
         noIndex: true,
       },
     },

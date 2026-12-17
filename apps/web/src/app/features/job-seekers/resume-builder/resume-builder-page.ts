@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { OUTSIDE_US, US_STATES } from '@bluerise/shared-types';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +84,7 @@ const OTHER = '__other__';
 /** Where the resume waits (this tab only) while the visitor goes to log in. */
 const DRAFT_KEY = 'br-resume-draft';
 const RESUME_PATH = '/job-seekers/resume-builder';
+const BLANK_JSON = JSON.stringify(blankResume());
 
 type SaveState = 'idle' | 'loading' | 'saving' | 'deleting';
 
@@ -119,7 +121,17 @@ export class ResumeBuilderPage {
   protected readonly skillSuggestions = SKILL_SUGGESTIONS;
 
   /** The whole resume. Every edit replaces it with an updated copy, so the preview redraws. */
-  protected readonly resume = signal<Resume>(sampleResume());
+  protected readonly resume = signal<Resume>(blankResume());
+
+  /** The sample person, shown as gray example text in empty boxes. */
+  protected readonly ex = sampleResume();
+  protected readonly states = US_STATES;
+  protected readonly outsideUs = OUTSIDE_US;
+  /** Nothing typed or uploaded yet: the preview shows the faded sample instead. */
+  protected readonly showingExample = computed(
+    () =>
+      !this.photo() && !this.videoUrl() && JSON.stringify(this.resume()) === BLANK_JSON,
+  );
   protected readonly openSections = signal<ReadonlySet<SectionId>>(
     new Set(['personal', 'digital']),
   );
@@ -375,6 +387,11 @@ export class ResumeBuilderPage {
 
   protected togglePreview(): void {
     this.previewOnly.update((v) => !v);
+  }
+
+  /** "e.g. Daniel" as the gray hint in an empty box; no hint when the sample has none. */
+  protected eg(example: string): string {
+    return example ? `e.g. ${example}` : '';
   }
 
   // ---- Sections -------------------------------------------------------------------------

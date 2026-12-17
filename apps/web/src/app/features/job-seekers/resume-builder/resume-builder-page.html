@@ -142,6 +142,7 @@
                           autocomplete="given-name"
                           maxlength="80"
                           [value]="resume().first"
+                          [placeholder]="eg(ex.first)"
                           (input)="setText('first', $event)"
                         />
                       </div>
@@ -156,6 +157,7 @@
                           autocomplete="family-name"
                           maxlength="80"
                           [value]="resume().last"
+                          [placeholder]="eg(ex.last)"
                           (input)="setText('last', $event)"
                         />
                       </div>
@@ -165,8 +167,8 @@
                           id="rb-title"
                           class="br-input"
                           maxlength="80"
-                          placeholder="e.g. Shift Supervisor"
                           [value]="resume().title"
+                          [placeholder]="eg(ex.title)"
                           (input)="setText('title', $event)"
                         />
                       </div>
@@ -177,8 +179,8 @@
                           class="br-input"
                           inputmode="numeric"
                           maxlength="2"
-                          placeholder="0"
                           [value]="resume().years"
+                          [placeholder]="eg(ex.years)"
                           (input)="setDigits('years', $event)"
                         />
                       </div>
@@ -193,8 +195,8 @@
                           type="email"
                           autocomplete="email"
                           maxlength="254"
-                          placeholder="you@email.com"
                           [value]="resume().email"
+                          [placeholder]="eg(ex.email)"
                           (input)="setText('email', $event)"
                         />
                       </div>
@@ -244,26 +246,48 @@
                             autocomplete="tel-national"
                             maxlength="32"
                             inputmode="tel"
-                            placeholder="201-555-0100"
                             [value]="resume().phone"
+                            [placeholder]="eg(ex.phone)"
                             (input)="setPhone($event)"
                           />
                         </div>
                       </div>
-                      <div class="br-field builder__full">
-                        <label class="br-label" for="rb-location">
-                          Location
+                      <div class="br-field">
+                        <label class="br-label" for="rb-city">
+                          City
                           <ng-container *ngTemplateOutlet="required" />
                         </label>
                         <input
-                          id="rb-location"
+                          id="rb-city"
                           class="br-input"
                           autocomplete="address-level2"
                           maxlength="80"
-                          placeholder="City, State"
-                          [value]="resume().location"
-                          (input)="setText('location', $event)"
+                          [value]="resume().city"
+                          [placeholder]="eg(ex.city)"
+                          (input)="setText('city', $event)"
                         />
+                      </div>
+                      <div class="br-field">
+                        <label class="br-label" for="rb-state">
+                          State
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <select
+                          id="rb-state"
+                          class="br-select"
+                          autocomplete="address-level1"
+                          (change)="setText('state', $event)"
+                        >
+                          <option value="" [selected]="!resume().state">Select a state…</option>
+                          @for (s of states; track s.code) {
+                            <option [value]="s.code" [selected]="resume().state === s.code">
+                              {{ s.name }}
+                            </option>
+                          }
+                          <option [value]="outsideUs" [selected]="resume().state === outsideUs">
+                            Outside the US
+                          </option>
+                        </select>
                       </div>
                       <div class="br-field">
                         <label class="br-label" for="rb-linkedin">LinkedIn</label>
@@ -271,8 +295,8 @@
                           id="rb-linkedin"
                           class="br-input"
                           maxlength="120"
-                          placeholder="linkedin.com/in/yourname"
                           [value]="resume().linkedin"
+                          [placeholder]="eg(ex.linkedin)"
                           (input)="setText('linkedin', $event)"
                         />
                       </div>
@@ -293,8 +317,8 @@
                           id="rb-portfolio"
                           class="br-input"
                           maxlength="120"
-                          placeholder="yourname.com"
                           [value]="resume().portfolio"
+                          [placeholder]="eg(ex.portfolio)"
                           (input)="setText('portfolio', $event)"
                         />
                       </div>
@@ -661,8 +685,8 @@
                         class="br-textarea"
                         rows="4"
                         maxlength="1200"
-                        placeholder="2–3 sentences about your experience, strengths and the job you want"
                         [value]="resume().summary"
+                        [placeholder]="eg(ex.summary)"
                         (input)="setText('summary', $event)"
                       ></textarea>
                     </div>
@@ -693,6 +717,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="job.title"
+                                [placeholder]="eg(ex.jobs[0].title)"
                                 (input)="setItem('jobs', i, 'title', $event)"
                               />
                             </div>
@@ -705,6 +730,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="job.company"
+                                [placeholder]="eg(ex.jobs[0].company)"
                                 (input)="setItem('jobs', i, 'company', $event)"
                               />
                             </div>
@@ -717,6 +743,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="job.place"
+                                [placeholder]="eg(ex.jobs[0].place)"
                                 (input)="setItem('jobs', i, 'place', $event)"
                               />
                             </div>
@@ -728,8 +755,8 @@
                                 [id]="'rb-job-' + job.id + '-dates'"
                                 class="br-input"
                                 maxlength="40"
-                                placeholder="2021 – Present"
                                 [value]="job.dates"
+                                [placeholder]="eg(ex.jobs[0].dates)"
                                 (input)="setItem('jobs', i, 'dates', $event)"
                               />
                             </div>
@@ -743,6 +770,7 @@
                                 rows="2"
                                 maxlength="800"
                                 [value]="job.desc"
+                                [placeholder]="eg(ex.jobs[0].desc)"
                                 (input)="setItem('jobs', i, 'desc', $event)"
                               ></textarea>
                             </div>
@@ -784,6 +812,7 @@
                                 class="br-input"
                                 maxlength="100"
                                 [value]="ed.school"
+                                [placeholder]="eg(ex.education[0].school)"
                                 (input)="setItem('education', i, 'school', $event)"
                               />
                             </div>
@@ -796,6 +825,7 @@
                                 class="br-input"
                                 maxlength="100"
                                 [value]="ed.degree"
+                                [placeholder]="eg(ex.education[0].degree)"
                                 (input)="setItem('education', i, 'degree', $event)"
                               />
                             </div>
@@ -808,6 +838,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="ed.place"
+                                [placeholder]="eg(ex.education[0].place)"
                                 (input)="setItem('education', i, 'place', $event)"
                               />
                             </div>
@@ -820,6 +851,7 @@
                                 class="br-input"
                                 maxlength="20"
                                 [value]="ed.year"
+                                [placeholder]="eg(ex.education[0].year)"
                                 (input)="setItem('education', i, 'year', $event)"
                               />
                             </div>
@@ -953,8 +985,8 @@
                                 [id]="'rb-ach-' + ac.id + '-title'"
                                 class="br-input"
                                 maxlength="100"
-                                placeholder="e.g. Employee of the Month"
                                 [value]="ac.title"
+                                [placeholder]="eg(ex.achievements[0].title)"
                                 (input)="setItem('achievements', i, 'title', $event)"
                               />
                             </div>
@@ -967,6 +999,7 @@
                                 class="br-input"
                                 maxlength="20"
                                 [value]="ac.year"
+                                [placeholder]="eg(ex.achievements[0].year)"
                                 (input)="setItem('achievements', i, 'year', $event)"
                               />
                             </div>
@@ -1020,6 +1053,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="rf.name"
+                                [placeholder]="eg(ex.references[0].name)"
                                 (input)="setItem('references', i, 'name', $event)"
                               />
                             </div>
@@ -1031,8 +1065,8 @@
                                 [id]="'rb-ref-' + rf.id + '-role'"
                                 class="br-input"
                                 maxlength="80"
-                                placeholder="e.g. Former manager"
                                 [value]="rf.role"
+                                [placeholder]="eg(ex.references[0].role)"
                                 (input)="setItem('references', i, 'role', $event)"
                               />
                             </div>
@@ -1045,6 +1079,7 @@
                                 class="br-input"
                                 maxlength="80"
                                 [value]="rf.company"
+                                [placeholder]="eg(ex.references[0].company)"
                                 (input)="setItem('references', i, 'company', $event)"
                               />
                             </div>
@@ -1057,6 +1092,7 @@
                                 class="br-input"
                                 maxlength="120"
                                 [value]="rf.contact"
+                                [placeholder]="eg(ex.references[0].contact)"
                                 (input)="setItem('references', i, 'contact', $event)"
                               />
                             </div>
@@ -1102,7 +1138,19 @@
           BlueRise Classic
         </span>
       </div>
-      <br-resume-preview [resume]="resume()" [photo]="photo()" [videoUrl]="videoUrl()" />
+      @if (showingExample()) {
+        <p class="builder__example-note">
+          <span class="builder__example-tag">Example</span>
+          This is a sample resume. Start filling in the form and yours replaces it.
+        </p>
+      }
+      <div class="builder__preview-doc" [class.builder__preview-doc--example]="showingExample()">
+        <br-resume-preview
+          [resume]="showingExample() ? ex : resume()"
+          [photo]="photo()"
+          [videoUrl]="videoUrl()"
+        />
+      </div>
     </div>
   </div>
 

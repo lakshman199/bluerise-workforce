@@ -6,3 +6,4 @@ export * from './resume-pitch';
 export * from './saved-resume';
 export * from './staff-resume';
 export * from './support-ticket';
+export * from './us-states';

@@ -68,10 +68,11 @@ off.
 
 ## Staff
 
-BlueRise staff see every saved resume at `/staff/resumes` (a **Staff** link appears in
-the header). Staff are accounts whose Supabase `app_metadata.role` is `staff`. Only the
-project can set `app_metadata` (dashboard SQL or the secret key); a person cannot make
-themselves staff, unlike `user_metadata`, which they can edit.
+BlueRise staff see every saved resume at `/admin/resumes` (an **Admin** link appears in
+the header; the older `/staff/resumes` addresses forward there). Staff are accounts
+whose Supabase `app_metadata.role` is `staff`. Only the project can set `app_metadata`
+(dashboard SQL or the secret key); a person cannot make themselves staff, unlike
+`user_metadata`, which they can edit.
 
 The API checks the role on every staff request (`SupabaseAuthGuard`, then `StaffGuard`)
 and logs each resume a staff member opens, by IDs only. The website reads the role only

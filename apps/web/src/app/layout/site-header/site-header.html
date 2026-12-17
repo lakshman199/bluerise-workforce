@@ -44,13 +44,13 @@
           @if (isStaff()) {
             <a
               class="account-link account-link--staff"
-              routerLink="/staff/resumes"
+              routerLink="/admin"
               routerLinkActive="account-link--active"
               ariaCurrentWhenActive="page"
-              aria-label="Staff: saved resumes"
+              aria-label="Admin: saved resumes"
               (click)="closeMenu()"
             >
-              Staff
+              Admin
             </a>
           }
           @if (signedIn()) {

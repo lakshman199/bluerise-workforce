@@ -56,7 +56,7 @@ describe('StaffResumesPage', () => {
     const rows = root.querySelectorAll('tbody tr');
     expect(rows).toHaveLength(2);
     expect(rows[0]!.querySelector('a.staff__name')?.getAttribute('href')).toBe(
-      '/staff/resumes/id-1',
+      '/admin/resumes/id-1',
     );
     expect(rows[0]!.querySelector('a[href="mailto:p1@example.com"]')).not.toBeNull();
     expect(rows[0]!.querySelector('a[href="https://youtu.be/abc"]')).not.toBeNull();

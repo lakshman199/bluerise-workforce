@@ -108,10 +108,36 @@ describe('ResumeBuilderPage', () => {
     await fixture.whenStable();
   };
 
-  it('opens filled with the sample person, including the video QR code', () => {
+  it('opens empty, with the sample person as gray examples and a faded preview', async () => {
     expect(root.querySelector('h1')?.textContent).toContain('Resume Builder');
-    expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Daniel');
+    const first = root.querySelector<HTMLInputElement>('#rb-first')!;
+    expect(first.value).toBe('');
+    expect(first.placeholder).toBe('e.g. Daniel');
+    expect(root.querySelector<HTMLInputElement>('#rb-city')?.placeholder).toBe(
+      'e.g. Jersey City',
+    );
     expect(preview().querySelector('h2')?.textContent).toContain('Daniel Rivera');
+    expect(root.querySelector('.builder__preview-doc--example')).not.toBeNull();
+    expect(root.querySelector('.builder__example-note')?.textContent).toContain(
+      'Example',
+    );
+
+    await type('#rb-first', 'Ana');
+
+    expect(root.querySelector('.builder__preview-doc--example')).toBeNull();
+    expect(root.querySelector('.builder__example-note')).toBeNull();
+    expect(preview().querySelector('h2')?.textContent).toContain('Ana');
+    expect(previewText()).not.toContain('Rivera');
+  });
+
+  it('Fill sample shows the whole sample person, including the video QR code', async () => {
+    await click('Fill sample');
+
+    expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Daniel');
+    expect(root.querySelector<HTMLSelectElement>('#rb-state')?.value).toBe('NJ');
+    expect(root.querySelector('.builder__preview-doc--example')).toBeNull();
+    expect(preview().querySelector('h2')?.textContent).toContain('Daniel Rivera');
+    expect(previewText()).toContain('Jersey City, NJ');
     expect(previewText()).toContain('Shift Supervisor · 7 years experience');
     expect(previewText()).toContain('$20 – $24 / hour');
     expect(previewText()).toContain('Food safety · Expert');
@@ -122,17 +148,43 @@ describe('ResumeBuilderPage', () => {
     expect(root.querySelector('.builder__missing')).toBeNull();
   });
 
+  it('offers every state, DC and "Outside the US", and shows the pick on the resume', async () => {
+    const state = root.querySelector<HTMLSelectElement>('#rb-state')!;
+    const values = [...state.options].map((o) => o.value);
+    expect(values).toHaveLength(1 + 51 + 1);
+    expect(values).toContain('DC');
+    expect(values.at(-1)).toBe('OUTSIDE_US');
+
+    await type('#rb-city', 'Austin');
+    state.value = 'TX';
+    state.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(previewText()).toContain('Austin, TX');
+
+    await type('#rb-city', 'Toronto, Canada');
+    state.value = 'OUTSIDE_US';
+    state.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(previewText()).toContain('Toronto, Canada');
+    expect(previewText()).not.toContain('OUTSIDE_US');
+  });
+
   it('Clear all empties the resume, and Fill sample brings the sample back', async () => {
+    await click('Fill sample');
     await click('Clear all');
 
     expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('');
+    // Empty again, so the faded example comes back.
+    expect(root.querySelector('.builder__preview-doc--example')).not.toBeNull();
+    expect(root.querySelector('.builder__missing')?.textContent).toContain(
+      'First name, Last name, Email, Phone, City, State',
+    );
+
+    await type('#rb-years', '3');
     expect(preview().querySelector('h2')?.textContent).toContain('Your Name');
     expect(previewText()).toContain('Add your education on the left');
     expect(previewText()).toContain('Add skills on the left');
     expect(preview().querySelector('.preview__qr')).toBeNull();
-    expect(root.querySelector('.builder__missing')?.textContent).toContain(
-      'First name, Last name, Email, Phone, Location',
-    );
 
     await click('Fill sample');
 
@@ -149,7 +201,7 @@ describe('ResumeBuilderPage', () => {
     expect(preview().querySelector('h2')?.textContent).toContain('Ana Silva');
     expect(previewText()).toContain('ana@example.com');
     expect(root.querySelector('.builder__missing')?.textContent).toContain(
-      '(Phone, Location)',
+      '(Phone, City, State)',
     );
   });
 
@@ -161,6 +213,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('shows a QR code only when there is a video link', async () => {
+    await click('Fill sample');
     await openSection('Digital Profile');
     await type('#rb-video-link', '');
     expect(preview().querySelector('.preview__qr')).toBeNull();
@@ -194,6 +247,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('lists positions for the chosen job category and resets a position that does not fit', async () => {
+    await click('Fill sample');
     await openSection('Job Preferences');
     const category = root.querySelector<HTMLSelectElement>('#rb-category')!;
     const position = () => root.querySelector<HTMLSelectElement>('#rb-ptype')!;
@@ -317,6 +371,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('shows how complete the resume is next to the live preview', async () => {
+    await click('Fill sample');
     const progress = () => root.querySelector<HTMLElement>('[role="progressbar"]')!;
     expect(progress().getAttribute('aria-valuenow')).toBe('100');
 
@@ -330,7 +385,12 @@ describe('ResumeBuilderPage', () => {
     await type('#rb-last', 'Silva');
     await type('#rb-email', 'ana@example.com');
     await type('#rb-phone', '555 0100');
-    await type('#rb-location', 'Newark, NJ');
+    await type('#rb-city', 'Newark');
+    expect(progress().getAttribute('aria-valuenow')).toBe('0');
+    const state = root.querySelector<HTMLSelectElement>('#rb-state')!;
+    state.value = 'NJ';
+    state.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
     expect(progress().getAttribute('aria-valuenow')).toBe('10');
 
     await openSection('Job Preferences');
@@ -352,6 +412,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('puts the country calling code in front of the phone number', async () => {
+    await click('Fill sample');
     expect(previewText()).toContain('+1 201-555-0148');
 
     const country = root.querySelector<HTMLSelectElement>('#rb-phone-country')!;
@@ -403,6 +464,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('opens the recorder from Record video and gives focus back when it closes', async () => {
+    await click('Fill sample');
     Object.defineProperty(navigator, 'mediaDevices', {
       value: { getUserMedia: vi.fn(() => new Promise(() => undefined)) },
       configurable: true,
@@ -429,6 +491,7 @@ describe('ResumeBuilderPage', () => {
   });
 
   it('shows the sample pitch in the Digital Profile section', async () => {
+    await click('Fill sample');
     await openSection('Digital Profile');
     expect(root.querySelector<HTMLTextAreaElement>('.pitch__text')?.value).toContain(
       'Hi, I’m Daniel Rivera',
@@ -508,6 +571,7 @@ describe('ResumeBuilderPage', () => {
       await setUp(true);
       expect(status()).toContain('Not saved yet');
 
+      await click('Fill sample');
       await click('Save resume');
       await fixture.whenStable();
       expect(savedResumes.save).toHaveBeenCalledWith(

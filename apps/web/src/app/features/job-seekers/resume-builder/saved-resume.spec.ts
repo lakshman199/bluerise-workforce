@@ -36,4 +36,32 @@ describe('resumeFromSaved', () => {
     ]);
     expect('unknownField' in r).toBe(false);
   });
+
+  it('splits an older one-box location into city and state', () => {
+    const cases: [string, string, string][] = [
+      ['Jersey City, NJ', 'Jersey City', 'NJ'],
+      ['Austin, Texas 78701', 'Austin', 'TX'],
+      ['Concord New Hampshire', 'Concord', 'NH'],
+      ['newark nj', 'newark', 'NJ'],
+      ['Washington, D.C.', 'Washington', 'DC'],
+      ['Toronto, Canada', 'Toronto, Canada', ''],
+    ];
+    for (const [location, city, state] of cases) {
+      const r = resumeFromSaved({ location });
+      expect([r.city, r.state]).toEqual([city, state]);
+    }
+  });
+
+  it('keeps a saved city and state, and drops a state that is not on the list', () => {
+    expect(resumeFromSaved({ city: 'Newark', state: 'NJ' }).state).toBe('NJ');
+    expect(resumeFromSaved({ city: 'Lima', state: 'OUTSIDE_US' }).state).toBe(
+      'OUTSIDE_US',
+    );
+    const r = resumeFromSaved({
+      city: 'Newark',
+      state: 'Jersey',
+      location: 'Newark, NJ',
+    });
+    expect([r.city, r.state]).toEqual(['Newark', '']);
+  });
 });

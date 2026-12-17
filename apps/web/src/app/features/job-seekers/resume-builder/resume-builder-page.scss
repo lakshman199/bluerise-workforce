@@ -191,6 +191,31 @@ $stack-below: 1100px;
   }
 }
 
+// Before the person types anything, the preview shows the sample resume, faded.
+.builder__example-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-2);
+  margin: 0 0 var(--br-space-3);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.builder__example-tag {
+  padding: 0.125rem var(--br-space-2);
+  border-radius: 999px;
+  background: var(--br-color-surface);
+  border: 1px solid var(--br-color-border);
+  font-weight: var(--br-weight-semibold);
+  color: var(--br-color-text);
+}
+
+.builder__preview-doc--example {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
 .builder__preview-template {
   display: inline-flex;
   align-items: center;

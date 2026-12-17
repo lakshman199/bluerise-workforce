@@ -1,7 +1,7 @@
 <section class="staff">
   <div class="br-container br-container--wide">
     <header class="staff__header">
-      <p class="staff__eyebrow">Staff only</p>
+      <p class="staff__eyebrow">Admin only</p>
       <h1>Saved resumes</h1>
       <p class="staff__lead">Resumes job seekers saved in the resume builder, newest first.</p>
     </header>
@@ -66,7 +66,7 @@
             @for (item of items(); track item.id) {
               <tr>
                 <td>
-                  <a class="staff__name" [routerLink]="['/staff/resumes', item.id]">
+                  <a class="staff__name" [routerLink]="['/admin/resumes', item.id]">
                     {{ item.name || 'No name given' }}
                   </a>
                   @if (item.title) {

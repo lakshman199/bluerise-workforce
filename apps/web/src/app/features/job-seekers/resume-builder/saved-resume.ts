@@ -1,3 +1,5 @@
+import { isStateChoice, splitUsLocation } from '@bluerise/shared-types';
+
 import {
   type Resume,
   type ResumeAchievement,
@@ -30,6 +32,14 @@ export function resumeFromSaved(saved: unknown): Resume {
   }
 
   const r = resume as Resume;
+  if (!isStateChoice(r.state)) r.state = '';
+  // Resumes saved before City and State were separate have one "location" text instead.
+  const location = data['location'];
+  if (!r.city && !r.state && typeof location === 'string' && location.trim()) {
+    const split = splitUsLocation(location);
+    r.city = split.city;
+    r.state = split.state;
+  }
   if (data['salaryUnit'] !== 'hour' && data['salaryUnit'] !== 'year') {
     r.salaryUnit = blank.salaryUnit;
   }

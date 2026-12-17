@@ -4,6 +4,8 @@
  * here is sent to the API. See docs/design/job-seeker/job-seeker-resume-builder-spec.md.
  */
 
+import { OUTSIDE_US, usStateName } from '@bluerise/shared-types';
+
 import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/phone-countries';
 
 export type SalaryUnit = 'year' | 'hour';
@@ -55,7 +57,9 @@ export interface Resume {
   /** Two-letter country code for the phone's calling code, e.g. "US" for +1. */
   phoneCountry: string;
   phone: string;
-  location: string;
+  city: string;
+  /** A US state code such as "NJ", OUTSIDE_US, or '' when not picked yet. */
+  state: string;
   linkedin: string;
   github: string;
   portfolio: string;
@@ -439,7 +443,8 @@ export function blankResume(): Resume {
     email: '',
     phoneCountry: DEFAULT_PHONE_COUNTRY,
     phone: '',
-    location: '',
+    city: '',
+    state: '',
     linkedin: '',
     github: '',
     portfolio: '',
@@ -475,7 +480,8 @@ export function sampleResume(): Resume {
     years: '7',
     email: 'daniel.rivera@email.com',
     phone: '201-555-0148',
-    location: 'Jersey City, NJ',
+    city: 'Jersey City',
+    state: 'NJ',
     linkedin: 'linkedin.com/in/danielrivera',
     portfolio: 'danielrivera.com',
     category: 'Restaurant & Food Service',
@@ -535,6 +541,13 @@ export function sampleResume(): Resume {
   };
 }
 
+/** "Jersey City, NJ" for the resume; outside the US, just the city the person typed. */
+export function locationText(r: Pick<Resume, 'city' | 'state'>): string {
+  const city = r.city.trim();
+  const state = r.state === OUTSIDE_US || !usStateName(r.state) ? '' : r.state;
+  return [city, state].filter(Boolean).join(', ');
+}
+
 /** Required fields of section 1 that are still empty, by label. */
 export function missingRequired(r: Resume): string[] {
   const required: [string, string][] = [
@@ -542,7 +555,8 @@ export function missingRequired(r: Resume): string[] {
     ['Last name', r.last],
     ['Email', r.email],
     ['Phone', r.phone],
-    ['Location', r.location],
+    ['City', r.city],
+    ['State', r.state],
   ];
   return required.filter(([, value]) => !value.trim()).map(([label]) => label);
 }
@@ -609,7 +623,7 @@ export function pitchDetails(r: Resume): string {
   add('First name', r.first);
   add('Professional title', r.title);
   add('Years of experience', r.years);
-  add('Location', r.location);
+  add('Location', locationText(r));
   add('Job category', r.category);
   add('Position wanted', r.positionType);
   add('Work schedule wanted', r.modes.join(', '));
