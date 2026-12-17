@@ -19,7 +19,7 @@ export class SavedResumeRow {
   @Column({ type: 'jsonb' })
   data: Record<string, unknown>;
 
-  /** Copied out of `data` so staff can find resumes by job type later. */
+  /** Copied out of `data` so admins can find resumes by job type later. */
   @Column({ type: 'varchar', length: 120, nullable: true })
   category: string | null;
 

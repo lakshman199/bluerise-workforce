@@ -12,7 +12,7 @@ export interface AuthUser {
   id: string;
   email: string | null;
   /**
-   * From Supabase `app_metadata.role`, e.g. 'staff'. Only the project (dashboard, SQL or
+   * From Supabase `app_metadata.role`, e.g. 'admin'. Only the project (dashboard, SQL or
    * secret key) can set app_metadata; a person cannot change it about themselves.
    */
   role: string | null;

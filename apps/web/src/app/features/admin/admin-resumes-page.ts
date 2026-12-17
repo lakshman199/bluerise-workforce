@@ -1,27 +1,27 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { StaffResumeSummary } from '@bluerise/shared-types';
+import type { AdminResumeSummary } from '@bluerise/shared-types';
 
 import { toApiError } from '../../core/api/api-error';
-import { StaffResumeService } from '../../core/api/staff-resume.service';
+import { AdminResumeService } from '../../core/api/admin-resume.service';
 import { JOB_CATEGORY_GROUPS } from '../job-seekers/resume-builder/resume-builder-data';
-import { formatDate, safeVideoLink } from './staff-links';
+import { formatDate, safeVideoLink } from './admin-links';
 
 const PAGE_SIZE = 25;
 
-/** Staff only: every saved resume, newest first, with search and a category filter. */
+/** Admin only: every saved resume, newest first, with search and a category filter. */
 @Component({
-  selector: 'br-staff-resumes-page',
+  selector: 'br-admin-resumes-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
-  templateUrl: './staff-resumes-page.html',
-  styleUrl: './staff-pages.scss',
+  templateUrl: './admin-resumes-page.html',
+  styleUrl: './admin-pages.scss',
 })
-export class StaffResumesPage {
-  private readonly staffResumes = inject(StaffResumeService);
+export class AdminResumesPage {
+  private readonly adminResumes = inject(AdminResumeService);
 
   protected readonly categoryGroups = JOB_CATEGORY_GROUPS;
-  protected readonly items = signal<StaffResumeSummary[]>([]);
+  protected readonly items = signal<AdminResumeSummary[]>([]);
   protected readonly total = signal(0);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
@@ -54,7 +54,7 @@ export class StaffResumesPage {
     this.loading.set(true);
     this.error.set('');
     try {
-      const page = await this.staffResumes.list({
+      const page = await this.adminResumes.list({
         ...this.search,
         limit: PAGE_SIZE,
         offset: more ? this.items().length : 0,

@@ -9,22 +9,22 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { toApiError } from '../../core/api/api-error';
-import { StaffResumeService } from '../../core/api/staff-resume.service';
+import { AdminResumeService } from '../../core/api/admin-resume.service';
 import type { Resume } from '../job-seekers/resume-builder/resume-builder-data';
 import { ResumePreview } from '../job-seekers/resume-builder/resume-preview';
 import { resumeFromSaved } from '../job-seekers/resume-builder/saved-resume';
-import { formatDate, safeVideoLink } from './staff-links';
+import { formatDate, safeVideoLink } from './admin-links';
 
-/** Staff only: one saved resume, in the same BlueRise layout the job seeker sees. */
+/** Admin only: one saved resume, in the same BlueRise layout the job seeker sees. */
 @Component({
-  selector: 'br-staff-resume-page',
+  selector: 'br-admin-resume-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ResumePreview, RouterLink],
-  templateUrl: './staff-resume-page.html',
-  styleUrl: './staff-pages.scss',
+  templateUrl: './admin-resume-page.html',
+  styleUrl: './admin-pages.scss',
 })
-export class StaffResumePage {
-  private readonly staffResumes = inject(StaffResumeService);
+export class AdminResumePage {
+  private readonly adminResumes = inject(AdminResumeService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly resume = signal<Resume | null>(null);
@@ -55,12 +55,12 @@ export class StaffResumePage {
 
   private async load(): Promise<void> {
     try {
-      const detail = await this.staffResumes.get(this.id);
+      const detail = await this.adminResumes.get(this.id);
       this.resume.set(resumeFromSaved(detail.resume));
       this.updatedAt.set(detail.updatedAt);
       if (detail.hasPhoto) {
         try {
-          this.photo.set(URL.createObjectURL(await this.staffResumes.photo(this.id)));
+          this.photo.set(URL.createObjectURL(await this.adminResumes.photo(this.id)));
         } catch {
           // The resume is still useful without its photo.
         }

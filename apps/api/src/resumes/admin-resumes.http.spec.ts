@@ -10,19 +10,19 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
 import { ResponseEnvelopeInterceptor } from '../common/interceptors/response-envelope.interceptor';
-import { StaffGuard } from '../auth/staff.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { SupabaseAuthService } from '../auth/supabase-auth.service';
-import { StaffResumesController } from './staff-resumes.controller';
-import { StaffResumesService } from './staff-resumes.service';
+import { AdminResumesController } from './admin-resumes.controller';
+import { AdminResumesService } from './admin-resumes.service';
 
 const RESUME_ID = '33333333-3333-4333-8333-333333333333';
-const STAFF = { Authorization: 'Bearer staff-token' };
+const ADMIN = { Authorization: 'Bearer admin-token' };
 const JOB_SEEKER = { Authorization: 'Bearer job-seeker-token' };
 
-describe('/api/v1/staff/resumes', () => {
+describe('/api/v1/admin/resumes', () => {
   let app: INestApplication;
-  const staffResumes = {
+  const adminResumes = {
     list: jest.fn(),
     find: jest.fn(),
     findPhoto: jest.fn(),
@@ -31,17 +31,17 @@ describe('/api/v1/staff/resumes', () => {
   beforeAll(async () => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const moduleRef = await Test.createTestingModule({
-      controllers: [StaffResumesController],
+      controllers: [AdminResumesController],
       providers: [
         SupabaseAuthGuard,
-        StaffGuard,
-        { provide: StaffResumesService, useValue: staffResumes },
+        AdminGuard,
+        { provide: AdminResumesService, useValue: adminResumes },
         {
           provide: SupabaseAuthService,
           useValue: {
             verify: async (token: string) => {
-              if (token === 'staff-token')
-                return { id: 'staff-1', email: null, role: 'staff' };
+              if (token === 'admin-token')
+                return { id: 'admin-1', email: null, role: 'admin' };
               if (token === 'job-seeker-token')
                 return { id: 'user-1', email: null, role: null };
               throw new UnauthorizedException();
@@ -73,40 +73,40 @@ describe('/api/v1/staff/resumes', () => {
   });
 
   beforeEach(() => {
-    staffResumes.list.mockReset().mockResolvedValue({ items: [], total: 0 });
-    staffResumes.find.mockReset();
-    staffResumes.findPhoto.mockReset();
+    adminResumes.list.mockReset().mockResolvedValue({ items: [], total: 0 });
+    adminResumes.find.mockReset();
+    adminResumes.findPhoto.mockReset();
   });
 
   it('refuses people who are not logged in', async () => {
-    await request(app.getHttpServer()).get('/api/v1/staff/resumes').expect(401);
-    expect(staffResumes.list).not.toHaveBeenCalled();
+    await request(app.getHttpServer()).get('/api/v1/admin/resumes').expect(401);
+    expect(adminResumes.list).not.toHaveBeenCalled();
   });
 
   it('refuses logged-in job seekers', async () => {
     const server = app.getHttpServer();
-    await request(server).get('/api/v1/staff/resumes').set(JOB_SEEKER).expect(403);
+    await request(server).get('/api/v1/admin/resumes').set(JOB_SEEKER).expect(403);
     await request(server)
-      .get(`/api/v1/staff/resumes/${RESUME_ID}`)
+      .get(`/api/v1/admin/resumes/${RESUME_ID}`)
       .set(JOB_SEEKER)
       .expect(403);
     await request(server)
-      .get(`/api/v1/staff/resumes/${RESUME_ID}/photo`)
+      .get(`/api/v1/admin/resumes/${RESUME_ID}/photo`)
       .set(JOB_SEEKER)
       .expect(403);
-    expect(staffResumes.list).not.toHaveBeenCalled();
-    expect(staffResumes.find).not.toHaveBeenCalled();
-    expect(staffResumes.findPhoto).not.toHaveBeenCalled();
+    expect(adminResumes.list).not.toHaveBeenCalled();
+    expect(adminResumes.find).not.toHaveBeenCalled();
+    expect(adminResumes.findPhoto).not.toHaveBeenCalled();
   });
 
-  it('lists resumes for staff, passing the search on', async () => {
+  it('lists resumes for admins, passing the search on', async () => {
     const response = await request(app.getHttpServer())
-      .get('/api/v1/staff/resumes?q=maria&category=Warehouse&limit=10&offset=20')
-      .set(STAFF)
+      .get('/api/v1/admin/resumes?q=maria&category=Warehouse&limit=10&offset=20')
+      .set(ADMIN)
       .expect(200);
 
     expect(response.body).toEqual({ data: { items: [], total: 0 } });
-    expect(staffResumes.list).toHaveBeenCalledWith(
+    expect(adminResumes.list).toHaveBeenCalledWith(
       expect.objectContaining({
         q: 'maria',
         category: 'Warehouse',
@@ -118,13 +118,13 @@ describe('/api/v1/staff/resumes', () => {
 
   it('rejects a page size over the limit', async () => {
     await request(app.getHttpServer())
-      .get('/api/v1/staff/resumes?limit=500')
-      .set(STAFF)
+      .get('/api/v1/admin/resumes?limit=500')
+      .set(ADMIN)
       .expect(422);
   });
 
-  it('opens one resume and records which staff member looked', async () => {
-    staffResumes.find.mockResolvedValue({
+  it('opens one resume and records which admins looked', async () => {
+    adminResumes.find.mockResolvedValue({
       id: RESUME_ID,
       resume: { first: 'Maria' },
       updatedAt: 'x',
@@ -132,27 +132,27 @@ describe('/api/v1/staff/resumes', () => {
     });
 
     await request(app.getHttpServer())
-      .get(`/api/v1/staff/resumes/${RESUME_ID}`)
-      .set(STAFF)
+      .get(`/api/v1/admin/resumes/${RESUME_ID}`)
+      .set(ADMIN)
       .expect(200);
-    expect(staffResumes.find).toHaveBeenCalledWith(RESUME_ID, 'staff-1');
+    expect(adminResumes.find).toHaveBeenCalledWith(RESUME_ID, 'admin-1');
   });
 
   it('refuses an ID that is not a UUID', async () => {
     await request(app.getHttpServer())
-      .get('/api/v1/staff/resumes/not-an-id')
-      .set(STAFF)
+      .get('/api/v1/admin/resumes/not-an-id')
+      .set(ADMIN)
       .expect(400);
-    expect(staffResumes.find).not.toHaveBeenCalled();
+    expect(adminResumes.find).not.toHaveBeenCalled();
   });
 
-  it('sends a resume photo to staff', async () => {
+  it('sends a resume photo to an admin', async () => {
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-    staffResumes.findPhoto.mockResolvedValue({ contentType: 'image/jpeg', data: jpeg });
+    adminResumes.findPhoto.mockResolvedValue({ contentType: 'image/jpeg', data: jpeg });
 
     const response = await request(app.getHttpServer())
-      .get(`/api/v1/staff/resumes/${RESUME_ID}/photo`)
-      .set(STAFF)
+      .get(`/api/v1/admin/resumes/${RESUME_ID}/photo`)
+      .set(ADMIN)
       .expect(200);
     expect(response.headers['content-type']).toBe('image/jpeg');
     expect(response.headers['cache-control']).toBe('private, no-store');

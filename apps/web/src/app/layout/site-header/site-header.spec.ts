@@ -23,11 +23,11 @@ const STUB_ROUTES = [
 ];
 
 const profileState = signal<AccountProfile | null>(null);
-const staffState = signal(false);
+const adminState = signal(false);
 const authStub = {
   profile: profileState.asReadonly(),
   isSignedIn: computed(() => profileState() !== null),
-  isStaff: staffState.asReadonly(),
+  isAdmin: adminState.asReadonly(),
 };
 
 async function renderAt(path: string) {
@@ -241,18 +241,18 @@ describe('SiteHeader profile button', () => {
     expect(link?.querySelector('.account-link__avatar')?.textContent?.trim()).toBe('AL');
   });
 
-  it('shows the Admin link only to staff', async () => {
-    const staffLink = (fixture: { nativeElement: unknown }) =>
+  it('shows the Admin link only to admin', async () => {
+    const adminLink = (fixture: { nativeElement: unknown }) =>
       (fixture.nativeElement as HTMLElement).querySelector('a[href="/admin"]');
 
-    staffState.set(false);
-    expect(staffLink(await renderAt('/'))).toBeNull();
+    adminState.set(false);
+    expect(adminLink(await renderAt('/'))).toBeNull();
 
     TestBed.resetTestingModule();
-    staffState.set(true);
-    const link = staffLink(await renderAt('/'));
+    adminState.set(true);
+    const link = adminLink(await renderAt('/'));
     expect(link?.textContent?.trim()).toBe('Admin');
     expect(link?.getAttribute('aria-label')).toBe('Admin: saved resumes');
-    staffState.set(false);
+    adminState.set(false);
   });
 });

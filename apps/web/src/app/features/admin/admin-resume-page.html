@@ -1,6 +1,6 @@
-<section class="staff">
+<section class="admin">
   <div class="br-container br-container--wide">
-    <p class="staff__back">
+    <p class="admin__back">
       <a routerLink="/admin/resumes">← All saved resumes</a>
     </p>
 
@@ -9,13 +9,13 @@
     } @else if (error()) {
       <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
     } @else if (resume(); as r) {
-      <header class="staff__header staff__header--row">
+      <header class="admin__header admin__header--row">
         <div>
-          <p class="staff__eyebrow">Admin only</p>
+          <p class="admin__eyebrow">Admin only</p>
           <h1>{{ name() || 'No name given' }}</h1>
-          <p class="staff__lead">Last saved {{ formatDate(updatedAt(), true) }}</p>
+          <p class="admin__lead">Last saved {{ formatDate(updatedAt(), true) }}</p>
         </div>
-        <div class="staff__actions">
+        <div class="admin__actions">
           @if (r.email) {
             <a class="br-button br-button--secondary br-button--sm" [href]="'mailto:' + r.email">
               Email
@@ -42,7 +42,7 @@
         </div>
       </header>
 
-      <div class="staff__resume">
+      <div class="admin__resume">
         <br-resume-preview [resume]="r" [photo]="photo()" />
       </div>
     }

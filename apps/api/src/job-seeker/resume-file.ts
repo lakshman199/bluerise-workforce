@@ -29,7 +29,7 @@ function extensionOf(name: string): string {
   return dot === -1 ? '' : name.slice(dot).toLowerCase();
 }
 
-/** Keeps the name readable for staff while removing path parts and control characters. */
+/** Keeps the name readable for admins while removing path parts and control characters. */
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? 'resume';
   // eslint-disable-next-line no-control-regex

@@ -1,6 +1,6 @@
 import { type Routes } from '@angular/router';
 
-import { authGuard, guestGuard, staffGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, adminGuard } from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -290,15 +290,15 @@ export const routes: Routes = [
       },
     },
   },
-  // Admin pages (BlueRise staff). The older /staff/... addresses forward here.
+  // Admin pages. The older /staff/... addresses forward here.
   { path: 'admin', pathMatch: 'full', redirectTo: 'admin/resumes' },
   { path: 'staff/resumes', pathMatch: 'full', redirectTo: 'admin/resumes' },
   { path: 'staff/resumes/:id', redirectTo: 'admin/resumes/:id' },
   {
     path: 'admin/resumes',
-    canActivate: [staffGuard],
+    canActivate: [adminGuard],
     loadComponent: () =>
-      import('./features/staff/staff-resumes-page').then((m) => m.StaffResumesPage),
+      import('./features/admin/admin-resumes-page').then((m) => m.AdminResumesPage),
     resolve: { seo: seoResolver },
     data: {
       seo: {
@@ -310,9 +310,9 @@ export const routes: Routes = [
   },
   {
     path: 'admin/resumes/:id',
-    canActivate: [staffGuard],
+    canActivate: [adminGuard],
     loadComponent: () =>
-      import('./features/staff/staff-resume-page').then((m) => m.StaffResumePage),
+      import('./features/admin/admin-resume-page').then((m) => m.AdminResumePage),
     resolve: { seo: seoResolver },
     data: {
       seo: {

@@ -1,25 +1,25 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type {
-  StaffResumeDetail,
-  StaffResumeList,
-  StaffResumeSummary,
+  AdminResumeDetail,
+  AdminResumeList,
+  AdminResumeSummary,
 } from '@bluerise/shared-types';
 import { Repository } from 'typeorm';
 
-import type { ListStaffResumesDto } from './dto/list-staff-resumes.dto';
+import type { ListAdminResumesDto } from './dto/list-admin-resumes.dto';
 import { PhotoStorageService, type StoredPhoto } from './photo-storage.service';
 import { SavedResumeRow } from './saved-resume.entity';
 
 const DEFAULT_LIMIT = 25;
 
 /**
- * Read-only access to every saved resume, for BlueRise staff. Each view is logged with the
- * staff member's and the resume's IDs only (never names or contact details).
+ * Read-only access to every saved resume, for BlueRise admins. Each view is logged with the
+ * admin's and the resume's IDs only (never names or contact details).
  */
 @Injectable()
-export class StaffResumesService {
-  private readonly logger = new Logger(StaffResumesService.name);
+export class AdminResumesService {
+  private readonly logger = new Logger(AdminResumesService.name);
 
   constructor(
     @InjectRepository(SavedResumeRow)
@@ -27,7 +27,7 @@ export class StaffResumesService {
     private readonly photos: PhotoStorageService,
   ) {}
 
-  async list(query: ListStaffResumesDto): Promise<StaffResumeList> {
+  async list(query: ListAdminResumesDto): Promise<AdminResumeList> {
     const qb = this.rows
       .createQueryBuilder('r')
       .orderBy('r.updatedAt', 'DESC')
@@ -50,10 +50,10 @@ export class StaffResumesService {
     return { items: rows.map(toSummary), total };
   }
 
-  async find(id: string, staffId: string): Promise<StaffResumeDetail> {
+  async find(id: string, adminId: string): Promise<AdminResumeDetail> {
     const row = await this.rows.findOne({ where: { id } });
     if (!row) throw new NotFoundException('That resume does not exist.');
-    this.logger.log(`Staff ${staffId} viewed resume ${id}`);
+    this.logger.log(`Admin ${adminId} viewed resume ${id}`);
     return {
       id: row.id,
       resume: row.data,
@@ -70,7 +70,7 @@ export class StaffResumesService {
   }
 }
 
-function toSummary(row: SavedResumeRow): StaffResumeSummary {
+function toSummary(row: SavedResumeRow): AdminResumeSummary {
   const d = row.data;
   return {
     id: row.id,

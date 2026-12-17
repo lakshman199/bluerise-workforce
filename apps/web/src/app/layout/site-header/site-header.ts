@@ -40,7 +40,7 @@ export class SiteHeader {
 
   private readonly auth = inject(AuthService);
   protected readonly signedIn = this.auth.isSignedIn;
-  protected readonly isStaff = this.auth.isStaff;
+  protected readonly isAdmin = this.auth.isAdmin;
   /** Initials for the profile button, from the name given at sign-up, else the email. */
   protected readonly initials = computed(() => {
     const profile = this.auth.profile();

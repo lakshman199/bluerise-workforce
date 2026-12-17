@@ -1,5 +1,5 @@
-/** Staff only: one saved resume in the list at /staff/resumes. */
-export interface StaffResumeSummary {
+/** Admin only: one saved resume in the list at /admin/resumes. */
+export interface AdminResumeSummary {
   id: string;
   name: string;
   email: string;
@@ -12,13 +12,13 @@ export interface StaffResumeSummary {
   updatedAt: string;
 }
 
-export interface StaffResumeList {
-  items: StaffResumeSummary[];
+export interface AdminResumeList {
+  items: AdminResumeSummary[];
   total: number;
 }
 
-/** Staff only: one whole saved resume. Load its photo from `/staff/resumes/:id/photo`. */
-export interface StaffResumeDetail {
+/** Admin only: one whole saved resume. Load its photo from `/admin/resumes/:id/photo`. */
+export interface AdminResumeDetail {
   id: string;
   resume: Record<string, unknown>;
   updatedAt: string;
@@ -26,4 +26,4 @@ export interface StaffResumeDetail {
 }
 
 /** Most resumes one list request returns. */
-export const STAFF_RESUME_PAGE_MAX = 50;
+export const ADMIN_RESUME_PAGE_MAX = 50;
