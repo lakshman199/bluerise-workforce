@@ -41,3 +41,16 @@ uses the TypeScript [development](../apps/web/src/environments/environment.ts) a
 [production](../apps/web/src/environments/environment.production.ts) environment files
 for its API base. `WEB_PORT` changes the Compose host mapping. The Angular development
 server takes its port from the web workspace script.
+
+## Optional Talent Pool address suggestions
+
+Set `WEB_GEOAPIFY_API_KEY` in the Git-ignored `apps/web/.env.local` for local
+development. The web build environment can supply the same variable and takes
+precedence. Restart `npm run dev:web` or rebuild after changing it. The web npm hooks
+generate `public/address-config.json`, which is served publicly and excluded from Git.
+Use a browser key restricted to your allowed website origins. Never use a server secret.
+
+After four characters and a 350 ms pause, the browser sends the typed street query to
+[Geoapify Address Autocomplete](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/).
+It does not send resume text. Without a key or when the provider is unavailable,
+candidates can enter their address manually.

@@ -50,12 +50,12 @@
   width: fit-content;
   padding: 0.4rem 0.85rem;
   border-radius: var(--br-radius-full);
-  background: rgb(231 240 255 / 78%);
+  background: var(--br-color-primary-soft);
   font-size: 0.6875rem;
   font-weight: var(--br-weight-semibold);
   letter-spacing: var(--br-tracking-wide);
   text-transform: uppercase;
-  color: var(--br-blue-800);
+  color: var(--br-color-primary-ink);
 
   &::before {
     content: '';

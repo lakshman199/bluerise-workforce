@@ -1,16 +1,16 @@
 <article class="calc">
-  <header class="br-section calc__hero">
+  <header class="br-section calc__hero br-glow">
     <div class="br-container calc__hero-inner">
       <p class="br-eyebrow">{{ eyebrow }}</p>
-      <h1 [innerHTML]="headlineHtml"></h1>
-      <p class="br-lead">{{ intro }}</p>
+      <h1 brReveal [innerHTML]="headlineHtml"></h1>
+      <p brReveal class="br-lead">{{ intro }}</p>
     </div>
   </header>
 
   <section class="br-section br-section--sunken calc__body" aria-label="Cost calculator">
     <div class="br-container calc__grid">
       <form class="calc__panel calc__form" (submit)="$event.preventDefault()" novalidate>
-        <h2 class="calc__panel-title">{{ formTitle }}</h2>
+        <h2 brReveal class="calc__panel-title">{{ formTitle }}</h2>
         <p class="br-hint">{{ formNote }}</p>
 
         <div class="br-field">
@@ -111,7 +111,7 @@
       </form>
 
       <div class="calc__panel calc__result" aria-live="polite">
-        <h2 class="calc__panel-title">{{ resultTitle }}</h2>
+        <h2 brReveal class="calc__panel-title">{{ resultTitle }}</h2>
         <p class="br-hint calc__context">{{ businessLabel() }} · {{ workers() }} workers</p>
 
         <div class="calc__line">
@@ -151,7 +151,7 @@
 
   <section class="br-section" aria-labelledby="calc-included">
     <div class="br-container">
-      <h2 id="calc-included" class="calc__section-title">{{ includedTitle }}</h2>
+      <h2 brReveal id="calc-included" class="calc__section-title">{{ includedTitle }}</h2>
       <ul class="calc__included">
         @for (item of included; track item.title) {
           <li>
@@ -165,8 +165,8 @@
 
   <section class="br-section br-section--sunken" aria-labelledby="calc-cta">
     <div class="br-container calc__cta">
-      <h2 id="calc-cta">{{ ctaTitle }}</h2>
-      <p class="br-lead">{{ ctaBody }}</p>
+      <h2 brReveal id="calc-cta">{{ ctaTitle }}</h2>
+      <p brReveal class="br-lead">{{ ctaBody }}</p>
       <div class="br-cluster calc__actions">
         <a class="br-button br-button--primary br-button--lg" [routerLink]="primaryHref">
           {{ primaryCta }}

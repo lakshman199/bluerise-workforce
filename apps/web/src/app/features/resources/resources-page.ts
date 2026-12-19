@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../shared/reveal';
 import { emphasize } from '../../shared/emphasize';
 import {
   RESOURCES_AUDIENCE_LEAD,
@@ -27,7 +28,7 @@ import {
 @Component({
   selector: 'br-resources-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './resources-page.html',
   styleUrl: './resources-page.scss',
 })

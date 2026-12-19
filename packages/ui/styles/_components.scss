@@ -47,12 +47,12 @@
 
 .br-button--primary {
   background: var(--br-color-cta);
-  color: var(--br-color-text-inverse);
+  color: var(--br-color-on-primary);
   box-shadow: var(--br-shadow-xs);
 
   &:hover:not(:disabled) {
     background: var(--br-color-cta-hover);
-    color: var(--br-color-text-inverse);
+    color: var(--br-color-on-primary);
   }
 
   &:active:not(:disabled) {
@@ -61,14 +61,18 @@
 }
 
 .br-button--secondary {
-  background: var(--br-color-surface);
-  border-color: var(--br-color-border-strong);
-  color: var(--br-color-text);
+  background: var(--br-color-primary-soft);
+  border-color: var(--br-color-primary);
+  color: var(--br-color-primary-ink);
 
   &:hover:not(:disabled) {
-    background: var(--br-color-surface-sunken);
-    border-color: var(--br-neutral-400);
-    color: var(--br-color-text);
+    background: var(--br-color-primary-surface);
+    border-color: var(--br-color-primary-hover);
+    color: var(--br-color-primary-active);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--br-color-primary-border);
   }
 }
 
@@ -92,13 +96,18 @@
   }
 }
 
+.br-button--inverse,
+.br-button--outline-inverse {
+  --br-color-focus: var(--br-color-primary-border);
+}
+
 .br-button--inverse {
   background: var(--br-color-surface);
-  color: var(--br-blue-800);
+  color: var(--br-color-primary-ink);
 
   &:hover:not(:disabled) {
-    background: var(--br-blue-50);
-    color: var(--br-blue-900);
+    background: var(--br-color-primary-soft);
+    color: var(--br-color-primary-active);
   }
 }
 
@@ -198,12 +207,12 @@
   }
 
   &:hover:not(:disabled):not(:focus) {
-    border-color: var(--br-neutral-400);
+    border-color: var(--br-color-focus);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--br-color-primary);
+    border-color: var(--br-color-focus);
     box-shadow: var(--br-shadow-focus);
   }
 

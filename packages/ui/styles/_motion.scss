@@ -1,0 +1,59 @@
+// Keep content visible if scripting, observers or scroll timelines are unavailable.
+.br-glow {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse closest-side, var(--br-glow-soft), transparent);
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .br-revealed {
+    animation: br-rise var(--br-reveal-duration) var(--br-ease-out) backwards;
+    &:is(h1, h2) {
+      --br-reveal-distance: var(--br-reveal-heading-distance);
+    }
+    &:is(p, li) {
+      animation-delay: var(--br-reveal-stagger);
+    }
+    &:is(p + p, li + li) {
+      animation-delay: calc(2 * var(--br-reveal-stagger));
+    }
+    &[brReveal='quiet'] {
+      --br-reveal-distance: 0px;
+    }
+  }
+
+  // Let the browser track reading position without scroll handlers.
+  @supports (animation-timeline: view()) {
+    .br-glow::before {
+      animation: br-reading-glow auto linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes br-rise {
+  from {
+    opacity: 0.86;
+    translate: 0 var(--br-reveal-distance);
+  }
+}
+
+@keyframes br-reading-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  55% {
+    opacity: 0.55;
+  }
+}

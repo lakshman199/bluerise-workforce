@@ -1,9 +1,9 @@
 <article class="contact">
-  <header class="br-section contact__hero">
+  <header class="br-section contact__hero br-glow">
     <div class="br-container contact__hero-inner">
       <p class="br-eyebrow">{{ eyebrow }}</p>
-      <h1 [innerHTML]="headlineHtml"></h1>
-      <p class="br-lead">{{ intro }}</p>
+      <h1 brReveal [innerHTML]="headlineHtml"></h1>
+      <p brReveal class="br-lead">{{ intro }}</p>
     </div>
   </header>
 
@@ -12,7 +12,7 @@
       <div class="contact__card">
         <aside class="contact__info">
           <p class="contact__info-eyebrow">{{ infoEyebrow }}</p>
-          <h2 id="contact-info-title">{{ infoTitle }}</h2>
+          <h2 brReveal id="contact-info-title">{{ infoTitle }}</h2>
           <p>{{ infoLead }}</p>
           <p class="contact__email">
             <span class="contact__email-label">{{ emailLabel }}</span>

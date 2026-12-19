@@ -9,6 +9,7 @@ import { finalize } from 'rxjs';
 
 import type { ContactSubject } from '@bluerise/shared-types';
 
+import { Reveal } from '../../shared/reveal';
 import { ContactService } from '../../core/api/contact.service';
 import { toApiError, type ApiError } from '../../core/api/api-error';
 import { PUBLIC_CONTACT_EMAIL } from '../../layout/navigation';
@@ -37,7 +38,7 @@ const phonePattern = /^[+\d().\-\s]{7,32}$/;
 @Component({
   selector: 'br-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [Reveal, ReactiveFormsModule],
   templateUrl: './contact-page.html',
   styleUrl: './contact-page.scss',
 })

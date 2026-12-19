@@ -7,23 +7,24 @@
  * BlueRise employees.
  */
 
-export const ABOUT_EYEBROW = 'About BlueRise Workforce';
+export const ABOUT_STORY = [
+  'BlueRise was created to make hiring and workforce support simpler for both employers and job seekers. Employers often spend too much time searching for reliable candidates, while job seekers repeat the same information across different applications without knowing where the right opportunity may come from.',
+  'BlueRise brings those two sides together. Job seekers can create a profile, upload or build a resume, share their work preferences, and join a talent pool. Employers can use BlueRise to reach candidates, improve hiring efficiency, and access workforce support when they need it.',
+  'Our goal is to build a transparent workforce platform where job seekers can access opportunities without unnecessary barriers and employers can get practical hiring support without complicated processes.',
+] as const;
 
-export const ABOUT_HEADLINE_LEAD = 'Workforce Solutions';
-export const ABOUT_HEADLINE_ACCENT = 'Built Around People.';
-export const ABOUT_HEADLINE = `${ABOUT_HEADLINE_LEAD} ${ABOUT_HEADLINE_ACCENT}`;
+export const ABOUT_SOLUTIONS = [
+  'For job seekers, BlueRise reduces the friction of applying repeatedly by creating one structured profile that can be used to connect with relevant employers.',
+  'For employers, BlueRise helps reduce sourcing time, organize candidate information, and provide access to recruiting and workforce services.',
+] as const;
 
-export const ABOUT_INTRO =
-  'BlueRise helps businesses manage and support their workforce while creating better experiences for the people who make business possible.';
+export const ABOUT_MODEL = [
+  'Job seekers can use core services such as joining the Talent Pool and building a resume. Employers can access recruiting, candidate matching, workforce support, and future premium tools.',
+  'BlueRise primarily earns revenue from employer services. Core job-seeker access is intended to remain free wherever possible. If any optional paid service is introduced, pricing should be shown clearly before the user chooses it.',
+] as const;
 
-/** Shorter homepage supporting line; same meaning as the previous About intro. */
 export const ABOUT_HOME_INTRO =
   'BlueRise Workforce believes work is more than employment — it is a pathway to dignity, stability, growth, and opportunity.';
-
-export const ABOUT_PRIMARY_CTA = 'Our Purpose';
-export const ABOUT_PRIMARY_HREF = '#why';
-export const ABOUT_SECONDARY_CTA = 'Talk to Our Team';
-export const ABOUT_SECONDARY_HREF = '/contact';
 
 export const ABOUT_HERO_IMAGE = {
   src: '/images/about/bluerise-team-collaboration.webp',
@@ -32,15 +33,9 @@ export const ABOUT_HERO_IMAGE = {
   alt: 'Illustration of a professional team collaborating in a BlueRise-branded workspace.',
 } as const;
 
-export const ABOUT_WHY_HEADLINE_LEAD = 'Why BlueRise';
-export const ABOUT_WHY_HEADLINE_ACCENT = 'Exists';
-
-export const ABOUT_MISSION_LABEL = 'Our Mission';
-
+// Shared with the Support Assistant.
 export const ABOUT_MISSION =
   'Help businesses build stronger workforces through practical support, better employee experiences, and meaningful opportunities.';
-
-export const ABOUT_VISION_LABEL = 'Our Vision';
 
 export const ABOUT_VISION =
   'A future where growing businesses and their people have the tools and support they need to succeed together.';
@@ -88,69 +83,6 @@ export const TALENT_THEMES: readonly string[] = TALENT_IDEAS.map((item) => item.
 export const ABOUT_HOME_CTA = 'Learn More About BlueRise';
 export const ABOUT_HOME_CTA_HREF = '/about';
 
-export const ABOUT_VALUES_HEADLINE = 'The Values Behind BlueRise';
-
-export type AboutValueIcon =
-  | 'empowerment'
-  | 'integrity'
-  | 'inclusion'
-  | 'compassion'
-  | 'excellence'
-  | 'impact';
-
-export interface AboutValue {
-  readonly id: AboutValueIcon;
-  readonly title: string;
-  readonly body: string;
-  readonly icon: AboutValueIcon;
-}
-
-export const ABOUT_VALUES: readonly AboutValue[] = [
-  {
-    id: 'empowerment',
-    title: 'Empowerment',
-    body: 'Give people the tools and confidence to move forward.',
-    icon: 'empowerment',
-  },
-  {
-    id: 'integrity',
-    title: 'Integrity',
-    body: 'Build trust through responsible and transparent action.',
-    icon: 'integrity',
-  },
-  {
-    id: 'inclusion',
-    title: 'Inclusion',
-    body: 'Create opportunities where more people can participate and succeed.',
-    icon: 'inclusion',
-  },
-  {
-    id: 'compassion',
-    title: 'Compassion',
-    body: 'Keep people at the center of how we work.',
-    icon: 'compassion',
-  },
-  {
-    id: 'excellence',
-    title: 'Excellence',
-    body: 'Deliver thoughtful, reliable workforce experiences.',
-    icon: 'excellence',
-  },
-  {
-    id: 'impact',
-    title: 'Impact',
-    body: 'Create outcomes that strengthen businesses and communities.',
-    icon: 'impact',
-  },
-] as const;
-
-export const ABOUT_CLOSE_HEADLINE_LEAD = 'Stronger Workforces Start';
-export const ABOUT_CLOSE_HEADLINE_ACCENT = 'with Stronger Partnerships.';
-export const ABOUT_CLOSE_LEAD =
-  'See how BlueRise can support your business and your workforce.';
-export const ABOUT_CLOSE_CTA = 'Talk to Our Team';
-export const ABOUT_CLOSE_HREF = '/contact';
-
 export const ABOUT_SEO_TITLE = 'About Us';
 export const ABOUT_SEO_DESCRIPTION =
-  'BlueRise helps businesses manage and support their workforce while creating better experiences for the people who make business possible.';
+  'BlueRise was created to make hiring and workforce support simpler for both employers and job seekers.';

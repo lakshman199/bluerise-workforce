@@ -6,24 +6,11 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import {
-  ABOUT_HOME_CTA,
-  ABOUT_HOME_CTA_HREF,
-} from '../about/about-content';
-import { InclusionCommitment } from '../inclusion/inclusion-commitment';
+import { Reveal } from '../../shared/reveal';
 import { HeroGlance } from './hero-glance';
 import {
-  CLOSE_EYEBROW,
-  CLOSE_HEADLINE_ACCENT,
-  CLOSE_HEADLINE_LEAD,
+  AUDIENCES,
   CLOSE_LEAD,
-  CLOSE_PRIMARY_CTA,
-  CLOSE_PRIMARY_HREF,
-  COMMUNITY_CLOSING,
-  COMMUNITY_EYEBROW,
-  COMMUNITY_HEADLINE,
-  COMMUNITY_ITEMS,
-  COMMUNITY_LEAD,
   HERO_EYEBROW,
   HERO_HEADLINE_ACCENT,
   HERO_HEADLINE_PRIMARY,
@@ -35,30 +22,13 @@ import {
   HERO_SCENE_ALT,
   HERO_SCENE_FRAMES,
   HERO_SERVICE_CARDS,
-  HOW_IT_WORKS_EYEBROW,
-  HOW_IT_WORKS_HEADLINE_ACCENT,
-  HOW_IT_WORKS_HEADLINE_LEAD,
-  HOW_IT_WORKS_LEAD,
   HOW_IT_WORKS_STEPS,
-  PURPOSE_EYEBROW,
-  PURPOSE_HEADLINE_ACCENT,
-  PURPOSE_HEADLINE_LEAD,
-  PURPOSE_ITEMS,
-  PURPOSE_LEAD,
-  TOGETHER_CTA,
-  TOGETHER_CTA_HREF,
-  TOGETHER_HEADLINE_ACCENT,
-  TOGETHER_HEADLINE_LEAD,
-  TOGETHER_LEAD,
-  TRUST_EYEBROW,
-  TRUST_HEADLINE_ACCENT,
-  TRUST_HEADLINE_LEAD,
   TRUST_LEAD,
 } from './home-content';
 
 @Component({
   selector: 'br-home',
-  imports: [RouterLink, HeroGlance, InclusionCommitment],
+  imports: [Reveal, RouterLink, HeroGlance],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,43 +81,16 @@ export class Home {
       image.removeAttribute('src');
     }
   }
-  protected readonly purposeEyebrow = PURPOSE_EYEBROW;
-  protected readonly purposeHeadlineLead = PURPOSE_HEADLINE_LEAD;
-  protected readonly purposeHeadlineAccent = PURPOSE_HEADLINE_ACCENT;
-  protected readonly purposeLead = PURPOSE_LEAD;
-  protected readonly purposeItems = PURPOSE_ITEMS;
-  protected readonly trustEyebrow = TRUST_EYEBROW;
-  protected readonly trustHeadlineLead = TRUST_HEADLINE_LEAD;
-  protected readonly trustHeadlineAccent = TRUST_HEADLINE_ACCENT;
-  protected readonly trustLead = TRUST_LEAD;
-  protected readonly aboutCta = ABOUT_HOME_CTA;
-  protected readonly aboutCtaHref = ABOUT_HOME_CTA_HREF;
-  protected readonly communityEyebrow = COMMUNITY_EYEBROW;
-  protected readonly communityHeadline = COMMUNITY_HEADLINE;
-  protected readonly communityLead = COMMUNITY_LEAD;
-  protected readonly communityItems = COMMUNITY_ITEMS;
-  protected readonly communityClosing = COMMUNITY_CLOSING;
-  protected readonly togetherHeadlineLead = TOGETHER_HEADLINE_LEAD;
-  protected readonly togetherHeadlineAccent = TOGETHER_HEADLINE_ACCENT;
-  protected readonly togetherLead = TOGETHER_LEAD;
-  protected readonly togetherCta = TOGETHER_CTA;
-  protected readonly togetherCtaHref = TOGETHER_CTA_HREF;
-  protected readonly howItWorksEyebrow = HOW_IT_WORKS_EYEBROW;
-  protected readonly howItWorksHeadlineLead = HOW_IT_WORKS_HEADLINE_LEAD;
-  protected readonly howItWorksHeadlineAccent = HOW_IT_WORKS_HEADLINE_ACCENT;
-  protected readonly howItWorksLead = HOW_IT_WORKS_LEAD;
+
+  protected readonly audiences = AUDIENCES;
   protected readonly howItWorksSteps = HOW_IT_WORKS_STEPS;
-  protected readonly closeEyebrow = CLOSE_EYEBROW;
-  protected readonly closeHeadlineLead = CLOSE_HEADLINE_LEAD;
-  protected readonly closeHeadlineAccent = CLOSE_HEADLINE_ACCENT;
+  protected readonly trustLead = TRUST_LEAD;
   protected readonly closeLead = CLOSE_LEAD;
-  protected readonly closePrimaryCta = CLOSE_PRIMARY_CTA;
-  protected readonly closePrimaryHref = CLOSE_PRIMARY_HREF;
 
   constructor() {
     afterNextRender(() => {
       const hash = window.location.hash;
-      if (hash === '#glance' || hash === '#purpose') {
+      if (hash === '#glance' || hash === '#purpose' || hash === HERO_PRIMARY_HREF) {
         this.scrollIdIntoView(hash.slice(1), false);
       }
     });
@@ -159,7 +102,7 @@ export class Home {
    */
   protected onHeroPrimaryCta(event: Event): void {
     event.preventDefault();
-    this.scrollIdIntoView('glance', true);
+    this.scrollIdIntoView(this.primaryHref.slice(1), true);
   }
 
   private scrollIdIntoView(id: string, smooth: boolean): void {

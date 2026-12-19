@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,32 +12,45 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandLogo } from '../brand-logo/brand-logo';
-import {
-  PRIMARY_NAV,
-  PUBLIC_CONTACT_EMAIL,
-  SOCIAL_CONNECT_LABEL,
-  UTILITY_CONTACT_LABEL,
-  VERIFIED_SOCIAL_PROFILES,
-} from '../navigation';
-import { SocialLinks } from '../social-links/social-links';
+import { PRIMARY_NAV } from '../navigation';
 
 @Component({
   selector: 'br-site-header',
-  imports: [RouterLink, RouterLinkActive, BrandLogo, SocialLinks],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, BrandLogo],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(document:keydown.escape)': 'closeMenu()',
+    '(document:keydown.escape)': 'escape()',
+    '(document:click)': 'dismissOutside($event)',
+    '(document:focusin)': 'dismissOutside($event)',
   },
 })
 export class SiteHeader {
   protected readonly navItems = PRIMARY_NAV;
-  protected readonly contactEmail = PUBLIC_CONTACT_EMAIL;
-  protected readonly connectLabel = SOCIAL_CONNECT_LABEL;
-  protected readonly utilityContactLabel = UTILITY_CONTACT_LABEL;
-  protected readonly hasSocial = VERIFIED_SOCIAL_PROFILES.length > 0;
   protected readonly menuOpen = signal(false);
+
+  protected readonly servicesTrigger = signal<HTMLButtonElement | null>(null);
+
+  protected toggleServices(button: HTMLButtonElement): void {
+    this.servicesTrigger.update((current) => (current === button ? null : button));
+  }
+
+  protected dismissOutside(event: Event): void {
+    const button = this.servicesTrigger();
+    if (button && !button.parentElement?.contains(event.target as Node))
+      this.servicesTrigger.set(null);
+  }
+
+  protected escape(): void {
+    const button = this.servicesTrigger();
+    if (!button) {
+      this.closeMenu();
+      return;
+    }
+    this.servicesTrigger.set(null);
+    button.focus();
+  }
 
   private readonly auth = inject(AuthService);
   protected readonly signedIn = this.auth.isSignedIn;
@@ -54,10 +68,12 @@ export class SiteHeader {
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 
   protected toggleMenu(): void {
+    this.servicesTrigger.set(null);
     this.menuOpen.update((open) => !open);
   }
 
   protected closeMenu(): void {
+    this.servicesTrigger.set(null);
     if (!this.menuOpen()) {
       return;
     }

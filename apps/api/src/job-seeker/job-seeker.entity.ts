@@ -26,6 +26,30 @@ export class JobSeekerSubmission {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Column({ name: 'title_prefix', type: 'varchar', length: 5, nullable: true })
+  titlePrefix: string | null;
+
+  @Column({ name: 'middle_name', type: 'varchar', length: 80, nullable: true })
+  middleName: string | null;
+
+  @Column({ name: 'preferred_name', type: 'varchar', length: 80, nullable: true })
+  preferredName: string | null;
+
+  @Column({ name: 'address_line_1', type: 'varchar', length: 160, nullable: true })
+  addressLine1: string | null;
+
+  @Column({ name: 'address_line_2', type: 'varchar', length: 160, nullable: true })
+  addressLine2: string | null;
+
+  @Column({ name: 'city', type: 'varchar', length: 100, nullable: true })
+  city: string | null;
+
+  @Column({ name: 'state_province', type: 'varchar', length: 100, nullable: true })
+  stateProvince: string | null;
+
+  @Column({ name: 'country', type: 'varchar', length: 100, nullable: true })
+  country: string | null;
+
   @Column({ name: 'first_name', type: 'varchar', length: 80 })
   firstName: string;
 
@@ -38,8 +62,8 @@ export class JobSeekerSubmission {
   @Column({ type: 'varchar', length: 254, nullable: true })
   email: string | null;
 
-  @Column({ type: 'varchar', length: 5 })
-  zip: string;
+  @Column({ name: 'zip', type: 'varchar', length: 20 })
+  postalCode: string;
 
   @Column({ name: 'work_status', type: 'varchar', length: 16 })
   workStatus: JobSeekerWorkStatus;

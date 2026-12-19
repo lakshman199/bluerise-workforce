@@ -33,11 +33,19 @@ export class JobSeekerService {
   ): Promise<JobSeekerSubmissionReceipt> {
     const roles = [...new Set(input.roles)];
     const submission = this.submissions.create({
+      titlePrefix: input.titlePrefix ?? null,
+      middleName: input.middleName ?? null,
+      preferredName: input.preferredName ?? null,
+      addressLine1: input.addressLine1,
+      addressLine2: input.addressLine2 ?? null,
+      city: input.city,
+      stateProvince: input.stateProvince,
+      country: input.country,
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
       phone: input.phone.trim(),
-      email: input.email?.trim() ? input.email.trim().toLowerCase() : null,
-      zip: input.zip.trim(),
+      email: input.email.trim().toLowerCase(),
+      postalCode: input.postalCode.trim(),
       workStatus: input.workStatus,
       roles,
       roleOther:

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../shared/reveal';
 import { emphasize } from '../../shared/emphasize';
 import {
   INCLUSION_CAREERS_BODY,
@@ -31,7 +32,7 @@ import { InclusionCommitment } from './inclusion-commitment';
 @Component({
   selector: 'br-inclusion-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, InclusionCommitment],
+  imports: [Reveal, RouterLink, InclusionCommitment],
   templateUrl: './inclusion-page.html',
   styleUrl: './inclusion-page.scss',
 })

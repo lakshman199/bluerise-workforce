@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../shared/reveal';
 import { emphasize } from '../../shared/emphasize';
 import {
   INCLUSION_CLOSING,
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'br-inclusion-commitment',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './inclusion-commitment.html',
   styleUrl: './inclusion-commitment.scss',
 })

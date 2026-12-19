@@ -7,19 +7,18 @@
 :root {
   // ---------------------------------------------------------------------------
   // Primary ramp
-  // `--br-blue-600` is the primary. It clears 6.1:1 against white in both
-  // directions, so it works as a text colour and as a button fill.
+  // Logo blue (500) and wordmark (900), with a deeper action shade on ivory.
   // ---------------------------------------------------------------------------
-  --br-blue-50: #eef5ff;
-  --br-blue-100: #d9e8ff;
-  --br-blue-200: #bcd7ff;
-  --br-blue-300: #8ebfff;
-  --br-blue-400: #599dff;
-  --br-blue-500: #337aff;
-  --br-blue-600: #1a56db;
-  --br-blue-700: #1743ad;
-  --br-blue-800: #17398b;
-  --br-blue-900: #17346f;
+  --br-blue-50: #f0f8ff;
+  --br-blue-100: #dcefff;
+  --br-blue-200: #b9def8;
+  --br-blue-300: #89c6ed;
+  --br-blue-400: #419bd3;
+  --br-blue-500: #0072b5;
+  --br-blue-600: #0066a3;
+  --br-blue-700: #005387;
+  --br-blue-800: #003c69;
+  --br-blue-900: #001955;
 
   // ---------------------------------------------------------------------------
   // Neutrals. Warm ivory for public surfaces; navy remains for inverse bands.
@@ -83,18 +82,21 @@
   --br-color-primary: var(--br-blue-600);
   --br-color-primary-hover: var(--br-blue-700);
   --br-color-primary-active: var(--br-blue-800);
-  --br-color-primary-surface: #e7f0ff;
+  --br-color-primary-soft: var(--br-blue-50);
+  --br-color-primary-surface: var(--br-blue-100);
+  --br-color-primary-ink: var(--br-blue-800);
+  --br-color-on-primary: #fff;
   --br-color-primary-border: var(--br-blue-200);
 
-  --br-color-cta: var(--br-navy-900);
-  --br-color-cta-hover: var(--br-navy-800);
-  --br-color-cta-active: var(--br-navy-950);
+  --br-color-cta: var(--br-color-primary);
+  --br-color-cta-hover: var(--br-color-primary-hover);
+  --br-color-cta-active: var(--br-color-primary-active);
 
-  --br-color-accent: #7a5c10;
+  --br-color-accent: var(--br-color-primary);
   --br-color-focus: var(--br-blue-500);
 
   --br-color-nav: var(--br-navy-800);
-  --br-color-nav-hover: var(--br-blue-800);
+  --br-color-nav-hover: var(--br-color-primary-ink);
 
   // Warm ivory glass for the public header. 88–94% keeps the bar translucent
   // without reading as frosted white plastic. `#fffdf8` is `--br-neutral-0`.
@@ -182,7 +184,7 @@
   --br-shadow-sm: 0 6px 18px rgb(55 42 24 / 6%);
   --br-shadow-md: 0 16px 40px rgb(55 42 24 / 8%);
   --br-shadow-lg: 0 28px 64px rgb(55 42 24 / 10%);
-  --br-shadow-focus: 0 0 0 3px rgb(51 122 255 / 30%);
+  --br-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--br-color-focus) 28%, transparent);
 
   // ---------------------------------------------------------------------------
   // Motion
@@ -190,6 +192,11 @@
   --br-duration-fast: 120ms;
   --br-duration-base: 200ms;
   --br-duration-slow: 320ms;
+  --br-reveal-duration: 640ms;
+  --br-reveal-distance: 12px;
+  --br-reveal-heading-distance: 16px;
+  --br-reveal-stagger: 45ms;
+  --br-glow-soft: var(--br-color-primary-surface);
   --br-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --br-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 

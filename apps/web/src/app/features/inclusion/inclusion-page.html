@@ -1,10 +1,10 @@
 <article class="inclusion">
-  <header class="br-section inclusion__hero">
+  <header class="br-section inclusion__hero br-glow">
     <div class="br-container inclusion__hero-grid">
       <div class="inclusion__hero-copy">
         <p class="br-eyebrow">{{ eyebrow }}</p>
-        <h1 [innerHTML]="headlineHtml"></h1>
-        <p class="br-lead">{{ lede }}</p>
+        <h1 brReveal [innerHTML]="headlineHtml"></h1>
+        <p brReveal class="br-lead">{{ lede }}</p>
       </div>
       <div class="inclusion__hero-visual" aria-hidden="true">
         <div class="inclusion__orb inclusion__orb--one"></div>
@@ -28,8 +28,8 @@
   <section class="br-section inclusion__pathways" aria-labelledby="inclusion-pathways">
     <div class="br-container inclusion__pathways-inner">
       <p class="br-eyebrow">{{ pathwaysEyebrow }}</p>
-      <h2 id="inclusion-pathways">{{ pathwaysTitle }}</h2>
-      <p class="br-lead">{{ pathwaysBody }}</p>
+      <h2 brReveal id="inclusion-pathways">{{ pathwaysTitle }}</h2>
+      <p brReveal class="br-lead">{{ pathwaysBody }}</p>
       <ul class="inclusion__list">
         @for (item of pathwaysItems; track item) {
           <li>{{ item }}</li>
@@ -45,12 +45,12 @@
     <div class="br-container inclusion__split-grid">
       <article class="inclusion__panel">
         <p class="br-eyebrow">{{ trainingEyebrow }}</p>
-        <h2 id="inclusion-training">{{ trainingTitle }}</h2>
+        <h2 brReveal id="inclusion-training">{{ trainingTitle }}</h2>
         <p>{{ trainingBody }}</p>
       </article>
       <article class="inclusion__panel">
         <p class="br-eyebrow">{{ employersEyebrow }}</p>
-        <h2 id="inclusion-employers">{{ employersTitle }}</h2>
+        <h2 brReveal id="inclusion-employers">{{ employersTitle }}</h2>
         <p>{{ employersBody }}</p>
       </article>
     </div>
@@ -59,15 +59,15 @@
   <section class="br-section inclusion__careers" aria-labelledby="inclusion-careers">
     <div class="br-container inclusion__careers-inner">
       <p class="br-eyebrow">{{ careersEyebrow }}</p>
-      <h2 id="inclusion-careers">{{ careersTitle }}</h2>
-      <p class="br-lead">{{ careersBody }}</p>
+      <h2 brReveal id="inclusion-careers">{{ careersTitle }}</h2>
+      <p brReveal class="br-lead">{{ careersBody }}</p>
     </div>
   </section>
 
   <section class="br-section inclusion__cta" aria-labelledby="inclusion-cta">
     <div class="br-container inclusion__cta-inner">
-      <h2 id="inclusion-cta">{{ ctaTitle }}</h2>
-      <p class="br-lead">{{ closing }}</p>
+      <h2 brReveal id="inclusion-cta">{{ ctaTitle }}</h2>
+      <p brReveal class="br-lead">{{ closing }}</p>
       <div class="br-cluster inclusion__actions">
         <a class="br-button br-button--primary br-button--lg" [routerLink]="primaryCtaHref">
           {{ primaryCta }}

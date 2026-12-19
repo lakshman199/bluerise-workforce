@@ -11,18 +11,12 @@
 }
 
 .glance-heading {
-  margin: 0 0 var(--br-space-5);
-  font-size: clamp(1.28rem, 1.08rem + 0.9vw, 1.72rem);
+  margin: 0;
+  font-size: var(--br-text-2xl);
   font-weight: var(--br-weight-semibold);
   letter-spacing: var(--br-tracking-snug);
   line-height: 1.28;
   color: var(--br-color-text);
-  opacity: 0;
-  transform: translate3d(0, 12px, 0);
-}
-
-.hero-glance--visible .glance-heading {
-  animation: glance-enter 0.7s var(--br-ease-out) forwards;
 }
 
 .glance-heading__float {
@@ -32,8 +26,12 @@
   animation: glance-heading-float 6.6s ease-in-out infinite alternate;
 }
 
+.glance-intro {
+  margin: var(--br-space-2) 0 var(--br-space-5);
+  color: var(--br-color-text-muted);
+}
+
 .glance-heading__lead {
-  display: block;
   color: var(--br-color-text);
 }
 
@@ -57,7 +55,7 @@
   background: linear-gradient(
     90deg,
     var(--br-color-primary) 0%,
-    rgb(26 86 219 / 28%) 100%
+    color-mix(in srgb, var(--br-color-primary) 28%, transparent) 100%
   );
   opacity: 0.45;
   pointer-events: none;
@@ -96,24 +94,6 @@
   height: 100%;
   color: inherit;
   text-decoration: none;
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-}
-
-.hero-glance--visible .glance-card {
-  animation: glance-enter 0.72s var(--br-ease-out) forwards;
-}
-
-.hero-glance--visible .glance-card--hire {
-  animation-delay: 0ms;
-}
-
-.hero-glance--visible .glance-card--operations {
-  animation-delay: 100ms;
-}
-
-.hero-glance--visible .glance-card--support {
-  animation-delay: 200ms;
 }
 
 .glance-card__lift {
@@ -316,13 +296,6 @@
   }
 }
 
-@keyframes glance-enter {
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes glance-heading-float {
   from {
     transform: translate3d(0, 2px, 0);
@@ -365,14 +338,6 @@
   }
 }
 
-@media (scripting: none) {
-  .glance-heading,
-  .glance-card {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @include bp.reduced-motion {
   .glance-heading,
   .glance-heading__float,
@@ -383,8 +348,6 @@
   .glance-card__lift,
   .glance-card__icon,
   .glance-card__arrow,
-  .hero-glance--visible .glance-heading,
-  .hero-glance--visible .glance-card,
   .glance-card--hire .glance-card__float,
   .glance-card--operations .glance-card__float,
   .glance-card--support .glance-card__float {

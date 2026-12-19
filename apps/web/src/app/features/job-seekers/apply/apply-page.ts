@@ -1,10 +1,10 @@
-import { NgTemplateOutlet } from '@angular/common';
+﻿import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  computed,
   inject,
+  computed,
   signal,
 } from '@angular/core';
 import {
@@ -18,6 +18,10 @@ import {
 import {
   type CreateJobSeekerRequest,
   JOB_SEEKER_JOB_TYPES,
+  JOB_SEEKER_PREFIXES,
+  type JobSeekerPrefix,
+  validPostalCode,
+  JOB_SEEKER_ROLES,
   JOB_SEEKER_TRAVEL_MILES,
   JOB_SEEKER_WORK_STATUSES,
   type JobSeekerJobType,
@@ -27,6 +31,17 @@ import {
   RESUME_ALLOWED_EXTENSIONS,
   RESUME_MAX_BYTES,
 } from '@bluerise/shared-types';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  PHONE_COUNTRIES,
+  type PhoneCountry,
+  DEFAULT_PHONE_COUNTRY,
+  dialCode,
+} from '../../../core/phone/phone-countries';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
+import { Reveal } from '../../../shared/reveal';
+import { candidatePhone } from './candidate-phone';
+import { AddressSuggestions, type AddressSuggestion } from './address-suggestions';
 import { finalize } from 'rxjs';
 
 import { toApiError, type ApiError } from '../../../core/api/api-error';
@@ -42,7 +57,6 @@ import {
   APPLY_RESUME_HINT,
   APPLY_SECTION_ABOUT,
   APPLY_SECTION_RESUME,
-  APPLY_SECTION_WHEN,
   APPLY_SECTION_WORK,
   APPLY_SUBMITTING_LABEL,
   APPLY_SUBMIT_LABEL,
@@ -50,12 +64,13 @@ import {
   APPLY_SUCCESS_BODY,
   APPLY_SUCCESS_TITLE,
 } from './apply-content';
-import { ROLE_CATEGORIES, type RoleCategory, roleLabel } from './role-categories';
+import { parseResumeContacts, type TalentPoolResumePrefill } from './resume-prefill';
+import { ResumeTextExtractor } from './resume-text-extractor.service';
+import { ROLE_CATEGORIES, roleLabel } from './role-categories';
 
-const PHONE_PATTERN = /^[+\d().\-\s]{7,32}$/;
-const ZIP_PATTERN = /^\d{5}$/;
-
-type ListField = 'roles';
+function requiredText(max: number) {
+  return [Validators.required, Validators.pattern(/\S/), Validators.maxLength(max)];
+}
 
 const atLeastOne: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   Array.isArray(control.value) && control.value.length > 0 ? null : { atLeastOne: true };
@@ -74,25 +89,109 @@ function optionalNumber(min: number, max: number): ValidatorFn {
 @Component({
   selector: 'br-apply-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, NgTemplateOutlet],
+  imports: [Reveal, ReactiveFormsModule, NgTemplateOutlet],
+  providers: [AddressSuggestions],
   templateUrl: './apply-page.html',
   styleUrl: './apply-page.scss',
 })
 export class ApplyPage {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly extractor = inject(ResumeTextExtractor);
   private readonly jobSeekers = inject(JobSeekerService);
 
-  /**
-   * Hover opens categories only on devices with a real pointer (laptops, desktops).
-   * Phones and tablets have no hover, so there a tap opens a category instead.
-   */
-  private readonly canHover =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  protected readonly prefixes = JOB_SEEKER_PREFIXES;
+  protected readonly countries = PHONE_COUNTRIES;
+  protected readonly countryQuery = signal<string | null>(null);
+  protected readonly activeCountry = signal(-1);
+  protected readonly countryOptions = computed(() => {
+    const query = this.countryQuery()?.trim().toLowerCase();
+    if (!query) return this.countries;
+    const rank = ({ name, code }: PhoneCountry) => {
+      if (code.toLowerCase() === query || name.toLowerCase() === query) return 0;
+      return name.toLowerCase().startsWith(query) ? 1 : 2;
+    };
+    return this.countries
+      .filter(
+        ({ name, code, dial }) =>
+          name.toLowerCase().includes(query) ||
+          code.toLowerCase() === query ||
+          dial.startsWith(query),
+      )
+      .sort((a, b) => rank(a) - rank(b));
+  });
+
+  protected searchCountries(query: string | null): void {
+    this.countryQuery.set(query);
+    this.activeCountry.set(-1);
+  }
+
+  protected selectCountry(item: PhoneCountry): void {
+    this.country.setValue(item.name);
+    this.country.markAsDirty();
+    this.searchCountries(null);
+  }
+
+  protected countryKey(event: KeyboardEvent): void {
+    if (event.isComposing) return;
+    const index = this.activeCountry();
+    const options = this.countryOptions();
+    if (event.key === 'Escape') {
+      this.searchCountries(null);
+      return;
+    }
+    if (event.key === 'Enter' && this.countryQuery() !== null) {
+      event.preventDefault();
+      const item =
+        options[index] ??
+        options.find(
+          (c) => c.name.toLowerCase() === this.country.value.trim().toLowerCase(),
+        ) ??
+        (options.length === 1 ? options[0] : undefined);
+      if (item) this.selectCountry(item);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (this.countryQuery() === null) this.searchCountries('');
+    if (!options.length) return;
+    const next =
+      event.key === 'ArrowDown'
+        ? (index + 1) % options.length
+        : index <= 0
+          ? options.length - 1
+          : index - 1;
+    this.activeCountry.set(next);
+    document
+      .getElementById('country-option-' + options[next].code)
+      ?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  protected readonly addresses = inject(AddressSuggestions);
+  protected readonly region =
+    this.formBuilder.nonNullable.control<string>(DEFAULT_PHONE_COUNTRY);
+  private readonly country = this.formBuilder.nonNullable.control('', [
+    ...requiredText(100),
+    (control: AbstractControl) =>
+      !control.value ||
+      this.countries.some(
+        (item) => item.name.toLowerCase() === String(control.value).trim().toLowerCase(),
+      )
+        ? null
+        : { country: true },
+  ]);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.hoverTimer));
+    const { phone, postalCode } = this.form.controls;
+    this.region.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => phone.updateValueAndValidity());
+    this.country.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => postalCode.updateValueAndValidity());
+    inject(DestroyRef).onDestroy(() => {
+      this.reading?.abort();
+      this.addresses.clear();
+    });
   }
 
   protected readonly eyebrow = APPLY_EYEBROW;
@@ -100,7 +199,6 @@ export class ApplyPage {
   protected readonly intro = APPLY_INTRO;
   protected readonly sectionAbout = APPLY_SECTION_ABOUT;
   protected readonly sectionWork = APPLY_SECTION_WORK;
-  protected readonly sectionWhen = APPLY_SECTION_WHEN;
   protected readonly sectionResume = APPLY_SECTION_RESUME;
   protected readonly resumeHint = APPLY_RESUME_HINT;
   protected readonly consentLabel = APPLY_CONSENT_LABEL;
@@ -119,79 +217,115 @@ export class ApplyPage {
 
   protected readonly roleCategories = ROLE_CATEGORIES;
   protected readonly roleLabel = roleLabel;
-  protected readonly categoryHint = this.canHover
-    ? 'Point to a category to see its jobs, then tick the ones that fit.'
-    : 'Tap a category to see its jobs, then tick the ones that fit.';
-
-  /** The category whose jobs are showing. It stays open until another is chosen. */
-  protected readonly activeCategory = signal<string | null>(null);
-  protected readonly activeRoleCategory = computed(
-    () => ROLE_CATEGORIES.find((c) => c.key === this.activeCategory()) ?? null,
-  );
-  private hoverTimer: ReturnType<typeof setTimeout> | undefined;
-
   protected readonly submitting = signal(false);
   protected readonly submitted = signal(false);
   protected readonly submitAttempted = signal(false);
   protected readonly apiError = signal<ApiError | null>(null);
+  protected readonly draggingResume = signal(false);
   protected readonly resume = signal<File | null>(null);
   protected readonly resumeError = signal<string | null>(null);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.maxLength(80)]],
-    lastName: ['', [Validators.required, Validators.maxLength(80)]],
-    phone: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
-    email: ['', [Validators.email, Validators.maxLength(254)]],
-    zip: ['', [Validators.required, Validators.pattern(ZIP_PATTERN)]],
+    titlePrefix: ['' as JobSeekerPrefix | ''],
+    firstName: ['', requiredText(80)],
+    middleName: ['', Validators.maxLength(80)],
+    lastName: ['', requiredText(80)],
+    preferredName: ['', Validators.maxLength(80)],
+    phoneRegion: this.region,
+    phone: [
+      '',
+      [
+        Validators.required,
+        (control: AbstractControl) =>
+          !control.value || candidatePhone(control.value as string, this.region.value)
+            ? null
+            : { phone: true },
+      ],
+    ],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[^@\s]+@[^@\s]+\.[a-z]{2,63}$/i),
+        Validators.maxLength(254),
+      ],
+    ],
+    addressLine1: ['', requiredText(160)],
+    addressLine2: ['', Validators.maxLength(160)],
+    city: ['', requiredText(100)],
+    stateProvince: ['', requiredText(100)],
+    postalCode: [
+      '',
+      [
+        Validators.required,
+        (control: AbstractControl) =>
+          !control.value ||
+          validPostalCode((control.value as string).trim(), this.country.value)
+            ? null
+            : { postal: true },
+      ],
+    ],
+    country: this.country,
     workStatus: ['looking' as JobSeekerWorkStatus, Validators.required],
     roles: [[] as JobSeekerRole[], atLeastOne],
     roleOther: ['', Validators.maxLength(80)],
     experienceYears: ['', optionalNumber(0, 60)],
-    expectedHourlyPay: ['', optionalNumber(0, 500)],
     languages: ['', Validators.maxLength(100)],
-    jobType: ['either' as JobSeekerJobType, Validators.required],
+    expectedHourlyPay: ['', optionalNumber(0, 500)],
     earliestStart: [''],
-    travelMiles: [''],
     hasCar: [''],
+    jobType: ['either' as JobSeekerJobType, Validators.required],
+    travelMiles: [''],
     workAuthorized: ['', Validators.required],
     consent: [false, Validators.requiredTrue],
   });
 
-  protected isChecked(field: ListField, value: string): boolean {
-    return (this.form.controls[field].value as string[]).includes(value);
+  protected chooseAddress(address: AddressSuggestion): void {
+    this.addresses.clear();
+    this.form.patchValue(address);
+    for (const key of Object.keys(address) as (keyof AddressSuggestion)[])
+      this.form.controls[key].markAsDirty();
   }
 
-  protected toggle(field: ListField, value: string, checked: boolean): void {
-    const control = this.form.controls[field];
-    const current = control.value as string[];
-    const next = checked ? [...current, value] : current.filter((v) => v !== value);
-    control.setValue([...new Set(next)] as never);
-    control.markAsTouched();
-    if (field === 'roles') {
-      this.form.controls.roleOther.updateValueAndValidity();
+  protected addressKey(event: KeyboardEvent): void {
+    if (event.isComposing) return;
+    const { items, active } = this.addresses;
+    if (event.key === 'Escape') {
+      this.addresses.clear();
+      return;
+    }
+    if (!items().length) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (active() < 0) return;
+      this.chooseAddress(items()[active()]);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      active.set(
+        event.key === 'ArrowDown'
+          ? (active() + 1) % items().length
+          : active() <= 0
+            ? items().length - 1
+            : active() - 1,
+      );
     }
   }
 
-  /** A short pause before switching, so brushing past a category doesn't swap the list. */
-  protected onCategoryEnter(key: string): void {
-    if (!this.canHover) return;
-    clearTimeout(this.hoverTimer);
-    this.hoverTimer = setTimeout(() => this.activeCategory.set(key), 150);
+  protected addRole(select: HTMLSelectElement): void {
+    const roles = this.form.controls.roles;
+    const role = JOB_SEEKER_ROLES.find((option) => option.value === select.value)?.value;
+    if (role && !roles.value.includes(role)) {
+      roles.setValue([...roles.value, role]);
+      roles.markAsTouched();
+    }
+    select.value = '';
   }
 
-  protected onCategoryLeave(): void {
-    clearTimeout(this.hoverTimer);
-  }
-
-  /** Click or tap works on every device, and is how keyboard users open a category. */
-  protected onCategoryClick(key: string): void {
-    clearTimeout(this.hoverTimer);
-    this.activeCategory.set(key);
-  }
-
-  protected countIn(category: RoleCategory): number {
-    const picked = this.form.controls.roles.value;
-    return category.roles.filter((role) => picked.includes(role)).length;
+  protected removeRole(role: JobSeekerRole): void {
+    const roles = this.form.controls.roles;
+    roles.setValue(roles.value.filter((value) => value !== role));
+    if (role === 'other') this.form.controls.roleOther.reset();
   }
 
   protected otherRoleChosen(): boolean {
@@ -223,12 +357,12 @@ export class ApplyPage {
         ? 'Please answer this question.'
         : 'This field is required.';
     }
-    if (errors['email']) return 'Enter an email address in the form name@example.com.';
-    if (errors['pattern']) {
-      return name === 'zip'
-        ? 'Enter a 5-digit ZIP code.'
-        : 'Enter a phone number using digits, spaces, or + ( ) - .';
-    }
+    if (name === 'email') return 'Enter a valid email address, like name@example.com.';
+    if (errors['phone'])
+      return 'Enter a valid phone number for the selected calling code.';
+    if (errors['country']) return 'Choose a country from the list.';
+    if (errors['postal']) return 'Enter a valid ZIP or postal code for this country.';
+    if (errors['pattern']) return 'This field is required.';
     if (errors['range']) {
       const { min, max } = errors['range'] as { min: number; max: number };
       return `Enter a number from ${min} to ${max}.`;
@@ -237,12 +371,64 @@ export class ApplyPage {
     return 'Check this answer.';
   }
 
+  protected readonly readingStatus = signal<
+    'idle' | 'reading' | 'filled' | 'success' | 'fallback'
+  >('idle');
+  private reading?: AbortController;
+
+  private resetResume(): void {
+    this.reading?.abort();
+    this.reading = undefined;
+    this.readingStatus.set('idle');
+    this.resume.set(null);
+  }
+
+  private async readResume(file: File): Promise<void> {
+    const controller = new AbortController();
+    this.reading = controller;
+    this.readingStatus.set('reading');
+    const text = await this.extractor.extract(file, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!text) {
+      this.readingStatus.set('fallback');
+      return;
+    }
+
+    const contacts = parseResumeContacts(text);
+    let filled = false;
+    for (const field of Object.keys(contacts) as (keyof TalentPoolResumePrefill)[]) {
+      const control = this.form.controls[field];
+      let value = contacts[field];
+      if (!value || control.dirty || control.value) continue;
+      if (
+        field === 'country' &&
+        /^(?:U\.?S\.?A?\.?|United States of America)$/i.test(value)
+      )
+        value = 'United States';
+      if (field === 'phone') {
+        if (value.startsWith('+')) {
+          const number = parsePhoneNumberFromString(value);
+          if (
+            !number?.country ||
+            (this.region.dirty && this.region.value !== number.country)
+          )
+            continue;
+          this.region.setValue(number.country);
+          value = number.nationalNumber;
+        } else if (dialCode(this.region.value) !== '+1') continue;
+      }
+      this.form.patchValue({ [field]: value });
+      filled = true;
+    }
+    this.readingStatus.set(filled ? 'filled' : 'success');
+  }
+
   protected onResume(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     this.resumeError.set(null);
     if (!file) {
-      this.resume.set(null);
+      this.resetResume();
       return;
     }
     const name = file.name.toLowerCase();
@@ -256,15 +442,17 @@ export class ApplyPage {
     }
     if (this.resumeError()) {
       input.value = '';
-      this.resume.set(null);
+      this.resetResume();
       return;
     }
+    this.resetResume();
     this.resume.set(file);
+    void this.readResume(file);
   }
 
   protected removeResume(input: HTMLInputElement): void {
     input.value = '';
-    this.resume.set(null);
+    this.resetResume();
     this.resumeError.set(null);
   }
 
@@ -285,6 +473,8 @@ export class ApplyPage {
       return;
     }
 
+    this.addresses.clear();
+    this.searchCountries(null);
     this.submitting.set(true);
     this.jobSeekers
       .submit(this.toRequest(), this.resume())
@@ -293,7 +483,7 @@ export class ApplyPage {
         next: () => {
           this.submitted.set(true);
           this.form.reset();
-          this.resume.set(null);
+          this.resetResume();
           this.submitAttempted.set(false);
         },
         error: (error: unknown) => this.apiError.set(toApiError(error)),
@@ -313,27 +503,34 @@ export class ApplyPage {
   private toRequest(): CreateJobSeekerRequest {
     const v = this.form.getRawValue();
     const optionalText = (s: string) => (s.trim() ? s.trim() : undefined);
-    const optionalNum = (s: string) => (s === '' ? undefined : Number(s));
-    const yesNo = (s: string) => (s === 'yes' ? true : s === 'no' ? false : undefined);
+    const optionalNum = (s: string) => (s == null || s === '' ? undefined : Number(s));
 
     return {
       firstName: v.firstName.trim(),
       lastName: v.lastName.trim(),
-      phone: v.phone.trim(),
-      email: optionalText(v.email),
-      zip: v.zip.trim(),
+      titlePrefix: v.titlePrefix || undefined,
+      middleName: optionalText(v.middleName),
+      preferredName: optionalText(v.preferredName),
+      phone: candidatePhone(v.phone, v.phoneRegion)!,
+      email: v.email.trim(),
+      addressLine1: v.addressLine1.trim(),
+      addressLine2: optionalText(v.addressLine2),
+      city: v.city.trim(),
+      stateProvince: v.stateProvince.trim(),
+      postalCode: v.postalCode.trim(),
+      country: v.country.trim(),
       workStatus: v.workStatus,
       roles: v.roles,
       roleOther: v.roles.includes('other') ? optionalText(v.roleOther) : undefined,
       experienceYears: optionalNum(v.experienceYears),
-      expectedHourlyPay: optionalNum(v.expectedHourlyPay),
       languages: optionalText(v.languages),
-      jobType: v.jobType,
+      expectedHourlyPay: optionalNum(v.expectedHourlyPay),
       earliestStart: optionalText(v.earliestStart),
+      hasCar: v.hasCar ? v.hasCar === 'yes' : undefined,
+      jobType: v.jobType,
       travelMiles: v.travelMiles
         ? (Number(v.travelMiles) as JobSeekerTravelMiles)
         : undefined,
-      hasCar: yesNo(v.hasCar),
       workAuthorized: v.workAuthorized === 'yes',
       consent: v.consent,
     };

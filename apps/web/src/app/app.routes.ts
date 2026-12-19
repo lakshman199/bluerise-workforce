@@ -116,6 +116,19 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'careers',
+    loadComponent: () =>
+      import('./features/careers/careers-page').then((m) => m.CareersPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Careers at BlueRise',
+        description:
+          "We're building this page. Check back soon for career opportunities with BlueRise.",
+      },
+    },
+  },
+  {
     path: 'our-solutions',
     loadComponent: () =>
       import('./features/solutions/solutions-page').then((m) => m.SolutionsPage),

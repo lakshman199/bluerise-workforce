@@ -1,18 +1,3 @@
-<div class="utility">
-  <div class="br-container utility__inner" [class.utility__inner--with-social]="hasSocial">
-    @if (hasSocial) {
-      <div class="utility__connect">
-        <p class="utility__label">{{ connectLabel }}</p>
-        <br-social-links />
-      </div>
-    }
-    <div class="utility__contact">
-      <a class="utility__email" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
-      <a class="utility__cta" routerLink="/contact">{{ utilityContactLabel }}</a>
-    </div>
-  </div>
-</div>
-
 <header class="header">
   <div class="br-container header__frame">
     <div class="header__shell">
@@ -21,23 +6,8 @@
           <br-brand-logo />
         </a>
 
-        <nav class="nav br-hide-below-md" aria-label="Primary">
-          <ul class="nav__list">
-            @for (item of navItems; track item.path) {
-              <li>
-                <a
-                  class="nav__link"
-                  [class.nav__link--cta]="item.path === '/contact'"
-                  [routerLink]="item.path"
-                  routerLinkActive="nav__link--active"
-                  [routerLinkActiveOptions]="{ exact: item.exact === true }"
-                  ariaCurrentWhenActive="page"
-                >
-                  {{ item.label }}
-                </a>
-              </li>
-            }
-          </ul>
+        <nav class="nav br-hide-below-lg" aria-label="Primary">
+          <ng-container *ngTemplateOutlet="links; context: { $implicit: false }" />
         </nav>
 
         <div class="header__actions">
@@ -72,7 +42,7 @@
           <button
             #menuToggle
             type="button"
-            class="br-button br-button--ghost br-button--icon br-hide-from-md"
+            class="br-button br-button--ghost br-button--icon br-hide-from-lg"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-menu"
             (click)="toggleMenu()"
@@ -104,28 +74,72 @@
       </div>
 
       @if (menuOpen()) {
-        <div id="mobile-menu" class="mobile-menu br-hide-from-md">
+        <div id="mobile-menu" class="mobile-menu br-hide-from-lg">
           <nav aria-label="Primary, mobile">
-            <ul class="mobile-menu__list">
-              @for (item of navItems; track item.path) {
-                <li>
-                  <a
-                    class="mobile-menu__link"
-                    [class.mobile-menu__link--cta]="item.path === '/contact'"
-                    [routerLink]="item.path"
-                    routerLinkActive="mobile-menu__link--active"
-                    [routerLinkActiveOptions]="{ exact: item.exact === true }"
-                    ariaCurrentWhenActive="page"
-                    (click)="closeMenu()"
-                  >
-                    {{ item.label }}
-                  </a>
-                </li>
-              }
-            </ul>
+            <ng-container *ngTemplateOutlet="links; context: { $implicit: true }" />
           </nav>
         </div>
       }
     </div>
   </div>
 </header>
+
+<ng-template #links let-mobile>
+  @let linkClass = mobile ? 'mobile-menu__link' : 'nav__link';
+  <ul [class]="mobile ? 'mobile-menu__list' : 'nav__list'">
+    @for (item of navItems; track item.label) {
+      @if ('children' in item) {
+        <li class="services" routerLinkActive="services--active">
+          @let id = mobile ? 'mobile-services' : 'desktop-services';
+          <button
+            #trigger
+            type="button"
+            [class]="linkClass"
+            [attr.aria-expanded]="servicesTrigger() === trigger"
+            [attr.aria-controls]="id"
+            (click)="toggleServices(trigger)"
+          >
+            {{ item.label }}
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 6l5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <ul [id]="id" [hidden]="servicesTrigger() !== trigger" class="services__links">
+            @for (service of item.children; track service.path) {
+              <li>
+                <a
+                  [routerLink]="service.path"
+                  routerLinkActive="services__current"
+                  ariaCurrentWhenActive="page"
+                  (click)="closeMenu()"
+                >
+                  {{ service.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </li>
+      } @else {
+        <li>
+          <a
+            [class]="linkClass"
+            [routerLink]="item.path"
+            [routerLinkActive]="linkClass + '--active'"
+            [routerLinkActiveOptions]="{ exact: item.exact === true }"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()"
+          >
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    }
+  </ul>
+</ng-template>

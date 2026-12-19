@@ -1,3 +1,6 @@
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 
 describe('public route SEO', () => {
@@ -14,6 +17,7 @@ describe('public route SEO', () => {
       'inclusion',
       'employers',
       'job-seekers',
+      'careers',
       'our-solutions',
       'benefits',
       'industries',
@@ -36,4 +40,20 @@ describe('public route SEO', () => {
     expect(seoFor('design-system')?.noIndex).toBe(true);
     expect(seoFor('**')?.noIndex).toBe(true);
   });
+});
+
+it('loads the Careers placeholder from the public route', async () => {
+  const careers = routes.find((route) => route.path === 'careers')!;
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: careers.path, loadComponent: careers.loadComponent }]),
+    ],
+  });
+  const harness = await RouterTestingHarness.create('/careers');
+  expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(
+    'Careers at BlueRise',
+  );
+  expect(harness.routeNativeElement?.querySelector('p')?.textContent?.trim()).toBe(
+    "We're building this page. Check back soon for career opportunities with BlueRise.",
+  );
 });

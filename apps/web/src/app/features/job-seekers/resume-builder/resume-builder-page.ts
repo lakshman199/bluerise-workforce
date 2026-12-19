@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { Reveal } from '../../../shared/reveal';
 import { toApiError } from '../../../core/api/api-error';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -97,6 +98,7 @@ type SaveState = 'idle' | 'loading' | 'saving' | 'deleting';
   selector: 'br-resume-builder-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Reveal,
     NgTemplateOutlet,
     PhotoEditor,
     PitchBox,

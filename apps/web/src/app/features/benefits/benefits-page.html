@@ -1,24 +1,24 @@
 <article class="benefits">
-  <header class="br-section benefits__hero">
+  <header class="br-section benefits__hero br-glow">
     <div class="br-container benefits__hero-grid">
       <div>
         <p class="br-eyebrow">{{ eyebrow }}</p>
-        <h1 [innerHTML]="headlineHtml"></h1>
+        <h1 brReveal [innerHTML]="headlineHtml"></h1>
       </div>
-      <p class="br-lead">{{ intro }}</p>
+      <p brReveal class="br-lead">{{ intro }}</p>
     </div>
   </header>
 
   <section class="br-section benefits__why" aria-labelledby="benefits-why">
     <div class="br-container benefits__why-inner">
-      <h2 id="benefits-why">{{ whyTitle }}</h2>
+      <h2 brReveal id="benefits-why">{{ whyTitle }}</h2>
       <p>{{ whyBody }}</p>
     </div>
   </section>
 
   <section class="br-section" aria-labelledby="benefits-experience">
     <div class="br-container">
-      <h2 id="benefits-experience">{{ experienceTitle }}</h2>
+      <h2 brReveal id="benefits-experience">{{ experienceTitle }}</h2>
       <ul class="benefits__steps">
         @for (item of experience; track item.title) {
           <li>
@@ -33,8 +33,8 @@
   <section class="br-section br-section--sunken" aria-labelledby="benefits-support">
     <div class="br-container benefits__support">
       <div class="benefits__support-copy">
-        <h2 id="benefits-support">{{ supportTitle }}</h2>
-        <p class="br-lead">{{ supportBody }}</p>
+        <h2 brReveal id="benefits-support">{{ supportTitle }}</h2>
+        <p brReveal class="br-lead">{{ supportBody }}</p>
       </div>
       <br-workforce-figure [image]="supportImage" ratio="16 / 9" />
     </div>
@@ -43,8 +43,8 @@
   <section class="br-section" aria-labelledby="benefits-connect">
     <div class="br-container benefits__connect">
       <div>
-        <h2 id="benefits-connect">{{ connectTitle }}</h2>
-        <p class="br-lead">{{ connectBody }}</p>
+        <h2 brReveal id="benefits-connect">{{ connectTitle }}</h2>
+        <p brReveal class="br-lead">{{ connectBody }}</p>
       </div>
       <div>
         <h3 id="benefits-categories">{{ categoriesTitle }}</h3>
@@ -60,8 +60,8 @@
 
   <section class="br-section" aria-labelledby="benefits-cta">
     <div class="br-container benefits__cta">
-      <h2 id="benefits-cta">{{ ctaTitle }}</h2>
-      <p class="br-lead">{{ ctaBody }}</p>
+      <h2 brReveal id="benefits-cta">{{ ctaTitle }}</h2>
+      <p brReveal class="br-lead">{{ ctaBody }}</p>
       <div class="br-cluster benefits__actions">
         <a class="br-button br-button--primary br-button--lg" [routerLink]="primaryHref">
           {{ primaryCta }}

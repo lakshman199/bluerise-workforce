@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../shared/reveal';
 import { emphasize } from '../../shared/emphasize';
 import { WorkforceFigure } from '../../shared/workforce-figure/workforce-figure';
 import { WORKFORCE_IMAGES } from '../../shared/workforce-images';
@@ -30,7 +31,7 @@ import {
 @Component({
   selector: 'br-benefits-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, WorkforceFigure],
+  imports: [Reveal, RouterLink, WorkforceFigure],
   templateUrl: './benefits-page.html',
   styleUrl: './benefits-page.scss',
 })

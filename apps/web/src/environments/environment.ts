@@ -5,6 +5,7 @@
  * see the `fileReplacements` entry in angular.json.
  */
 export const environment = {
+  addressConfigUrl: '/address-config.json',
   production: false,
   /** The API runs on its own port locally, so this is absolute and CORS-allowlisted. */
   apiBaseUrl: 'http://localhost:4300/api/v1',

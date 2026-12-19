@@ -11,6 +11,9 @@ const STUB_ROUTES = [
   { path: '', children: [] },
   { path: 'about', children: [] },
   { path: 'employers', children: [] },
+  { path: 'job-seekers/apply', children: [] },
+  { path: 'job-seekers/resume-builder', children: [] },
+  { path: 'careers', children: [] },
   { path: 'job-seekers', children: [] },
   { path: 'our-solutions', children: [] },
   { path: 'benefits', children: [] },
@@ -59,24 +62,34 @@ function labelsOf(root: HTMLElement, selector: string): string[] {
 describe('SiteHeader', () => {
   const publicLabels = PRIMARY_NAV.map((item) => item.label);
 
-  it('keeps the top bar short: Pricing, Employers and Job Seekers only', async () => {
+  it('shows the same ordered navigation on desktop and mobile', async () => {
     const fixture = await renderAt('/');
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(labelsOf(root, '.nav__link')).toEqual(['Pricing', 'Employers', 'Job Seekers']);
+    expect(labelsOf(root, '.nav__link')).toEqual([
+      'Home',
+      'About Us',
+      'Pricing',
+      'Employers',
+      'Job Seekers',
+      'Services',
+      'Careers',
+    ]);
 
     root.querySelector<HTMLButtonElement>('button[aria-controls="mobile-menu"]')?.click();
     fixture.detectChanges();
 
     expect(labelsOf(root, '.mobile-menu__link')).toEqual([
+      'Home',
+      'About Us',
       'Pricing',
       'Employers',
       'Job Seekers',
+      'Services',
+      'Careers',
     ]);
     for (const label of [
-      'Home',
       'Contact Us',
-      'About Us',
       'Our Solutions',
       'Benefits',
       'Industries We Serve',
@@ -85,6 +98,62 @@ describe('SiteHeader', () => {
       expect(labelsOf(root, '.nav__link')).not.toContain(label);
       expect(labelsOf(root, '.mobile-menu__link')).not.toContain(label);
     }
+  });
+
+  it.each(['/job-seekers/apply', '/job-seekers/resume-builder'])(
+    'marks Services current for %s and restores focus on Escape',
+    async (path) => {
+      const fixture = await renderAt(path);
+      const root = fixture.nativeElement as HTMLElement;
+      const button = root.querySelector<HTMLButtonElement>('.nav .services button')!;
+      const list = root.querySelector<HTMLElement>('#desktop-services')!;
+      expect(list.hidden).toBe(true);
+      expect(button.closest('.services--active')).not.toBeNull();
+      expect(root.querySelector('.nav__link--active')).toBeNull();
+      button.focus();
+      button.click();
+      fixture.detectChanges();
+      expect(list.hidden).toBe(false);
+      expect(labelsOf(list, 'a')).toEqual(['Join the Talent Pool', 'Build Your Resume']);
+      expect(list.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe(
+        path,
+      );
+      list.querySelector('a')!.focus();
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(list.hidden).toBe(true);
+      expect(document.activeElement).toBe(button);
+    },
+  );
+  it('dismisses Services on outside clicks and marks Careers active', async () => {
+    const fixture = await renderAt('/careers');
+    const root = fixture.nativeElement as HTMLElement;
+    const button = root.querySelector<HTMLButtonElement>('.nav .services button')!;
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    document.body.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.nav__link--active')?.getAttribute('href')).toBe(
+      '/careers',
+    );
+  });
+  it('opens mobile Services and closes the menu after selecting a service', async () => {
+    const fixture = await renderAt('/');
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[aria-controls="mobile-services"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLElement>('#mobile-services')!.hidden).toBe(false);
+    expect(root.querySelector('#mobile-menu a[href="/careers"]')).not.toBeNull();
+    root.querySelector<HTMLAnchorElement>('#mobile-services a')!.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/job-seekers/apply');
+    expect(root.querySelector('#mobile-menu')).toBeNull();
   });
 
   it('lists the approved public navigation and nothing from the development shell', async () => {
@@ -112,17 +181,28 @@ describe('SiteHeader', () => {
     expect(active[0]?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('marks no top link as current on the home page or on footer-only pages', async () => {
-    const home = await renderAt('/');
-    expect(
-      (home.nativeElement as HTMLElement).querySelectorAll('.nav__link--active').length,
-    ).toBe(0);
+  it.each([
+    ['/', 'Home'],
+    ['/about', 'About Us'],
+  ])('marks %s current on desktop and mobile', async (path, label) => {
+    const fixture = await renderAt(path);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    for (const selector of ['.nav__link--active', '.mobile-menu__link--active']) {
+      expect(labelsOf(root, selector)).toEqual([label]);
+      const link = root.querySelector(selector);
+      expect(link?.getAttribute('href')).toBe(path);
+      expect(link?.getAttribute('aria-current')).toBe('page');
+    }
+  });
 
-    TestBed.resetTestingModule();
-
-    const about = await renderAt('/about');
+  it('marks no top link as current on footer-only pages', async () => {
+    const resources = await renderAt('/resources');
     expect(
-      (about.nativeElement as HTMLElement).querySelectorAll('.nav__link--active').length,
+      (resources.nativeElement as HTMLElement).querySelectorAll('.nav__link--active')
+        .length,
     ).toBe(0);
   });
 
@@ -194,24 +274,15 @@ describe('SiteHeader', () => {
     expect(brand?.querySelector('img.brand-logo')).not.toBeNull();
   });
 
-  it('publishes the verified email and does not invent a phone or street address', async () => {
+  it('starts with the main header and omits the contact strip', async () => {
     const fixture = await renderAt('/');
     const root = fixture.nativeElement as HTMLElement;
-    const text = root.textContent ?? '';
 
-    expect(text).toContain('info@blueriseworkforce.com');
-    expect(text).toContain('Contact Us');
-    expect(text).not.toContain('Connect with us');
-    expect(root.querySelector('.utility__connect')).toBeNull();
-    expect(root.querySelector('br-social-links')).toBeNull();
+    expect(root.firstElementChild).toBe(root.querySelector('header.header'));
     expect(
-      root.querySelector('a.utility__cta[href="/contact"]')?.textContent?.trim(),
-    ).toBe('Contact Us');
-    expect(text).not.toContain('012 3456 789');
-    expect(text).not.toContain('Dubai');
-    expect(text).not.toContain('linkedin.com');
-    expect(text).not.toContain('facebook.com');
-    expect(text).not.toContain('instagram.com');
+      root.querySelector('.utility, a[href^="mailto:"], a[href="/contact"]'),
+    ).toBeNull();
+    expect(root.textContent).not.toContain('info@blueriseworkforce.com');
   });
 });
 

@@ -4,18 +4,18 @@
   }
 
   @if (showHeading()) {
-    <h2 class="commitment__headline" id="inclusion-heading" [innerHTML]="headlineHtml"></h2>
+    <h2 brReveal class="commitment__headline" id="inclusion-heading" [innerHTML]="headlineHtml"></h2>
   }
 
   @if (showIntro()) {
-    <p class="commitment__intro">{{ intro }}</p>
+    <p brReveal class="commitment__intro">{{ intro }}</p>
   }
 
   @if (showGoals()) {
     @if (showHeading()) {
       <p class="commitment__goal-intro">{{ goalIntro }}</p>
     } @else {
-      <h2 class="commitment__goal-intro" id="inclusion-goals">{{ goalIntro }}</h2>
+      <h2 brReveal class="commitment__goal-intro" id="inclusion-goals">{{ goalIntro }}</h2>
     }
     <ul class="commitment__goals">
       @for (goal of goals; track goal) {

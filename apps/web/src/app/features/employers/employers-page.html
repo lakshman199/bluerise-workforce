@@ -1,19 +1,19 @@
 <article class="employers">
-  <header class="br-section employers__hero">
+  <header class="br-section employers__hero br-glow">
     <div class="br-container employers__hero-grid">
       <div>
         <p class="br-eyebrow">{{ eyebrow }}</p>
-        <h1 [innerHTML]="headlineHtml"></h1>
+        <h1 brReveal [innerHTML]="headlineHtml"></h1>
       </div>
-      <p class="br-lead">{{ intro }}</p>
+      <p brReveal class="br-lead">{{ intro }}</p>
     </div>
   </header>
 
-  <section class="br-section employers__who" aria-labelledby="employers-who">
+  <section class="br-section employers__who br-glow" aria-labelledby="employers-who">
     <div class="br-container employers__who-inner">
       <div class="employers__who-copy">
-        <h2 id="employers-who">{{ whoTitle }}</h2>
-        <p class="br-lead">{{ whoLead }}</p>
+        <h2 brReveal id="employers-who">{{ whoTitle }}</h2>
+        <p brReveal class="br-lead">{{ whoLead }}</p>
         <a class="br-button br-button--secondary br-button--lg" [routerLink]="whoHref">
           {{ whoCta }}
         </a>
@@ -29,7 +29,7 @@
     <div class="br-container employers__price">
       <div>
         <p class="br-eyebrow">{{ priceEyebrow }}</p>
-        <h2 id="employers-price">{{ priceTitle }}</h2>
+        <h2 brReveal id="employers-price">{{ priceTitle }}</h2>
         <p class="employers__price-body">{{ priceBody }}</p>
       </div>
       <a class="br-button br-button--inverse br-button--lg" [routerLink]="priceHref">
@@ -41,8 +41,8 @@
   <section class="br-section br-section--sunken" aria-labelledby="employers-needs">
     <div class="br-container employers__needs-wrap">
       <header class="employers__section-head">
-        <h2 id="employers-needs">{{ challengesTitle }}</h2>
-        <p class="br-lead">{{ challengesLead }}</p>
+        <h2 brReveal id="employers-needs">{{ challengesTitle }}</h2>
+        <p brReveal class="br-lead">{{ challengesLead }}</p>
       </header>
       <ol class="employers__needs">
         @for (item of challenges; track item; let i = $index) {
@@ -58,8 +58,8 @@
   <section class="br-section" aria-labelledby="employers-capabilities">
     <div class="br-container">
       <header class="employers__section-head">
-        <h2 id="employers-capabilities">{{ capabilitiesTitle }}</h2>
-        <p class="br-lead">{{ capabilitiesLead }}</p>
+        <h2 brReveal id="employers-capabilities">{{ capabilitiesTitle }}</h2>
+        <p brReveal class="br-lead">{{ capabilitiesLead }}</p>
       </header>
       <ul class="employers__caps">
         @for (item of capabilities; track item.title) {
@@ -74,7 +74,7 @@
 
   <section class="br-section employers__unified-band" aria-labelledby="employers-unified">
     <div class="br-container">
-      <h2 id="employers-unified">{{ unifiedTitle }}</h2>
+      <h2 brReveal id="employers-unified">{{ unifiedTitle }}</h2>
       <div class="employers__split">
         <article>
           <h3>For employers</h3>
@@ -91,8 +91,8 @@
   <section class="br-section employers__inclusion-band" aria-labelledby="employers-inclusion">
     <div class="br-container employers__inclusion">
       <div>
-        <h2 id="employers-inclusion">{{ inclusionTitle }}</h2>
-        <p class="br-lead">{{ inclusionBody }}</p>
+        <h2 brReveal id="employers-inclusion">{{ inclusionTitle }}</h2>
+        <p brReveal class="br-lead">{{ inclusionBody }}</p>
       </div>
       <a class="br-button br-button--secondary br-button--lg" routerLink="/inclusion">
         Read our inclusion commitment
@@ -102,8 +102,8 @@
 
   <section class="br-section" aria-labelledby="employers-cta">
     <div class="br-container employers__cta">
-      <h2 id="employers-cta">{{ ctaTitle }}</h2>
-      <p class="br-lead">{{ ctaBody }}</p>
+      <h2 brReveal id="employers-cta">{{ ctaTitle }}</h2>
+      <p brReveal class="br-lead">{{ ctaBody }}</p>
       <div class="br-cluster employers__actions">
         <a class="br-button br-button--primary br-button--lg" [routerLink]="primaryHref">
           {{ primaryCta }}

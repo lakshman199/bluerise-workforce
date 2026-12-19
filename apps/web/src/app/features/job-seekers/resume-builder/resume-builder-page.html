@@ -8,7 +8,7 @@
           <span class="builder__crumb-current">Create New Resume</span>
         </p>
       </nav>
-      <h1 class="builder__title">Resume Builder</h1>
+      <h1 brReveal="quiet" class="builder__title">Resume Builder</h1>
       <p class="builder__note" role="status" [class.builder__note--error]="saveError()">
         {{ saveStatus() }}
         @if (signedIn() && savedAt() && saveState() === 'idle') {
@@ -76,7 +76,7 @@
       <div class="builder__col builder__form" aria-label="Resume form" role="region">
         @for (section of sections; track section.id; let n = $index) {
           <section class="builder__section" [id]="'rb-sec-' + section.id">
-            <h2 class="builder__section-heading">
+            <h2 brReveal="quiet" class="builder__section-heading">
               <button
                 type="button"
                 class="builder__section-toggle"

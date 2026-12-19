@@ -9,7 +9,7 @@ import type {
   ProfileUpdate,
   SignUpInput,
 } from './auth.models';
-import { DEFAULT_PHONE_COUNTRY } from '../phone/phone-countries';
+import { DEFAULT_PHONE_COUNTRY } from '../phone/default-phone-country';
 import { SUPABASE_CLIENT } from './supabase-client';
 
 /**

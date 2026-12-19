@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../shared/reveal';
 import { emphasize } from '../../shared/emphasize';
 import {
   CALC_EMPLOYER_COSTS_LABEL,
@@ -42,7 +43,7 @@ const money = new Intl.NumberFormat('en-US', {
 @Component({
   selector: 'br-cost-calculator-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './cost-calculator-page.html',
   styleUrl: './cost-calculator-page.scss',
 })

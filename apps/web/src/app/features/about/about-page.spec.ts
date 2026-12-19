@@ -3,41 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import {
-  ABOUT_CLOSE_CTA,
-  ABOUT_CLOSE_HEADLINE_ACCENT,
-  ABOUT_CLOSE_HEADLINE_LEAD,
-  ABOUT_CLOSE_LEAD,
-  ABOUT_HEADLINE_ACCENT,
-  ABOUT_HEADLINE_LEAD,
   ABOUT_HERO_IMAGE,
-  ABOUT_INTRO,
-  ABOUT_MISSION,
-  ABOUT_PRIMARY_CTA,
-  ABOUT_SECONDARY_CTA,
-  ABOUT_VALUES,
-  ABOUT_VISION,
-  TALENT_HEADLINE_ACCENT,
-  TALENT_HEADLINE_LEAD,
-  TALENT_IDEAS,
-  TALENT_INTRO,
+  ABOUT_STORY,
+  ABOUT_SOLUTIONS,
+  ABOUT_MODEL,
 } from './about-content';
 import { AboutPage } from './about-page';
-
-if (typeof window.matchMedia !== 'function') {
-  Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: (query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      dispatchEvent: () => false,
-    }),
-  });
-}
 
 describe('AboutPage', () => {
   beforeEach(() => {
@@ -45,7 +16,10 @@ describe('AboutPage', () => {
       imports: [AboutPage],
       providers: [
         provideZonelessChangeDetection(),
-        provideRouter([{ path: 'contact', children: [] }]),
+        provideRouter([
+          { path: 'employers', children: [] },
+          { path: 'job-seekers', children: [] },
+        ]),
       ],
     });
   });
@@ -56,28 +30,23 @@ describe('AboutPage', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('uses the refreshed About, Mission, Vision, Talent, and Values copy', () => {
+  it('presents the story, the problems and the service model in order', () => {
     const root = render();
-
-    expect(root.querySelector('h1')?.textContent).toContain(ABOUT_HEADLINE_LEAD);
-    expect(root.querySelector('h1')?.textContent).toContain(ABOUT_HEADLINE_ACCENT);
-    expect(root.textContent).toContain(ABOUT_INTRO);
-    expect(root.textContent).toContain(ABOUT_MISSION);
-    expect(root.textContent).toContain(ABOUT_VISION);
-    expect(root.querySelector('#about-talent')?.textContent).toContain(TALENT_HEADLINE_LEAD);
-    expect(root.querySelector('#about-talent')?.textContent).toContain(TALENT_HEADLINE_ACCENT);
-    expect(root.textContent).toContain(TALENT_INTRO);
-    for (const idea of TALENT_IDEAS) {
-      expect(root.textContent).toContain(idea.title);
-      expect(root.textContent).toContain(idea.body);
-    }
-    expect(root.textContent).toContain('The Values Behind BlueRise');
-    for (const value of ABOUT_VALUES) {
-      expect(root.textContent).toContain(value.title);
-      expect(root.textContent).toContain(value.body);
-    }
+    expect(
+      Array.from(root.querySelectorAll('h1,h2'), (h) => h.textContent.trim()),
+    ).toEqual([
+      'Our Story',
+      'What We Solve',
+      'How BlueRise Works',
+      'Built for both sides of the workforce.',
+    ]);
+    expect(Array.from(root.querySelectorAll('p'), (p) => p.textContent.trim())).toEqual([
+      ...ABOUT_STORY,
+      ...ABOUT_SOLUTIONS,
+      ...ABOUT_MODEL,
+    ]);
+    expect(root.querySelectorAll('img')).toHaveLength(1);
   });
-
   it('renders the team collaboration artwork without describing people as employees', () => {
     const root = render();
     const image = root.querySelector<HTMLImageElement>('img.about__hero-image');
@@ -97,26 +66,16 @@ describe('AboutPage', () => {
     expect(text).not.toContain('customers');
   });
 
-  it('keeps a single h1 and uses existing purpose and contact destinations', () => {
+  it('offers one link for each audience in the final section', () => {
     const root = render();
-
-    expect(root.querySelectorAll('h1').length).toBe(1);
-    expect(root.querySelector('#why')).not.toBeNull();
-    expect(root.querySelector('a[href="#why"]')?.textContent?.trim()).toBe(ABOUT_PRIMARY_CTA);
-    expect(root.querySelectorAll('a[href="/contact"]').length).toBe(2);
-    expect(root.querySelector('.about__hero-actions a[href="/contact"]')?.textContent?.trim()).toBe(
-      ABOUT_SECONDARY_CTA,
-    );
-    expect(root.querySelector('.about__close a[href="/contact"]')?.textContent?.trim()).toBe(
-      ABOUT_CLOSE_CTA,
-    );
-    expect(root.querySelector('#about-close-heading')?.textContent).toContain(
-      ABOUT_CLOSE_HEADLINE_LEAD,
-    );
-    expect(root.querySelector('#about-close-heading')?.textContent).toContain(
-      ABOUT_CLOSE_HEADLINE_ACCENT,
-    );
-    expect(root.textContent).toContain(ABOUT_CLOSE_LEAD);
-    expect(root.querySelector('a[href="/inclusion"]')).toBeNull();
+    expect(
+      Array.from(root.querySelectorAll('a'), (a) => [
+        a.textContent.trim(),
+        a.getAttribute('href'),
+      ]),
+    ).toEqual([
+      ["I'm a Job Seeker", '/job-seekers'],
+      ["I'm an Employer", '/employers'],
+    ]);
   });
 });

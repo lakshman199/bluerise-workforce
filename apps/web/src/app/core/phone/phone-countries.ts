@@ -4,6 +4,8 @@ import {
   getCountryCallingCode,
 } from 'libphonenumber-js/min';
 
+import { DEFAULT_PHONE_COUNTRY } from './default-phone-country';
+
 /** One choice in the phone country code dropdown. */
 export interface PhoneCountry {
   /** Two-letter country code, e.g. "US". */
@@ -14,7 +16,7 @@ export interface PhoneCountry {
   flag: string;
 }
 
-export const DEFAULT_PHONE_COUNTRY = 'US';
+export { DEFAULT_PHONE_COUNTRY };
 
 /** Turns "US" into the 🇺🇸 flag (two regional-indicator letters). */
 function flagEmoji(code: string): string {

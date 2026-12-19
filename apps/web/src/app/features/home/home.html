@@ -6,12 +6,12 @@
     <div class="hero__copy">
       <p class="br-eyebrow">{{ eyebrow }}</p>
 
-      <h1 class="hero__title" id="hero-heading">
+      <h1 brReveal class="hero__title" id="hero-heading">
         <span class="hero__title-lead">{{ headlinePrimary }}</span>
         <span class="hero__title-accent">{{ headlineAccent }}</span>
       </h1>
 
-      <p class="hero__support">{{ lead }}</p>
+      <p brReveal class="hero__support">{{ lead }}</p>
 
       <div class="br-cluster hero__actions">
         <a
@@ -65,7 +65,10 @@
                   @case ('payroll') {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                       <circle cx="12" cy="12" r="8.2" />
-                      <path d="M12 7.2v9.6M14.6 9.1c-.6-.8-1.5-1.2-2.6-1.2-1.6 0-2.7.9-2.7 2.1 0 2.8 5.3 1.4 5.3 4.2 0 1.3-1.2 2.2-2.9 2.2-1.2 0-2.2-.5-2.8-1.3" stroke-linecap="round" />
+                      <path
+                        d="M12 7.2v9.6M14.6 9.1c-.6-.8-1.5-1.2-2.6-1.2-1.6 0-2.7.9-2.7 2.1 0 2.8 5.3 1.4 5.3 4.2 0 1.3-1.2 2.2-2.9 2.2-1.2 0-2.2-.5-2.8-1.3"
+                        stroke-linecap="round"
+                      />
                     </svg>
                   }
                   @case ('benefits') {
@@ -84,10 +87,7 @@
                   }
                   @case ('support') {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path
-                        d="M5.5 11.5V10a6.5 6.5 0 0 1 13 0v1.5"
-                        stroke-linecap="round"
-                      />
+                      <path d="M5.5 11.5V10a6.5 6.5 0 0 1 13 0v1.5" stroke-linecap="round" />
                       <rect x="3.8" y="11" width="4.2" height="6.2" rx="1.6" />
                       <rect x="16" y="11" width="4.2" height="6.2" rx="1.6" />
                       <path d="M18.1 17.2c0 2.1-1.8 3.3-4.1 3.3" stroke-linecap="round" />
@@ -105,222 +105,44 @@
     <br-hero-glance id="glance" class="hero-glance-host" />
   </div>
 </section>
-
-<!-- ===================================================================================== -->
-<!-- Core purpose                                                                          -->
-<!-- ===================================================================================== -->
 <section
-  class="br-section br-section--sunken purpose"
+  class="br-section br-section--sunken audiences"
   id="purpose"
   aria-labelledby="purpose-heading"
 >
-  <div class="br-container purpose__inner">
-    <div class="purpose__copy">
-      <p class="br-eyebrow">{{ purposeEyebrow }}</p>
-      <h2 id="purpose-heading">
-        <span class="purpose__line">{{ purposeHeadlineLead }}</span>
-        <span class="br-heading-accent">{{ purposeHeadlineAccent }}</span>
-      </h2>
-      <p class="br-lead">{{ purposeLead }}</p>
-    </div>
-
-    <ul class="purpose__cards">
-      @for (item of purposeItems; track item.title) {
-        <li class="purpose-card">
-          <span class="purpose-card__icon" aria-hidden="true">
-            @switch (item.icon) {
-              @case ('employment') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <rect x="3" y="7" width="18" height="13" rx="2" />
-                  <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" />
-                </svg>
-              }
-              @case ('growth') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M4 19V5M4 19h16" stroke-linecap="round" />
-                  <path d="m8 14 3-3 3 2 5-6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              }
-              @case ('workplace') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <circle cx="8" cy="8" r="2.4" />
-                  <circle cx="16" cy="8" r="2.4" />
-                  <circle cx="12" cy="13.5" r="2.4" />
-                  <path
-                    d="M4.5 19c.4-2.2 2.3-3.6 4.5-3.6.8 0 1.6.2 2.3.6M13 15.4c.7-.4 1.5-.6 2.3-.6 2.2 0 4.1 1.4 4.5 3.6"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              }
-              @case ('security') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path
-                    d="M12 3 5 6.5v5.2c0 4.2 2.8 7.9 7 8.8 4.2-.9 7-4.6 7-8.8V6.5L12 3Z"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="m9.5 12 1.8 1.8 3.4-3.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              }
-              @case ('respect') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M7 20V4h.4L12 8.5 16.6 4H17v16" stroke-linejoin="round" />
-                  <path d="M4 20h16" stroke-linecap="round" />
-                </svg>
-              }
-            }
-          </span>
-          <p class="purpose-card__title">{{ item.title }}</p>
-        </li>
+  <div class="br-container">
+    <h2 brReveal id="purpose-heading">
+      Built for
+      <span class="br-heading-accent">Businesses and People</span>
+    </h2>
+    <div class="audiences__grid">
+      @for (audience of audiences; track audience.href) {
+        <div>
+          <h3 brReveal>{{ audience.title }}</h3>
+          <p brReveal>{{ audience.body }}</p>
+          <a class="br-button br-button--secondary" [routerLink]="audience.href">
+            {{ audience.cta }}
+          </a>
+        </div>
       }
-    </ul>
-  </div>
-</section>
-
-<!-- ===================================================================================== -->
-<!-- About / Mission / Vision                                                              -->
-<!-- ===================================================================================== -->
-<section class="br-section about-home" id="about" aria-labelledby="about-heading">
-  <div class="br-container about-home__inner">
-    <div class="about-home__copy">
-      <p class="br-eyebrow">{{ trustEyebrow }}</p>
-      <h2 id="about-heading">
-        <span class="about-home__line">{{ trustHeadlineLead }}</span>
-        <span class="br-heading-accent">{{ trustHeadlineAccent }}</span>
-      </h2>
-      <p class="br-lead">{{ trustLead }}</p>
-      <a
-        class="br-button br-button--primary br-button--lg about-home__cta"
-        [routerLink]="aboutCtaHref"
-      >
-        {{ aboutCta }}
-      </a>
     </div>
   </div>
 </section>
 
-<!-- ===================================================================================== -->
-<!-- Inclusion                                                                             -->
-<!-- ===================================================================================== -->
-<section class="br-section inclusion-home" id="inclusion" aria-labelledby="inclusion-heading">
+<section
+  class="br-section how-it-works br-glow"
+  id="how-it-works"
+  aria-labelledby="how-it-works-heading"
+>
   <div class="br-container">
-    <br-inclusion-commitment [compact]="true" [showCta]="true" />
-  </div>
-</section>
-
-<!-- ===================================================================================== -->
-<!-- Community impact                                                                      -->
-<!-- ===================================================================================== -->
-<section class="br-section impact" id="community" aria-labelledby="community-heading">
-  <div class="br-container impact__inner">
-    <header class="impact__header">
-      <p class="br-eyebrow">{{ communityEyebrow }}</p>
-      <h2 id="community-heading">{{ communityHeadline }}</h2>
-      <p class="br-lead">{{ communityLead }}</p>
-    </header>
-
-    <ul class="impact__grid">
-      @for (item of communityItems; track item.title) {
-        <li class="impact-card">
-          <span class="impact-card__icon" aria-hidden="true">
-            @switch (item.icon) {
-              @case ('development') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M4 20V9l8-5 8 5v11" stroke-linejoin="round" />
-                  <path d="M9 20v-6h6v6" stroke-linejoin="round" />
-                </svg>
-              }
-              @case ('training') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <rect x="3" y="4" width="18" height="12" rx="2" />
-                  <path d="M8 20h8M12 16v4" stroke-linecap="round" />
-                </svg>
-              }
-              @case ('scholarship') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M12 3 4 7.5 12 12l8-4.5L12 3Z" stroke-linejoin="round" />
-                  <path d="M7 10.5V16c0 1.7 2.2 3 5 3s5-1.3 5-3v-5.5" stroke-linecap="round" />
-                </svg>
-              }
-              @case ('workshops') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M14.7 6.3 17 4l3 3-2.3 2.3" stroke-linejoin="round" />
-                  <path d="m4 20 8.5-8.5 3 3L7 23H4v-3Z" stroke-linejoin="round" />
-                </svg>
-              }
-              @case ('inclusion') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <circle cx="8" cy="8" r="2.3" />
-                  <circle cx="16" cy="8" r="2.3" />
-                  <path
-                    d="M4.5 18c.5-2.3 2.4-3.7 4.5-3.7h.4M14.6 14.3h.4c2.1 0 4 1.4 4.5 3.7"
-                    stroke-linecap="round"
-                  />
-                  <path d="M9.8 14.6c.7-.4 1.5-.6 2.2-.6s1.5.2 2.2.6" stroke-linecap="round" />
-                </svg>
-              }
-              @case ('community') {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path
-                    d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20Z"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              }
-            }
-          </span>
-          <p class="impact-card__title">{{ item.title }}</p>
-        </li>
-      }
-    </ul>
-
-    <p class="impact__closing">{{ communityClosing }}</p>
-  </div>
-</section>
-
-<!-- ===================================================================================== -->
-<!-- A Future Built Together                                                               -->
-<!-- ===================================================================================== -->
-<section class="br-section together" id="together" aria-labelledby="together-heading">
-  <div class="br-container">
-    <div class="together__banner">
-      <div class="together__copy">
-        <h2 id="together-heading">
-          {{ togetherHeadlineLead }}
-          <span class="br-heading-accent br-heading-accent--on-dark">{{ togetherHeadlineAccent }}</span>
-        </h2>
-        <p class="together__lead">{{ togetherLead }}</p>
-      </div>
-      <a
-        class="br-button br-button--inverse br-button--lg together__cta"
-        [routerLink]="togetherCtaHref"
-      >
-        {{ togetherCta }}
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ===================================================================================== -->
-<!-- Values                                                                                -->
-<!-- ===================================================================================== -->
-<section class="br-section br-section--sunken values" id="how-it-works" aria-labelledby="how-it-works-heading">
-  <div class="br-container">
-    <header class="values__header">
-      <p class="br-eyebrow">{{ howItWorksEyebrow }}</p>
-      <h2 id="how-it-works-heading">
-        {{ howItWorksHeadlineLead }}
-        <span class="br-heading-accent">{{ howItWorksHeadlineAccent }}</span>
-      </h2>
-      <p class="br-lead">{{ howItWorksLead }}</p>
-    </header>
-
-    <ol class="values__grid how-it-works__grid">
+    <h2 brReveal id="how-it-works-heading">
+      How
+      <span class="br-heading-accent">BlueRise</span>
+      Works
+    </h2>
+    <ol class="how-it-works__grid">
       @for (step of howItWorksSteps; track step.title; let i = $index) {
-        <li class="value-card how-it-works__step">
+        <li brReveal class="how-it-works__step">
           <span class="how-it-works__num" aria-hidden="true">{{ i + 1 }}</span>
           <h3>{{ step.title }}</h3>
           <p>{{ step.body }}</p>
@@ -330,21 +152,24 @@
   </div>
 </section>
 
-<!-- ===================================================================================== -->
-<!-- Final CTA                                                                             -->
-<!-- ===================================================================================== -->
-<section class="br-section close" id="connect" aria-labelledby="close-heading">
+<section class="br-section br-section--sunken close" id="connect" aria-labelledby="close-heading">
   <div class="br-container close__inner">
-    <p class="br-eyebrow">{{ closeEyebrow }}</p>
-    <h2 id="close-heading">
-      <span class="close__line">{{ closeHeadlineLead }}</span>
-      <span class="br-heading-accent">{{ closeHeadlineAccent }}</span>
-    </h2>
-    <p class="br-lead">{{ closeLead }}</p>
-    <div class="br-cluster close__actions">
-      <a class="br-button br-button--primary br-button--lg" [routerLink]="closePrimaryHref">
-        {{ closePrimaryCta }}
-      </a>
+    <div>
+      <h2 brReveal id="close-heading">
+        Better for Business.
+        <span class="br-heading-accent">Better for People.</span>
+      </h2>
+      <p brReveal>{{ trustLead }}</p>
+    </div>
+    <div>
+      <h2 brReveal>Ready to Get Started?</h2>
+      <p brReveal>{{ closeLead }}</p>
+      <div class="br-cluster close__actions">
+        <a class="br-button br-button--primary" routerLink="/contact">Talk to BlueRise</a>
+        <a class="br-button br-button--secondary" routerLink="/job-seekers/apply">
+          Join the Talent Pool
+        </a>
+      </div>
     </div>
   </div>
 </section>

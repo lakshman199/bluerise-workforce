@@ -1,7 +1,13 @@
+import {
+  SEEKERS_APPLY_CTA,
+  SEEKERS_APPLY_HREF,
+  SEEKERS_RESUME_CTA,
+  SEEKERS_RESUME_HREF,
+} from '../features/job-seekers/job-seekers-content';
 export interface NavItem {
   label: string;
   path: string;
-  /** Match the path exactly (only needed for a link to "/"). */
+  /** Match the path exactly. */
   exact?: boolean;
 }
 
@@ -10,25 +16,21 @@ export interface FooterColumn {
   items: readonly NavItem[];
 }
 
-/**
- * Public header and footer navigation.
- *
- * The top bar is kept short, in the style of avail.com: the logo is the way home (no
- * "Home" link), and only Pricing and the main audiences sit in the header (Contact Us is in the footer and the top utility bar). About Us,
- * Our Solutions, Benefits, Industries We Serve and Resources live in the footer.
- *
- * Labels follow the approved content-site terminology. Paths are the Phase 2 public
- * routes. Development destinations (design system, live status, architecture, roadmap)
- * are deliberately absent: they are not public navigation.
- *
- * Only routes that exist in this phase appear here. Footer columns are the same set,
- * grouped the way the content-site footer groups them, minus staffing and job-board
- * links that have no corresponding page.
- */
-export const PRIMARY_NAV: readonly NavItem[] = [
+type PrimaryItem = NavItem | { label: string; children: readonly NavItem[] };
+export const PRIMARY_NAV: readonly PrimaryItem[] = [
+  { label: 'Home', path: '/', exact: true },
+  { label: 'About Us', path: '/about' },
   { label: 'Pricing', path: '/cost-calculator' },
   { label: 'Employers', path: '/employers' },
-  { label: 'Job Seekers', path: '/job-seekers' },
+  { label: 'Job Seekers', path: '/job-seekers', exact: true },
+  {
+    label: 'Services',
+    children: [
+      { label: SEEKERS_APPLY_CTA, path: SEEKERS_APPLY_HREF },
+      { label: SEEKERS_RESUME_CTA, path: SEEKERS_RESUME_HREF },
+    ],
+  },
+  { label: 'Careers', path: '/careers' },
 ] as const;
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
@@ -79,7 +81,6 @@ export const VERIFIED_SOCIAL_PROFILES = SOCIAL_PROFILES.filter(
 );
 
 export const SOCIAL_CONNECT_LABEL = 'Connect with us';
-export const UTILITY_CONTACT_LABEL = 'Contact Us';
 
 /** Verified public contact. The only address published until a phone and street address are confirmed. */
 export const PUBLIC_CONTACT_EMAIL = 'info@blueriseworkforce.com';
