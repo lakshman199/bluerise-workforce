@@ -8,6 +8,7 @@ import { AppConfigModule } from './config/config.module';
 import { AppConfigService } from './config/app-config.service';
 import { DatabaseModule } from './database/database.module';
 import { ContactModule } from './contact/contact.module';
+import { EmployersModule } from './employers/employers.module';
 import { HealthModule } from './health/health.module';
 import { JobSeekerModule } from './job-seeker/job-seeker.module';
 import { LoggerModule } from './logger/logger.module';
@@ -34,6 +35,7 @@ import { SupportModule } from './support/support.module';
     }),
     HealthModule,
     ContactModule,
+    EmployersModule,
     JobSeekerModule,
     ResumePitchModule,
     ResumesModule,

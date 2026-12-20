@@ -62,8 +62,29 @@ export const environmentSchema = z
       .string()
       .optional()
       .transform((value) => (value?.trim() ? value.trim() : undefined)),
+
+    // Optional and SECRET: lets the API send its own emails (the work email check of
+    // employer companies) through Resend. Without it, that check answers 503 and workers
+    // ask their employer to approve them instead.
+    RESEND_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
+    // The sender, e.g. "BlueRise Workforce <no-reply@your-verified-domain>". Its domain
+    // must be verified in Resend. Required when RESEND_API_KEY is set.
+    EMAIL_FROM: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
   })
   .superRefine((value, ctx) => {
+    if (value.RESEND_API_KEY && !value.EMAIL_FROM) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'Set EMAIL_FROM (a sender on a domain verified in Resend) with RESEND_API_KEY.',
+      });
+    }
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in
     // the schema means it cannot be reached by a hurried environment edit.
     const isProductionLike =

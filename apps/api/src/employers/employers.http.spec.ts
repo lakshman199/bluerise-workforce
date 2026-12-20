@@ -1,0 +1,466 @@
+import {
+  HttpStatus,
+  type INestApplication,
+  Logger,
+  UnauthorizedException,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+
+import { FakeRepository } from '../../test/fake-repository';
+import { ResponseEnvelopeInterceptor } from '../common/interceptors/response-envelope.interceptor';
+import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { type AuthUser, SupabaseAuthService } from '../auth/supabase-auth.service';
+import { AppConfigService } from '../config/app-config.service';
+import { EmailService } from '../email/email.service';
+import { hashEmailCode } from './codes';
+import { EmployerLinkController } from './employer-link.controller';
+import { EmployerLinkService } from './employer-link.service';
+import { EmployerMemberRow } from './employer-member.entity';
+import { EmployerRow } from './employer.entity';
+import { EmployerGuard } from './employer.guard';
+import { EmployersController } from './employers.controller';
+import { EmployersService } from './employers.service';
+import { WorkEmailCodeRow } from './work-email-code.entity';
+
+function person(id: string, email: string, accountType: AuthUser['accountType']): AuthUser {
+  return { id, email, role: null, accountType, name: id, emailConfirmed: true };
+}
+
+// Bearer tokens in these tests are simply the keys of this map.
+const PEOPLE: Record<string, AuthUser> = {
+  acme: person('a0000000-0000-4000-8000-000000000001', 'jane@acme.com', 'employer'),
+  bolt: person('b0000000-0000-4000-8000-000000000002', 'raj@boltfreight.com', 'employer'),
+  gmailBoss: person('c0000000-0000-4000-8000-000000000003', 'boss@gmail.com', 'employer'),
+  daniel: person('d0000000-0000-4000-8000-000000000004', 'daniel@gmail.com', 'job_seeker'),
+  maria: person('e0000000-0000-4000-8000-000000000005', 'maria@yahoo.com', 'job_seeker'),
+  sam: person('f0000000-0000-4000-8000-000000000006', 'sam@acme.com', 'job_seeker'),
+};
+const as = (who: keyof typeof PEOPLE) => ({ Authorization: `Bearer ${who}` });
+
+describe('Employer companies and worker links', () => {
+  let app: INestApplication;
+  let employers: FakeRepository<EmployerRow>;
+  let members: FakeRepository<EmployerMemberRow>;
+  let codes: FakeRepository<WorkEmailCodeRow>;
+  const email = { enabled: true, send: jest.fn() };
+  const config = { isProductionLike: true };
+
+  beforeAll(async () => {
+    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    employers = new FakeRepository<EmployerRow>({
+      ownerUserId: 'employers_owner_user_id_key',
+      companyCode: 'employers_company_code_key',
+      emailDomain: 'employers_email_domain_key',
+    });
+    members = new FakeRepository<EmployerMemberRow>({ userId: 'employer_members_user_id_key' });
+    codes = new FakeRepository<WorkEmailCodeRow>();
+
+    const moduleRef = await Test.createTestingModule({
+      controllers: [EmployersController, EmployerLinkController],
+      providers: [
+        EmployersService,
+        EmployerLinkService,
+        SupabaseAuthGuard,
+        EmployerGuard,
+        {
+          provide: SupabaseAuthService,
+          useValue: {
+            verify: async (token: string) => {
+              const user = PEOPLE[token];
+              if (!user) throw new UnauthorizedException();
+              return user;
+            },
+          },
+        },
+        { provide: getRepositoryToken(EmployerRow), useValue: employers },
+        { provide: getRepositoryToken(EmployerMemberRow), useValue: members },
+        { provide: getRepositoryToken(WorkEmailCodeRow), useValue: codes },
+        { provide: EmailService, useValue: email },
+        { provide: AppConfigService, useValue: config },
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api');
+    app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+        errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+      }),
+    );
+    app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    jest.restoreAllMocks();
+  });
+
+  beforeEach(() => {
+    employers.rows = [];
+    members.rows = [];
+    codes.rows = [];
+    email.enabled = true;
+    email.send.mockReset().mockResolvedValue(undefined);
+  });
+
+  const server = () => app.getHttpServer();
+
+  async function createCompany(who: keyof typeof PEOPLE, companyName: string) {
+    const response = await request(server())
+      .put('/api/v1/employer/company')
+      .set(as(who))
+      .send({ companyName, website: 'example.com', state: 'NJ' })
+      .expect(200);
+    return response.body.data as { companyCode: string; emailDomain: string | null };
+  }
+
+  /** Sends a work email code and returns the code from the "email". */
+  async function sendCode(who: keyof typeof PEOPLE, companyCode: string, workEmail: string) {
+    await request(server())
+      .post('/api/v1/employer-link/work-email')
+      .set(as(who))
+      .send({ companyCode, workEmail })
+      .expect(200);
+    const sent = email.send.mock.calls.at(-1)?.[0] as { subject: string };
+    return /(\d{6})/.exec(sent.subject)?.[1] ?? '';
+  }
+
+  describe('company profile', () => {
+    it('needs a login and an employer account', async () => {
+      await request(server()).get('/api/v1/employer/company').expect(401);
+      await request(server()).get('/api/v1/employer/company').set(as('daniel')).expect(403);
+      await request(server())
+        .put('/api/v1/employer/company')
+        .set(as('daniel'))
+        .send({ companyName: 'Not mine' })
+        .expect(403);
+      expect(employers.rows).toHaveLength(0);
+    });
+
+    it('answers null before the profile exists', async () => {
+      const response = await request(server())
+        .get('/api/v1/employer/company')
+        .set(as('acme'))
+        .expect(200);
+      expect(response.body).toEqual({ data: null });
+    });
+
+    it('creates the profile with a random code and the domain of the verified login email', async () => {
+      const company = await createCompany('acme', 'Acme Logistics');
+
+      expect(company.companyCode).toMatch(/^BR-[2-9A-HJKMNP-Z]{6}$/);
+      expect(company).toMatchObject({
+        companyName: 'Acme Logistics',
+        website: 'https://example.com',
+        state: 'NJ',
+        emailDomain: 'acme.com',
+        domainStatus: 'on',
+      });
+    });
+
+    it('updates the profile but keeps the code and domain', async () => {
+      const first = await createCompany('acme', 'Acme Logistics');
+      const response = await request(server())
+        .put('/api/v1/employer/company')
+        .set(as('acme'))
+        .send({ companyName: 'Acme Logistics LLC', companySize: '51-200', about: 'Warehouses' })
+        .expect(200);
+
+      expect(response.body.data).toMatchObject({
+        companyName: 'Acme Logistics LLC',
+        companySize: '51-200',
+        companyCode: first.companyCode,
+        emailDomain: 'acme.com',
+      });
+      expect(employers.rows).toHaveLength(1);
+    });
+
+    it('never uses a free email provider as the company domain', async () => {
+      const company = await createCompany('gmailBoss', 'Corner Diner');
+      expect(company).toMatchObject({ emailDomain: null, domainStatus: 'free_email' });
+    });
+
+    it('cannot take the domain from an unverified login email', async () => {
+      PEOPLE.bolt = { ...PEOPLE.bolt!, emailConfirmed: false };
+      try {
+        const company = await createCompany('bolt', 'Bolt Freight');
+        expect(company.emailDomain).toBeNull();
+      } finally {
+        PEOPLE.bolt = { ...PEOPLE.bolt!, emailConfirmed: true };
+      }
+    });
+
+    it('checks the fields', async () => {
+      const response = await request(server())
+        .put('/api/v1/employer/company')
+        .set(as('acme'))
+        .send({ companyName: '  ', companySize: 'huge', state: 'XX' })
+        .expect(422);
+      expect(response.body.message).toEqual(
+        expect.arrayContaining(['Enter your company name.', 'Choose a US state.']),
+      );
+      await request(server())
+        .put('/api/v1/employer/company')
+        .set(as('acme'))
+        .send({ companyName: 'Acme', website: 'not a website' })
+        .expect(422);
+    });
+  });
+
+  describe('work email check', () => {
+    it('links a worker whose company email matches the domain', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+
+      const lookup = await request(server())
+        .post('/api/v1/employer-link/lookup')
+        .set(as('daniel'))
+        .send({ companyCode: companyCode.toLowerCase().replace('-', ' ') })
+        .expect(200);
+      expect(lookup.body.data).toEqual({
+        companyCode,
+        companyName: 'Acme Logistics',
+        emailDomain: 'acme.com',
+      });
+
+      const code = await sendCode('daniel', companyCode, 'Daniel@Acme.com');
+      expect(email.send).toHaveBeenCalledWith(
+        expect.objectContaining({ to: 'daniel@acme.com' }),
+      );
+      // Only a hash of the code is stored.
+      expect(codes.rows[0]!.codeHash).toBe(hashEmailCode(PEOPLE.daniel!.id, code));
+      expect(JSON.stringify(codes.rows)).not.toContain(`"${code}"`);
+
+      const confirmed = await request(server())
+        .post('/api/v1/employer-link/work-email/confirm')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@acme.com', code })
+        .expect(200);
+      expect(confirmed.body.data).toMatchObject({
+        companyName: 'Acme Logistics',
+        status: 'active',
+        method: 'work_email',
+        workEmail: 'daniel@acme.com',
+      });
+      expect(codes.rows).toHaveLength(0);
+    });
+
+    it('refuses an email at another domain', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      const response = await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@acme.com.evil.io' })
+        .expect(422);
+      expect(response.body.message).toEqual([
+        'Use your company email ending in @acme.com.',
+      ]);
+      expect(email.send).not.toHaveBeenCalled();
+    });
+
+    it('needs no email when the verified login email is already the company email', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      const response = await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('sam'))
+        .send({ companyCode, workEmail: 'sam@acme.com' })
+        .expect(200);
+      expect(response.body.data).toMatchObject({ status: 'active', method: 'work_email' });
+      expect(email.send).not.toHaveBeenCalled();
+    });
+
+    it('rejects a wrong code, and stops after five wrong tries', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      const code = await sendCode('daniel', companyCode, 'daniel@acme.com');
+      const wrong = code === '000000' ? '111111' : '000000';
+      const confirm = (value: string) =>
+        request(server())
+          .post('/api/v1/employer-link/work-email/confirm')
+          .set(as('daniel'))
+          .send({ companyCode, workEmail: 'daniel@acme.com', code: value });
+
+      for (let i = 0; i < 5; i += 1) {
+        const response = await confirm(wrong).expect(422);
+        expect(response.body.message).toEqual(['That code is not right. Check the email.']);
+      }
+      // Even the right code no longer works.
+      await confirm(code).expect(422);
+      expect(members.rows).toHaveLength(0);
+    });
+
+    it('rejects an expired code', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      const code = await sendCode('daniel', companyCode, 'daniel@acme.com');
+      codes.rows[0]!.expiresAt = new Date(Date.now() - 1000);
+      await request(server())
+        .post('/api/v1/employer-link/work-email/confirm')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@acme.com', code })
+        .expect(422);
+    });
+
+    it('makes people wait between codes', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      await sendCode('daniel', companyCode, 'daniel@acme.com');
+      await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@acme.com' })
+        .expect(429);
+      expect(email.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('is off for companies without a domain', async () => {
+      const { companyCode } = await createCompany('gmailBoss', 'Corner Diner');
+      await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@gmail.com' })
+        .expect(409);
+    });
+
+    it('answers 503 on production when sending emails is not set up', async () => {
+      email.enabled = false;
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('daniel'))
+        .send({ companyCode, workEmail: 'daniel@acme.com' })
+        .expect(503);
+    });
+
+    it('says when a company code does not exist', async () => {
+      await request(server())
+        .post('/api/v1/employer-link/lookup')
+        .set(as('daniel'))
+        .send({ companyCode: 'BR-222222' })
+        .expect(404);
+      await request(server())
+        .post('/api/v1/employer-link/lookup')
+        .set(as('daniel'))
+        .send({ companyCode: 'hello' })
+        .expect(404);
+    });
+  });
+
+  describe('employer approval', () => {
+    it('lets a worker without a company email ask, and the employer approve', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      const asked = await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('maria'))
+        .send({ companyCode })
+        .expect(200);
+      expect(asked.body.data).toMatchObject({ status: 'pending', method: 'employer_approval' });
+
+      const list = await request(server())
+        .get('/api/v1/employer/members')
+        .set(as('acme'))
+        .expect(200);
+      expect(list.body.data).toEqual([
+        expect.objectContaining({ name: PEOPLE.maria!.id, loginEmail: 'maria@yahoo.com', status: 'pending' }),
+      ]);
+
+      const memberId = (list.body.data as { id: string }[])[0]!.id;
+      await request(server())
+        .post(`/api/v1/employer/members/${memberId}/approve`)
+        .set(as('acme'))
+        .expect(200);
+
+      const mine = await request(server())
+        .get('/api/v1/employer-link/me')
+        .set(as('maria'))
+        .expect(200);
+      expect(mine.body.data).toMatchObject({ companyName: 'Acme Logistics', status: 'active' });
+    });
+
+    it('lets the worker leave', async () => {
+      const { companyCode } = await createCompany('acme', 'Acme Logistics');
+      await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('maria'))
+        .send({ companyCode })
+        .expect(200);
+      await request(server()).delete('/api/v1/employer-link/me').set(as('maria')).expect(204);
+      const mine = await request(server())
+        .get('/api/v1/employer-link/me')
+        .set(as('maria'))
+        .expect(200);
+      expect(mine.body).toEqual({ data: null });
+    });
+
+    it('refuses joining your own company, or a second one', async () => {
+      const acme = await createCompany('acme', 'Acme Logistics');
+      const bolt = await createCompany('bolt', 'Bolt Freight');
+      await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('acme'))
+        .send({ companyCode: acme.companyCode })
+        .expect(409);
+
+      await request(server())
+        .post('/api/v1/employer-link/work-email')
+        .set(as('sam'))
+        .send({ companyCode: acme.companyCode, workEmail: 'sam@acme.com' })
+        .expect(200);
+      await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('sam'))
+        .send({ companyCode: bolt.companyCode })
+        .expect(409);
+    });
+  });
+
+  describe('keeping companies apart', () => {
+    it("never shows or changes another company's people", async () => {
+      const acme = await createCompany('acme', 'Acme Logistics');
+      await createCompany('bolt', 'Bolt Freight');
+      await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('maria'))
+        .send({ companyCode: acme.companyCode })
+        .expect(200);
+      const mariaId = members.rows[0]!.id;
+
+      const boltList = await request(server())
+        .get('/api/v1/employer/members')
+        .set(as('bolt'))
+        .expect(200);
+      expect(boltList.body.data).toEqual([]);
+
+      // Bolt knows Maria's member ID (say it leaked): still cannot approve or remove her.
+      await request(server())
+        .post(`/api/v1/employer/members/${mariaId}/approve`)
+        .set(as('bolt'))
+        .expect(404);
+      await request(server())
+        .delete(`/api/v1/employer/members/${mariaId}`)
+        .set(as('bolt'))
+        .expect(404);
+      expect(members.rows[0]).toMatchObject({ status: 'pending' });
+
+      // A job seeker cannot use the employer routes at all.
+      await request(server()).get('/api/v1/employer/members').set(as('daniel')).expect(403);
+    });
+
+    it('gives a second company with the same domain no work email check', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      PEOPLE.bolt = { ...PEOPLE.bolt!, email: 'other@acme.com' };
+      try {
+        const copy = await createCompany('bolt', 'Fake Acme');
+        expect(copy).toMatchObject({ emailDomain: null, domainStatus: 'claimed' });
+      } finally {
+        PEOPLE.bolt = { ...PEOPLE.bolt!, email: 'raj@boltfreight.com' };
+      }
+    });
+  });
+});

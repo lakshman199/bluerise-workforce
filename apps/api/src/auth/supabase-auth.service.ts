@@ -16,6 +16,16 @@ export interface AuthUser {
    * secret key) can set app_metadata; a person cannot change it about themselves.
    */
   role: string | null;
+  /**
+   * 'employer' or 'job_seeker', from `user_metadata.account_type` as chosen at sign-up.
+   * People can edit their own user_metadata, so this only says which pages to offer. It is
+   * never enough on its own to see someone else's data.
+   */
+  accountType: 'employer' | 'job_seeker';
+  /** First and last name from sign-up (user_metadata); may be empty. */
+  name: string;
+  /** True once Supabase has confirmed they own `email`. */
+  emailConfirmed: boolean;
 }
 
 const CHECK_TIMEOUT_MS = 5_000;
@@ -77,15 +87,21 @@ export class SupabaseAuthService {
     const body = (await response.json()) as {
       id?: unknown;
       email?: unknown;
+      email_confirmed_at?: unknown;
       app_metadata?: { role?: unknown } | null;
+      user_metadata?: Record<string, unknown> | null;
     };
     if (typeof body.id !== 'string' || !body.id) {
       throw new UnauthorizedException('Your session has expired. Please log in again.');
     }
+    const meta = body.user_metadata ?? {};
     const user: AuthUser = {
       id: body.id,
       email: typeof body.email === 'string' ? body.email : null,
       role: typeof body.app_metadata?.role === 'string' ? body.app_metadata.role : null,
+      accountType: meta['account_type'] === 'employer' ? 'employer' : 'job_seeker',
+      name: [text(meta['first_name']), text(meta['last_name'])].filter(Boolean).join(' '),
+      emailConfirmed: typeof body.email_confirmed_at === 'string' && !!body.email_confirmed_at,
     };
     this.remember(token, user);
     return user;
@@ -101,4 +117,8 @@ export class SupabaseAuthService {
     }
     this.cache.set(token, { user, until: Date.now() + CACHE_MS });
   }
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value.trim().slice(0, 80) : '';
 }

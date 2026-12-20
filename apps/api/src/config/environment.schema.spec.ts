@@ -13,6 +13,19 @@ describe('validateEnvironment', () => {
     expect(result.LOG_LEVEL).toBe('info');
   });
 
+  it('needs EMAIL_FROM together with RESEND_API_KEY', () => {
+    expect(() => validateEnvironment({ ...baseEnv, RESEND_API_KEY: 're_test' })).toThrow(
+      /EMAIL_FROM/,
+    );
+    const result = validateEnvironment({
+      ...baseEnv,
+      RESEND_API_KEY: ' re_test ',
+      EMAIL_FROM: 'BlueRise <no-reply@example.com>',
+    });
+    expect(result.RESEND_API_KEY).toBe('re_test');
+    expect(validateEnvironment({ ...baseEnv }).RESEND_API_KEY).toBeUndefined();
+  });
+
   it('rejects an environment with no database url', () => {
     expect(() => validateEnvironment({})).toThrow(/DATABASE_URL/);
   });

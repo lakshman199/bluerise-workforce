@@ -48,6 +48,9 @@ describe('SupabaseAuthService', () => {
       id: 'user-1',
       email: 'a@example.com',
       role: null,
+      accountType: 'job_seeker',
+      name: '',
+      emailConfirmed: false,
     });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://example-project.supabase.co/auth/v1/user');
@@ -68,6 +71,23 @@ describe('SupabaseAuthService', () => {
 
     expect((await service.verify('token-1')).role).toBe('admin');
     expect((await service.verify('token-2')).role).toBeNull();
+  });
+
+  it('reads the account type, name and email confirmation', async () => {
+    fetchMock.mockResolvedValue(
+      answer(200, {
+        id: 'user-1',
+        email: 'jane@acme.com',
+        email_confirmed_at: '2026-12-01T10:00:00Z',
+        user_metadata: { account_type: 'employer', first_name: 'Jane', last_name: 'Doe' },
+      }),
+    );
+
+    await expect(makeService().verify('token-1')).resolves.toMatchObject({
+      accountType: 'employer',
+      name: 'Jane Doe',
+      emailConfirmed: true,
+    });
   });
 
   it('asks only once for the same token within a minute', async () => {

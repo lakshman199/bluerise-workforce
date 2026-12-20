@@ -6,6 +6,7 @@ import type {
   AuthConfig,
   Configuration,
   DatabaseConfig,
+  EmailConfig,
   LoggingConfig,
   RateLimitConfig,
 } from './configuration';
@@ -32,6 +33,10 @@ export class AppConfigService {
 
   get auth(): AuthConfig {
     return this.configuration.auth;
+  }
+
+  get email(): EmailConfig {
+    return this.configuration.email;
   }
 
   get database(): DatabaseConfig {
