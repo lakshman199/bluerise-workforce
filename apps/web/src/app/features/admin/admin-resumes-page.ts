@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { AdminResumeSummary } from '@bluerise/shared-types';
+import type { AdminCompanyFilter, AdminResumeSummary } from '@bluerise/shared-types';
 
 import { toApiError } from '../../core/api/api-error';
 import { AdminResumeService } from '../../core/api/admin-resume.service';
@@ -26,7 +26,11 @@ export class AdminResumesPage {
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   /** The search that produced the list, so "Load more" continues the same one. */
-  private search = { q: '', category: '' };
+  private search: { q: string; category: string; company: AdminCompanyFilter | '' } = {
+    q: '',
+    category: '',
+    company: '',
+  };
   protected readonly searched = signal(false);
   protected readonly videoLink = safeVideoLink;
   protected readonly formatDate = formatDate;
@@ -41,8 +45,9 @@ export class AdminResumesPage {
     this.search = {
       q: String(form.get('q') ?? '').trim(),
       category: String(form.get('category') ?? ''),
+      company: companyFilter(form.get('company')),
     };
-    this.searched.set(!!(this.search.q || this.search.category));
+    this.searched.set(!!(this.search.q || this.search.category || this.search.company));
     void this.load(false);
   }
 
@@ -67,4 +72,8 @@ export class AdminResumesPage {
       this.loading.set(false);
     }
   }
+}
+
+function companyFilter(value: FormDataEntryValue | null): AdminCompanyFilter | '' {
+  return value === 'any' || value === 'none' ? value : '';
 }

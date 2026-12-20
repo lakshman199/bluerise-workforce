@@ -10,6 +10,8 @@ export interface AdminResumeSummary {
   videoLink: string;
   hasPhoto: boolean;
   updatedAt: string;
+  /** The company this person is an approved worker of, or null. */
+  company: string | null;
 }
 
 export interface AdminResumeList {
@@ -24,6 +26,10 @@ export interface AdminResumeDetail {
   updatedAt: string;
   hasPhoto: boolean;
 }
+
+/** Narrows the admin list: approved workers of any company, or people of none. */
+export const ADMIN_COMPANY_FILTERS = ['any', 'none'] as const;
+export type AdminCompanyFilter = (typeof ADMIN_COMPANY_FILTERS)[number];
 
 /** Most resumes one list request returns. */
 export const ADMIN_RESUME_PAGE_MAX = 50;

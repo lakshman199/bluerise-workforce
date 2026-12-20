@@ -17,6 +17,7 @@ import {
   type EmployerMember,
   US_STATES,
 } from '@bluerise/shared-types';
+import { RouterLink } from '@angular/router';
 import { map, startWith } from 'rxjs';
 
 import { toApiError } from '../../core/api/api-error';
@@ -36,7 +37,7 @@ import { FormAlert } from '../auth/form-alert';
 @Component({
   selector: 'br-employer-company-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, FieldError, FormAlert],
+  imports: [ReactiveFormsModule, FieldError, FormAlert, RouterLink],
   templateUrl: './employer-company-page.html',
   styleUrls: ['../auth/auth-card.scss', './employer-company-page.scss'],
 })

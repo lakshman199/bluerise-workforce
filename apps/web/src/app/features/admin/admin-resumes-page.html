@@ -31,6 +31,14 @@
           }
         </select>
       </div>
+      <div class="br-field">
+        <label class="br-label" for="admin-company">Company</label>
+        <select id="admin-company" name="company" class="br-select">
+          <option value="">Everyone</option>
+          <option value="any">Workers of a company</option>
+          <option value="none">Not with any company</option>
+        </select>
+      </div>
       <button type="submit" class="br-button br-button--primary" [disabled]="loading()">
         Search
       </button>
@@ -56,6 +64,7 @@
             <tr>
               <th scope="col">Name</th>
               <th scope="col">Looking for</th>
+              <th scope="col">Company</th>
               <th scope="col">Contact</th>
               <th scope="col">Video</th>
               <th scope="col">Photo</th>
@@ -79,6 +88,7 @@
                     <span class="admin__muted">{{ item.category }}</span>
                   }
                 </td>
+                <td>{{ item.company || '—' }}</td>
                 <td>
                   @if (item.email) {
                     <a [href]="'mailto:' + item.email">{{ item.email }}</a>

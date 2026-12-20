@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
   ApiResponse,
+  AdminCompanyFilter,
   AdminResumeDetail,
   AdminResumeList,
 } from '@bluerise/shared-types';
@@ -14,6 +15,7 @@ import { NotLoggedInError } from './saved-resume.service';
 export interface AdminResumeQuery {
   q?: string;
   category?: string;
+  company?: AdminCompanyFilter | '';
   limit?: number;
   offset?: number;
 }

@@ -49,10 +49,17 @@ export class ResumePreview {
   readonly photo = input('');
   /** A browser-local URL for the uploaded video, or '' when there is none. */
   readonly videoUrl = input('');
+  /**
+   * For employers looking at a job seeker who is not theirs: the API has already taken
+   * out the personal details, so show "Job seeker" and the state instead of the
+   * builder's fill-in hints, and leave out References.
+   */
+  readonly anonymous = input(false);
 
-  protected readonly name = computed(
-    () =>
-      join([this.resume().first.trim(), this.resume().last.trim()], ' ') || 'Your Name',
+  protected readonly name = computed(() =>
+    this.anonymous()
+      ? 'Job seeker'
+      : join([this.resume().first.trim(), this.resume().last.trim()], ' ') || 'Your Name',
   );
 
   protected readonly initials = computed(() => {
@@ -72,6 +79,9 @@ export class ResumePreview {
 
   protected readonly contactLine = computed(() => {
     const r = this.resume();
+    if (this.anonymous()) {
+      return locationText(r) || 'Location not given';
+    }
     return (
       join([locationText(r), phoneWithCode(r), r.email.trim()], '  ·  ') ||
       'City, State  ·  Phone  ·  Email'
@@ -99,7 +109,14 @@ export class ResumePreview {
 
   protected readonly sections = computed<PreviewSection[]>(() => {
     const r = this.resume();
+    const sections = this.allSections(r);
+    if (!this.anonymous()) return sections;
+    return sections
+      .filter((s) => s.title !== 'References')
+      .map((s) => ({ ...s, empty: 'Not given' }));
+  });
 
+  private allSections(r: Resume): PreviewSection[] {
     const per = r.salaryUnit === 'hour' ? ' / hour' : ' / year';
     const min = r.salaryMin;
     const max = r.salaryMax;
@@ -195,5 +212,5 @@ export class ResumePreview {
         empty: 'Add references on the left',
       },
     ];
-  });
+  }
 }

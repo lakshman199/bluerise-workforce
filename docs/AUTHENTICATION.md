@@ -132,3 +132,21 @@ production, and in local development the API prints the code in its terminal ins
 
 Tables: `employers`, `employer_members`, `work_email_codes` (row level security on, no
 policies, like the other tables).
+
+### What employers can read
+
+- **Their own approved people:** the whole saved resume and photo, from "View resume" on
+  `/employer` (`GET /api/v1/employer/members/:id/resume`). Only `active` members of the
+  employer's own company; pending requests and other companies' people answer 404.
+- **Job seekers:** everyone with a saved resume who is not an approved worker of any
+  company, at `/employer/job-seekers`. The API builds their copy from an allow list
+  (`apps/api/src/employers/anonymize.ts`): no name, email, phone, city, links, video,
+  pitch, photo, references, or job and school places. Free text has email addresses,
+  phone numbers, links and the person's own name blanked out. Search looks only at
+  title, category, position and skills, never at names.
+- Pending requests still count as job seekers, because nobody has confirmed them yet.
+
+Admins see every saved resume at `/admin/resumes`, with a Company column and a filter
+for workers of a company or people of none. Talent pool form entries
+(`job_seeker_submissions`) are not tied to a login, so they are never linked to a
+company and employers never see them.

@@ -3,8 +3,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AuthModule } from '../auth/auth.module';
 import { EmailModule } from '../email/email.module';
+import { ResumesModule } from '../resumes/resumes.module';
+import { SavedResumeRow } from '../resumes/saved-resume.entity';
 import { EmployerLinkController } from './employer-link.controller';
 import { EmployerLinkService } from './employer-link.service';
+import { EmployerTalentController } from './employer-talent.controller';
+import { EmployerTalentService } from './employer-talent.service';
 import { EmployerMemberRow } from './employer-member.entity';
 import { EmployerRow } from './employer.entity';
 import { EmployerGuard } from './employer.guard';
@@ -16,9 +20,20 @@ import { WorkEmailCodeRow } from './work-email-code.entity';
   imports: [
     AuthModule,
     EmailModule,
-    TypeOrmModule.forFeature([EmployerRow, EmployerMemberRow, WorkEmailCodeRow]),
+    ResumesModule,
+    TypeOrmModule.forFeature([
+      EmployerRow,
+      EmployerMemberRow,
+      WorkEmailCodeRow,
+      SavedResumeRow,
+    ]),
   ],
-  controllers: [EmployersController, EmployerLinkController],
-  providers: [EmployersService, EmployerLinkService, EmployerGuard],
+  controllers: [EmployersController, EmployerLinkController, EmployerTalentController],
+  providers: [
+    EmployersService,
+    EmployerLinkService,
+    EmployerTalentService,
+    EmployerGuard,
+  ],
 })
 export class EmployersModule {}

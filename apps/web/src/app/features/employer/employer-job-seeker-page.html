@@ -1,0 +1,26 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <p class="admin__back">
+      <a routerLink="/employer/job-seekers">← All job seekers</a>
+    </p>
+
+    @if (loading()) {
+      <p role="status">Loading resume…</p>
+    } @else if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    } @else if (resume(); as r) {
+      <header class="admin__header">
+        <p class="admin__eyebrow">Job seeker</p>
+        <h1>{{ r.title || 'No title given' }}</h1>
+        <p class="admin__lead">
+          Last saved {{ formatDate(updatedAt()) }}. Name, contact details, photo, video and
+          references are hidden.
+        </p>
+      </header>
+
+      <div class="admin__resume">
+        <br-resume-preview [resume]="r" [anonymous]="true" />
+      </div>
+    }
+  </div>
+</section>

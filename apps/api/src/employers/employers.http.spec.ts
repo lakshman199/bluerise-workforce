@@ -16,9 +16,13 @@ import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { type AuthUser, SupabaseAuthService } from '../auth/supabase-auth.service';
 import { AppConfigService } from '../config/app-config.service';
 import { EmailService } from '../email/email.service';
+import { PhotoStorageService } from '../resumes/photo-storage.service';
+import { SavedResumeRow } from '../resumes/saved-resume.entity';
 import { hashEmailCode } from './codes';
 import { EmployerLinkController } from './employer-link.controller';
 import { EmployerLinkService } from './employer-link.service';
+import { EmployerTalentController } from './employer-talent.controller';
+import { EmployerTalentService } from './employer-talent.service';
 import { EmployerMemberRow } from './employer-member.entity';
 import { EmployerRow } from './employer.entity';
 import { EmployerGuard } from './employer.guard';
@@ -54,6 +58,8 @@ describe('Employer companies and worker links', () => {
   let employers: FakeRepository<EmployerRow>;
   let members: FakeRepository<EmployerMemberRow>;
   let codes: FakeRepository<WorkEmailCodeRow>;
+  let resumes: FakeRepository<SavedResumeRow>;
+  const photos = { get: jest.fn() };
   const email = { enabled: true, send: jest.fn() };
   const config = { isProductionLike: true };
 
@@ -69,12 +75,18 @@ describe('Employer companies and worker links', () => {
       userId: 'employer_members_user_id_key',
     });
     codes = new FakeRepository<WorkEmailCodeRow>();
+    resumes = new FakeRepository<SavedResumeRow>();
 
     const moduleRef = await Test.createTestingModule({
-      controllers: [EmployersController, EmployerLinkController],
+      controllers: [
+        EmployersController,
+        EmployerLinkController,
+        EmployerTalentController,
+      ],
       providers: [
         EmployersService,
         EmployerLinkService,
+        EmployerTalentService,
         SupabaseAuthGuard,
         EmployerGuard,
         {
@@ -90,6 +102,8 @@ describe('Employer companies and worker links', () => {
         { provide: getRepositoryToken(EmployerRow), useValue: employers },
         { provide: getRepositoryToken(EmployerMemberRow), useValue: members },
         { provide: getRepositoryToken(WorkEmailCodeRow), useValue: codes },
+        { provide: getRepositoryToken(SavedResumeRow), useValue: resumes },
+        { provide: PhotoStorageService, useValue: photos },
         { provide: EmailService, useValue: email },
         { provide: AppConfigService, useValue: config },
       ],
@@ -119,6 +133,8 @@ describe('Employer companies and worker links', () => {
     employers.rows = [];
     members.rows = [];
     codes.rows = [];
+    resumes.rows = [];
+    photos.get.mockReset().mockResolvedValue(null);
     email.enabled = true;
     email.send.mockReset().mockResolvedValue(undefined);
   });
@@ -503,6 +519,161 @@ describe('Employer companies and worker links', () => {
       } finally {
         PEOPLE.bolt = { ...PEOPLE.bolt!, email: 'raj@boltfreight.com' };
       }
+    });
+  });
+
+  describe('resumes employers can read', () => {
+    /** Saves a resume for one of the test people and returns its ID. */
+    async function saveResume(who: keyof typeof PEOPLE, title: string) {
+      const user = PEOPLE[who]!;
+      const row = await resumes.save({
+        userId: user.id,
+        data: {
+          first: user.name,
+          last: 'Example',
+          email: user.email,
+          phone: '(201) 555-0148',
+          city: 'Newark',
+          state: 'NJ',
+          title,
+        },
+        category: 'Warehouse & Logistics',
+        positionType: title,
+        photoPath: `${user.id}/photo`,
+      });
+      return row.id;
+    }
+
+    /** Puts a person straight into a company, as approval would. */
+    async function addMember(
+      who: keyof typeof PEOPLE,
+      employer: keyof typeof PEOPLE,
+      status: 'active' | 'pending',
+    ) {
+      const company = employers.rows.find((e) => e.ownerUserId === PEOPLE[employer]!.id)!;
+      const row = await members.save({
+        employerId: company.id,
+        userId: PEOPLE[who]!.id,
+        status,
+        method: 'employer_approval',
+        name: PEOPLE[who]!.name,
+        loginEmail: PEOPLE[who]!.email ?? '',
+        workEmail: null,
+        confirmedAt: status === 'active' ? new Date() : null,
+      });
+      return row.id;
+    }
+
+    it('needs an employer account with a company profile', async () => {
+      await request(server())
+        .get('/api/v1/employer/job-seekers')
+        .set(as('daniel'))
+        .expect(403);
+      await request(server())
+        .get('/api/v1/employer/job-seekers')
+        .set(as('acme'))
+        .expect(409);
+    });
+
+    it('shows an approved person their whole resume, photo included', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await saveResume('sam', 'Forklift Operator');
+      const memberId = await addMember('sam', 'acme', 'active');
+      photos.get.mockResolvedValue({
+        contentType: 'image/jpeg',
+        data: Buffer.from([0xff, 0xd8, 0xff]),
+      });
+
+      const response = await request(server())
+        .get(`/api/v1/employer/members/${memberId}/resume`)
+        .set(as('acme'))
+        .expect(200);
+      expect(response.body.data).toMatchObject({
+        memberId,
+        resume: { email: 'sam@acme.com', phone: '(201) 555-0148', city: 'Newark' },
+        hasPhoto: true,
+      });
+
+      const photo = await request(server())
+        .get(`/api/v1/employer/members/${memberId}/resume/photo`)
+        .set(as('acme'))
+        .expect(200);
+      expect(photo.headers['cache-control']).toBe('private, no-store');
+    });
+
+    it('answers null when an approved person has not saved a resume', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      const memberId = await addMember('sam', 'acme', 'active');
+      const response = await request(server())
+        .get(`/api/v1/employer/members/${memberId}/resume`)
+        .set(as('acme'))
+        .expect(200);
+      expect(response.body.data).toMatchObject({ resume: null, hasPhoto: false });
+    });
+
+    it('never shows a pending request or another company’s person', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await createCompany('bolt', 'Bolt Freight');
+      await saveResume('sam', 'Forklift Operator');
+      await saveResume('maria', 'Picker');
+      const sam = await addMember('sam', 'acme', 'active');
+      const maria = await addMember('maria', 'acme', 'pending');
+
+      for (const path of [`${sam}/resume`, `${sam}/resume/photo`]) {
+        await request(server())
+          .get(`/api/v1/employer/members/${path}`)
+          .set(as('bolt'))
+          .expect(404);
+      }
+      await request(server())
+        .get(`/api/v1/employer/members/${maria}/resume`)
+        .set(as('acme'))
+        .expect(404);
+      expect(photos.get).not.toHaveBeenCalled();
+    });
+
+    it('shows other job seekers without personal details', async () => {
+      await createCompany('bolt', 'Bolt Freight');
+      const id = await saveResume('daniel', 'Picker');
+
+      const response = await request(server())
+        .get(`/api/v1/employer/job-seekers/${id}`)
+        .set(as('bolt'))
+        .expect(200);
+      const text = JSON.stringify(response.body.data);
+      expect(response.body.data.resume).toMatchObject({ title: 'Picker', state: 'NJ' });
+      for (const secret of [
+        'daniel@gmail.com',
+        '555-0148',
+        'Newark',
+        PEOPLE['daniel']!.id,
+      ]) {
+        expect(text).not.toContain(secret);
+      }
+    });
+
+    it('never shows a company’s approved person as a job seeker', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await createCompany('bolt', 'Bolt Freight');
+      const id = await saveResume('sam', 'Forklift Operator');
+      await addMember('sam', 'acme', 'active');
+
+      await request(server())
+        .get(`/api/v1/employer/job-seekers/${id}`)
+        .set(as('bolt'))
+        .expect(404);
+      await request(server())
+        .get(`/api/v1/employer/job-seekers/${id}`)
+        .set(as('acme'))
+        .expect(404);
+    });
+
+    it('rejects a page size over the limit', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await request(server())
+        .get('/api/v1/employer/job-seekers?limit=500')
+        .set(as('acme'))
+        .expect(422);
     });
   });
 });

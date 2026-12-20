@@ -4,6 +4,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DataSource, In } from 'typeorm';
 
+import type { AuthUser } from '../auth/supabase-auth.service';
+import { EmployerTalentService } from '../employers/employer-talent.service';
+import { EmployerMemberRow } from '../employers/employer-member.entity';
+import { EmployerRow } from '../employers/employer.entity';
 import type { PhotoStorageService } from './photo-storage.service';
 import { SavedResumeRow } from './saved-resume.entity';
 import { AdminResumesService, escapeLike } from './admin-resumes.service';
@@ -33,7 +37,11 @@ loadEnvironment();
 describe('AdminResumesService persistence', () => {
   let dataSource: DataSource;
   let service: AdminResumesService;
+  let talent: EmployerTalentService;
+  let employerId = '';
+  const boss = { id: randomUUID() } as AuthUser;
   const ids: string[] = [];
+  const userIds: string[] = [];
   const tag = `persist-${randomUUID().slice(0, 8)}`;
 
   beforeAll(async () => {
@@ -42,13 +50,18 @@ describe('AdminResumesService persistence', () => {
       type: 'postgres',
       url: process.env.DATABASE_URL,
       ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
-      entities: [SavedResumeRow],
+      entities: [SavedResumeRow, EmployerMemberRow, EmployerRow],
       synchronize: false,
       logging: false,
     });
     await dataSource.initialize();
     const repo = dataSource.getRepository(SavedResumeRow);
-    service = new AdminResumesService(repo, {} as PhotoStorageService);
+    service = new AdminResumesService(
+      repo,
+      {} as PhotoStorageService,
+      dataSource.getRepository(EmployerMemberRow),
+      dataSource.getRepository(EmployerRow),
+    );
 
     const people = [
       {
@@ -85,11 +98,34 @@ describe('AdminResumesService persistence', () => {
         }),
       );
       ids.push(row.id);
+      userIds.push(row.userId);
     }
+
+    // Daniel is an approved worker of a test company; Maria only asked to join.
+    const employer = await dataSource.getRepository(EmployerRow).save({
+      ownerUserId: boss.id,
+      companyCode: `BR-${tag.slice(-6).toUpperCase()}`,
+      companyName: `Test Co ${tag}`,
+    });
+    employerId = employer.id;
+    const members = dataSource.getRepository(EmployerMemberRow);
+    await members.save([
+      { employerId, userId: userIds[1]!, status: 'active', method: 'employer_approval' },
+      { employerId, userId: userIds[0]!, status: 'pending', method: 'employer_approval' },
+    ]);
+    talent = new EmployerTalentService(
+      dataSource.getRepository(EmployerRow),
+      members,
+      repo,
+      {} as PhotoStorageService,
+    );
   });
 
   afterAll(async () => {
     if (dataSource?.isInitialized) {
+      // Deleting the company deletes its member rows too (ON DELETE CASCADE).
+      if (employerId)
+        await dataSource.getRepository(EmployerRow).delete({ id: employerId });
       await dataSource.getRepository(SavedResumeRow).delete({ id: In(ids) });
       await dataSource.destroy();
     }
@@ -133,5 +169,42 @@ describe('AdminResumesService persistence', () => {
     const detail = await service.find(ids[1]!, 'admin-1');
     expect(detail.resume['first']).toBe('Daniel');
     expect(detail.hasPhoto).toBe(false);
+  });
+
+  it('shows the company of approved workers and filters by it', async () => {
+    const all = await service.list({ q: tag });
+    expect(all.items.map((i) => i.company)).toEqual([null, `Test Co ${tag}`, null]);
+
+    const withCompany = await service.list({ q: tag, company: 'any' });
+    expect(withCompany.items.map((i) => i.name)).toEqual([`Daniel Reyes ${tag}`]);
+
+    const none = await service.list({ q: tag, company: 'none' });
+    expect(none.total).toBe(2);
+  });
+
+  it('lists job seekers for employers without approved workers or personal details', async () => {
+    const warehouse = 'Warehouse & Logistics';
+    const { items } = await talent.listJobSeekers(boss, {
+      category: warehouse,
+      limit: 50,
+    });
+    const ours = items.map((i) => i.id);
+    // Daniel is a company's own person, so he is never in the job seeker list.
+    expect(ours).toContain(ids[2]);
+    expect(ours).not.toContain(ids[1]);
+    // Maria only asked to join, so she still counts as a job seeker.
+    const food = await talent.listJobSeekers(boss, {
+      category: 'Restaurant & Food Service',
+    });
+    expect(food.items.map((i) => i.id)).toContain(ids[0]);
+    expect(JSON.stringify([...items, ...food.items])).not.toContain(tag);
+  });
+
+  it('searches job seekers by work fields only, never by name', async () => {
+    const byTitle = await talent.listJobSeekers(boss, { q: 'Line Cook', limit: 50 });
+    expect(byTitle.items.some((i) => i.id === ids[0])).toBe(true);
+
+    const byName = await talent.listJobSeekers(boss, { q: tag });
+    expect(byName.total).toBe(0);
   });
 });

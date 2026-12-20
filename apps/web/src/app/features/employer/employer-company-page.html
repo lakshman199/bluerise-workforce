@@ -45,6 +45,12 @@
 
         <div class="auth__card auth__card--wide">
           <h2 class="company__title">People</h2>
+          <p class="company__muted">
+            Open the full resume of anyone who has joined. To see other people looking for work,
+            without their personal details, go to
+            <a routerLink="/employer/job-seekers">Job seekers</a>
+            .
+          </p>
           @if (membersFailure(); as message) {
             <br-form-alert [message]="message" />
           }
@@ -102,6 +108,13 @@
                     </span>
                   </div>
                   <div class="company__person-actions">
+                    <a
+                      class="br-button br-button--secondary br-button--sm"
+                      [routerLink]="['/employer/people', member.id]"
+                    >
+                      View resume
+                      <span class="br-sr-only">of {{ member.name || 'this person' }}</span>
+                    </a>
                     <button
                       type="button"
                       class="br-button br-button--ghost br-button--sm"

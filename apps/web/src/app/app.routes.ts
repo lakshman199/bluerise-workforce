@@ -311,6 +311,54 @@ export const routes: Routes = [
       },
     },
   },
+  {
+    path: 'employer/people/:id',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/employer-member-resume-page').then(
+        (m) => m.EmployerMemberResumePage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Resume (your people)',
+        description: 'The resume of one of your company’s people.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/job-seekers',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/employer-job-seekers-page').then(
+        (m) => m.EmployerJobSeekersPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Job seekers',
+        description: 'Job seekers on BlueRise, without personal details.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/job-seekers/:id',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/employer-job-seeker-page').then(
+        (m) => m.EmployerJobSeekerPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Job seeker',
+        description: 'One job seeker’s resume, without personal details.',
+        noIndex: true,
+      },
+    },
+  },
   // Admin pages. The older /staff/... addresses forward here.
   { path: 'admin', pathMatch: 'full', redirectTo: 'admin/resumes' },
   { path: 'staff/resumes', pathMatch: 'full', redirectTo: 'admin/resumes' },

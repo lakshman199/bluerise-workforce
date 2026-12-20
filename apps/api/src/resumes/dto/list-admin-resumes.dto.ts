@@ -1,7 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { ADMIN_RESUME_PAGE_MAX } from '@bluerise/shared-types';
+import {
+  ADMIN_COMPANY_FILTERS,
+  ADMIN_RESUME_PAGE_MAX,
+  type AdminCompanyFilter,
+} from '@bluerise/shared-types';
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() || undefined : value;
@@ -22,6 +26,14 @@ export class ListAdminResumesDto {
   @IsString()
   @MaxLength(120)
   category?: string;
+
+  @ApiPropertyOptional({
+    enum: ADMIN_COMPANY_FILTERS,
+    description: '`any`: approved workers of some company. `none`: everyone else.',
+  })
+  @IsOptional()
+  @IsIn(ADMIN_COMPANY_FILTERS)
+  company?: AdminCompanyFilter;
 
   @ApiPropertyOptional({ default: 25, maximum: ADMIN_RESUME_PAGE_MAX })
   @IsOptional()

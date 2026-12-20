@@ -19,6 +19,7 @@ function summary(n: number): AdminResumeSummary {
     videoLink: n === 1 ? 'https://youtu.be/abc' : '',
     hasPhoto: n === 1,
     updatedAt: '2026-12-15T18:30:00.000Z',
+    company: n === 1 ? 'Acme Logistics' : null,
   };
 }
 
@@ -62,6 +63,7 @@ describe('AdminResumesPage', () => {
     expect(rows[0]!.querySelector('a[href="https://youtu.be/abc"]')).not.toBeNull();
     expect(rows[0]!.textContent).toContain('Yes');
     expect(rows[1]!.textContent).toContain('No');
+    expect(rows[0]!.textContent).toContain('Acme Logistics');
     expect(root.textContent).not.toContain('Load more');
   });
 
@@ -72,12 +74,14 @@ describe('AdminResumesPage', () => {
     root.querySelector<HTMLInputElement>('#admin-q')!.value = ' maria ';
     root.querySelector<HTMLSelectElement>('#admin-category')!.value =
       'Warehouse & Logistics';
+    root.querySelector<HTMLSelectElement>('#admin-company')!.value = 'none';
     root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
     expect(service.list).toHaveBeenLastCalledWith({
       q: 'maria',
       category: 'Warehouse & Logistics',
+      company: 'none',
       limit: 25,
       offset: 0,
     });

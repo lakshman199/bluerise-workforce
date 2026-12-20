@@ -116,6 +116,20 @@ describe('/api/v1/admin/resumes', () => {
     );
   });
 
+  it('passes the company filter on and rejects unknown values', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/admin/resumes?company=none')
+      .set(ADMIN)
+      .expect(200);
+    expect(adminResumes.list).toHaveBeenCalledWith(
+      expect.objectContaining({ company: 'none' }),
+    );
+    await request(app.getHttpServer())
+      .get('/api/v1/admin/resumes?company=acme')
+      .set(ADMIN)
+      .expect(422);
+  });
+
   it('rejects a page size over the limit', async () => {
     await request(app.getHttpServer())
       .get('/api/v1/admin/resumes?limit=500')

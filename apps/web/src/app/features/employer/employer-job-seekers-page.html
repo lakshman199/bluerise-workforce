@@ -1,0 +1,123 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <p class="admin__back">
+      <a routerLink="/employer">← Your company</a>
+    </p>
+
+    <header class="admin__header">
+      <p class="admin__eyebrow">For employers</p>
+      <h1>Job seekers</h1>
+      <p class="admin__lead">
+        People looking for work who are not with any company, newest first. Names, contact details,
+        photos and videos are hidden.
+      </p>
+    </header>
+
+    @if (needsProfile()) {
+      <p class="admin__empty">
+        <a routerLink="/employer">Create your company profile</a>
+        first to see job seekers.
+      </p>
+    } @else {
+      <form class="admin__search" role="search" (submit)="onSearch($event)">
+        <div class="br-field admin__search-text">
+          <label class="br-label" for="seekers-q">Search</label>
+          <input
+            id="seekers-q"
+            name="q"
+            class="br-input"
+            type="search"
+            maxlength="100"
+            placeholder="Title, position or skill"
+          />
+        </div>
+        <div class="br-field">
+          <label class="br-label" for="seekers-category">Job category</label>
+          <select id="seekers-category" name="category" class="br-select">
+            <option value="">All categories</option>
+            @for (group of categoryGroups; track group.label) {
+              <optgroup [label]="group.label">
+                @for (option of group.options; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+        <button type="submit" class="br-button br-button--primary" [disabled]="loading()">
+          Search
+        </button>
+      </form>
+
+      <p class="admin__count" role="status">
+        @if (loading() && !items().length) {
+          Loading job seekers…
+        } @else if (!error()) {
+          {{ total() }} {{ total() === 1 ? 'job seeker' : 'job seekers'
+          }}{{ searched() ? ' match' : '' }}
+        }
+      </p>
+
+      @if (error()) {
+        <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+      }
+
+      @if (items().length) {
+        <div class="br-table-wrap">
+          <table class="br-table">
+            <caption class="br-sr-only">Job seekers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Looking for</th>
+                <th scope="col">Skills</th>
+                <th scope="col">State</th>
+                <th scope="col">Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td>
+                    <a class="admin__name" [routerLink]="['/employer/job-seekers', item.id]">
+                      {{ item.title || 'No title given' }}
+                    </a>
+                    @if (years(item.years); as y) {
+                      <span class="admin__muted">{{ y }} experience</span>
+                    }
+                  </td>
+                  <td>
+                    {{ item.positionType || '—' }}
+                    @if (item.category) {
+                      <span class="admin__muted">{{ item.category }}</span>
+                    }
+                  </td>
+                  <td>{{ item.skills.length ? item.skills.join(', ') : '—' }}</td>
+                  <td>{{ place(item.state) }}</td>
+                  <td class="admin__nowrap">{{ formatDate(item.updatedAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (items().length < total()) {
+          <div class="admin__more">
+            <button
+              type="button"
+              class="br-button br-button--secondary"
+              [disabled]="loading()"
+              (click)="loadMore()"
+            >
+              {{ loading() ? 'Loading…' : 'Load more' }}
+            </button>
+          </div>
+        }
+      } @else if (!loading() && !error()) {
+        <p class="admin__empty">
+          {{ searched() ? 'No job seekers match this search.' : 'No job seekers yet.' }}
+        </p>
+      }
+    }
+  </div>
+</section>

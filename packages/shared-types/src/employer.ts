@@ -169,3 +169,52 @@ export interface WorkEmailConfirmRequest extends WorkEmailRequest {
 
 /** Codes from the work email check expire after this many minutes. */
 export const WORK_EMAIL_CODE_MINUTES = 15;
+
+/**
+ * One of the employer's own approved people, with their whole saved resume. `resume` is
+ * null when the person has not saved a resume yet. Load the photo from
+ * `/employer/members/:id/resume/photo`.
+ */
+export interface EmployerMemberResume {
+  memberId: string;
+  name: string;
+  resume: Record<string, unknown> | null;
+  updatedAt: string | null;
+  hasPhoto: boolean;
+}
+
+/**
+ * A job seeker who is not an approved worker of any company, as employers see them in a
+ * list: no name, contact details, city, links, photo or video.
+ */
+export interface JobSeekerSummary {
+  id: string;
+  title: string;
+  years: string;
+  category: string | null;
+  positionType: string | null;
+  /** A US state code, OUTSIDE_US, or ''. Never the city. */
+  state: string;
+  modes: string[];
+  /** Skill names, at most JOB_SEEKER_SKILLS_SHOWN. */
+  skills: string[];
+  updatedAt: string;
+}
+
+export interface JobSeekerList {
+  items: JobSeekerSummary[];
+  total: number;
+}
+
+/** One job seeker's resume with the personal details taken out by the API. */
+export interface JobSeekerDetail {
+  id: string;
+  resume: Record<string, unknown>;
+  updatedAt: string;
+}
+
+/** Most skills a job seeker list row shows. */
+export const JOB_SEEKER_SKILLS_SHOWN = 6;
+
+/** Most job seekers one list request returns. */
+export const JOB_SEEKER_PAGE_MAX = 50;

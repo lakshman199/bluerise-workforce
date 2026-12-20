@@ -1,10 +1,13 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
   ApiResponse,
   CompanyLookup,
   EmployerCompany,
   EmployerMember,
+  EmployerMemberResume,
+  JobSeekerDetail,
+  JobSeekerList,
   MyEmployerLink,
   SaveCompanyRequest,
 } from '@bluerise/shared-types';
@@ -26,12 +29,26 @@ abstract class LoggedInApi {
     return new HttpHeaders({ Authorization: `Bearer ${token}` });
   }
 
-  protected async get<T>(path: string): Promise<T> {
+  protected async get<T>(
+    path: string,
+    query: Record<string, string | number | undefined> = {},
+  ): Promise<T> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== '') params = params.set(key, String(value));
+    }
     const headers = await this.headers();
     const response = await firstValueFrom(
-      this.http.get<ApiResponse<T>>(`${this.base}${path}`, { headers }),
+      this.http.get<ApiResponse<T>>(`${this.base}${path}`, { headers, params }),
     );
     return response.data;
+  }
+
+  protected async getBlob(path: string): Promise<Blob> {
+    const headers = await this.headers();
+    return firstValueFrom(
+      this.http.get(`${this.base}${path}`, { headers, responseType: 'blob' }),
+    );
   }
 
   protected async send<T>(
@@ -80,6 +97,31 @@ export class EmployerCompanyService extends LoggedInApi {
   removeMember(memberId: string): Promise<void> {
     return this.remove(`/employer/members/${encodeURIComponent(memberId)}`);
   }
+
+  /** The whole saved resume of one of my approved people. */
+  memberResume(memberId: string): Promise<EmployerMemberResume> {
+    return this.get(`/employer/members/${encodeURIComponent(memberId)}/resume`);
+  }
+
+  memberPhoto(memberId: string): Promise<Blob> {
+    return this.getBlob(`/employer/members/${encodeURIComponent(memberId)}/resume/photo`);
+  }
+
+  /** Job seekers of no company, without personal details. */
+  jobSeekers(query: JobSeekerQuery): Promise<JobSeekerList> {
+    return this.get('/employer/job-seekers', { ...query });
+  }
+
+  jobSeeker(id: string): Promise<JobSeekerDetail> {
+    return this.get(`/employer/job-seekers/${encodeURIComponent(id)}`);
+  }
+}
+
+export interface JobSeekerQuery {
+  q?: string;
+  category?: string;
+  limit?: number;
+  offset?: number;
 }
 
 /** The logged-in worker's link to their employer (`/api/v1/employer-link`). */

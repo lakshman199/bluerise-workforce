@@ -1,5 +1,6 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { EmployerCompany, EmployerMember } from '@bluerise/shared-types';
 
 import { EmployerCompanyService } from '../../core/api/employer.service';
@@ -49,6 +50,7 @@ async function setup(company: EmployerCompany | null, members: EmployerMember[] 
     imports: [EmployerCompanyPage],
     providers: [
       provideZonelessChangeDetection(),
+      provideRouter([]),
       { provide: EmployerCompanyService, useValue: api },
       { provide: AuthService, useValue: auth },
     ],
@@ -101,5 +103,18 @@ describe('EmployerCompanyPage', () => {
     await fixture.whenStable();
     expect(api.approve).toHaveBeenCalledWith('m-1');
     expect(api.members).toHaveBeenCalledTimes(2);
+  });
+
+  it('links each approved person to their resume, and to the job seekers list', async () => {
+    const { fixture, root } = await setup(COMPANY, [
+      { ...MARIA, status: 'active', confirmedAt: '2026-12-20T11:00:00.000Z' },
+    ]);
+    fixture.detectChanges();
+
+    const view = [...root.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('View resume'),
+    );
+    expect(view?.getAttribute('href')).toBe('/employer/people/m-1');
+    expect(root.querySelector('a[href="/employer/job-seekers"]')).not.toBeNull();
   });
 });

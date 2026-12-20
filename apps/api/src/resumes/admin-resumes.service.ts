@@ -5,7 +5,11 @@ import type {
   AdminResumeList,
   AdminResumeSummary,
 } from '@bluerise/shared-types';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+
+import { isActiveMemberSql } from '../employers/active-member';
+import { EmployerMemberRow } from '../employers/employer-member.entity';
+import { EmployerRow } from '../employers/employer.entity';
 
 import type { ListAdminResumesDto } from './dto/list-admin-resumes.dto';
 import { PhotoStorageService, type StoredPhoto } from './photo-storage.service';
@@ -25,6 +29,10 @@ export class AdminResumesService {
     @InjectRepository(SavedResumeRow)
     private readonly rows: Repository<SavedResumeRow>,
     private readonly photos: PhotoStorageService,
+    @InjectRepository(EmployerMemberRow)
+    private readonly members: Repository<EmployerMemberRow>,
+    @InjectRepository(EmployerRow)
+    private readonly employers: Repository<EmployerRow>,
   ) {}
 
   async list(query: ListAdminResumesDto): Promise<AdminResumeList> {
@@ -36,6 +44,8 @@ export class AdminResumesService {
     if (query.category) {
       qb.andWhere('r.category = :category', { category: query.category });
     }
+    if (query.company === 'any') qb.andWhere(isActiveMemberSql('r.user_id'));
+    if (query.company === 'none') qb.andWhere(`NOT ${isActiveMemberSql('r.user_id')}`);
     if (query.q) {
       qb.andWhere(
         `(concat_ws(' ', r.data->>'first', r.data->>'last') ILIKE :q
@@ -47,7 +57,30 @@ export class AdminResumesService {
       );
     }
     const [rows, total] = await qb.getManyAndCount();
-    return { items: rows.map(toSummary), total };
+    const companies = await this.companiesOf(rows.map((r) => r.userId));
+    return {
+      items: rows.map((row) => toSummary(row, companies.get(row.userId) ?? null)),
+      total,
+    };
+  }
+
+  /** The company name of each user who is an approved worker of one. */
+  private async companiesOf(userIds: string[]): Promise<Map<string, string>> {
+    if (!userIds.length) return new Map();
+    const members = await this.members.find({
+      where: { userId: In(userIds), status: 'active' },
+    });
+    if (!members.length) return new Map();
+    const employers = await this.employers.find({
+      where: { id: In([...new Set(members.map((m) => m.employerId))]) },
+    });
+    const names = new Map(employers.map((e) => [e.id, e.companyName]));
+    return new Map(
+      members.flatMap((m) => {
+        const name = names.get(m.employerId);
+        return name ? [[m.userId, name] as const] : [];
+      }),
+    );
   }
 
   async find(id: string, adminId: string): Promise<AdminResumeDetail> {
@@ -70,7 +103,7 @@ export class AdminResumesService {
   }
 }
 
-function toSummary(row: SavedResumeRow): AdminResumeSummary {
+function toSummary(row: SavedResumeRow, company: string | null): AdminResumeSummary {
   const d = row.data;
   return {
     id: row.id,
@@ -83,6 +116,7 @@ function toSummary(row: SavedResumeRow): AdminResumeSummary {
     videoLink: text(d['videoLink']),
     hasPhoto: !!row.photoPath,
     updatedAt: row.updatedAt.toISOString(),
+    company,
   };
 }
 
