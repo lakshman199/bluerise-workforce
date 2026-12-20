@@ -50,7 +50,13 @@ export class EmployerRow {
    * From the owner's verified login email, never typed in. Null for free email providers
    * (gmail.com...) or when another company already has the domain.
    */
-  @Column({ name: 'email_domain', type: 'varchar', length: 253, nullable: true, unique: true })
+  @Column({
+    name: 'email_domain',
+    type: 'varchar',
+    length: 253,
+    nullable: true,
+    unique: true,
+  })
   emailDomain: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

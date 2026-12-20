@@ -1,0 +1,71 @@
+// Cards are the shared auth cards (../auth/auth-card.scss); this adds the company parts.
+
+.company {
+  display: grid;
+  gap: var(--br-space-6);
+}
+
+.company__title {
+  margin: 0 0 var(--br-space-2);
+  font-size: var(--br-text-xl);
+}
+
+.company__subtitle {
+  margin: var(--br-space-5) 0 var(--br-space-3);
+  font-size: var(--br-text-base);
+}
+
+.company__muted {
+  display: block;
+  margin: 0;
+  color: var(--br-color-text-muted);
+  font-size: var(--br-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.company__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-3);
+  margin: var(--br-space-4) 0;
+}
+
+.company__code {
+  padding: var(--br-space-2) var(--br-space-4);
+  border: 1px dashed var(--br-color-primary);
+  border-radius: var(--br-radius-lg);
+  background: var(--br-color-primary-surface);
+  font-size: 1.5rem;
+  font-weight: var(--br-weight-semibold);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.company__people {
+  display: grid;
+  gap: var(--br-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company__person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--br-space-3);
+  padding: var(--br-space-3) var(--br-space-4);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-lg);
+}
+
+.company__person-actions {
+  display: flex;
+  gap: var(--br-space-2);
+}
+
+.company__save {
+  justify-content: flex-end;
+}

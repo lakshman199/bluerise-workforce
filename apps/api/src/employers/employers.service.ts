@@ -124,13 +124,17 @@ export class EmployersService {
           continue;
         }
         if (isUniqueViolation(error, 'employers_owner_user_id_key')) {
-          throw new ConflictException('Your company profile already exists. Reload the page.');
+          throw new ConflictException(
+            'Your company profile already exists. Reload the page.',
+          );
         }
         if (isUniqueViolation(error, 'employers_company_code_key')) continue;
         throw error;
       }
     }
-    throw new ConflictException('Could not create the company right now. Please try again.');
+    throw new ConflictException(
+      'Could not create the company right now. Please try again.',
+    );
   }
 }
 

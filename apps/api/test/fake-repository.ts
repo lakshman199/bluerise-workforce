@@ -81,10 +81,14 @@ export class FakeRepository<T extends Row> {
     for (const [key, constraint] of Object.entries(this.unique) as [keyof T, string][]) {
       if (row[key] != null && this.rows.some((other) => other[key] === row[key])) {
         // The same error PostgreSQL gives through TypeORM.
-        throw new QueryFailedError('INSERT', [], Object.assign(new Error('duplicate key'), {
-          code: '23505',
-          constraint,
-        }));
+        throw new QueryFailedError(
+          'INSERT',
+          [],
+          Object.assign(new Error('duplicate key'), {
+            code: '23505',
+            constraint,
+          }),
+        );
       }
     }
   }
@@ -98,7 +102,8 @@ function matches(row: Row, where: Where): boolean {
   return Object.entries(where).every(([key, expected]) => {
     const actual = field(row, key);
     if (expected instanceof FindOperator) {
-      if (expected.type === 'moreThan') return (actual as Date) > (expected.value as Date);
+      if (expected.type === 'moreThan')
+        return (actual as Date) > (expected.value as Date);
       throw new Error(`FakeRepository does not support ${expected.type}`);
     }
     return actual === expected;

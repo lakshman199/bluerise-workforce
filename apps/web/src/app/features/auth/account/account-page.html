@@ -142,5 +142,23 @@
         </form>
       }
     </div>
+
+    @if (profile(); as profile) {
+      <div class="account__extra">
+        @if (profile.accountType === 'employer') {
+          <section class="auth__card auth__card--wide" aria-labelledby="company-link-title">
+            <header class="auth__header">
+              <h2 id="company-link-title">Your company</h2>
+              <p>Your company profile and company code, and the people who joined your company.</p>
+            </header>
+            <a class="br-button br-button--primary br-button--block" routerLink="/employer">
+              Go to company profile
+            </a>
+          </section>
+        } @else {
+          <br-employer-link-card />
+        }
+      </div>
+    }
   </div>
 </section>

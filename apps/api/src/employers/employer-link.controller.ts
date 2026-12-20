@@ -73,7 +73,9 @@ export class EmployerLinkController {
     description:
       'Answers `{ "data": null }` when the code was sent, or my new link when my verified login email already is the company email.',
   })
-  @ApiConflictResponse({ description: 'The company has no email domain, or I am linked elsewhere.' })
+  @ApiConflictResponse({
+    description: 'The company has no email domain, or I am linked elsewhere.',
+  })
   @ApiTooManyRequestsResponse({ description: 'Asked for too many codes.' })
   @ApiServiceUnavailableResponse({ description: 'Sending emails is not switched on.' })
   sendCode(

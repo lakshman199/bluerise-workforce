@@ -53,6 +53,18 @@
               Admin
             </a>
           }
+          @if (isEmployer()) {
+            <a
+              class="account-link account-link--company"
+              routerLink="/employer"
+              routerLinkActive="account-link--active"
+              ariaCurrentWhenActive="page"
+              aria-label="Company: profile, code and people"
+              (click)="closeMenu()"
+            >
+              Company
+            </a>
+          }
           @if (signedIn()) {
             <a
               class="account-link"

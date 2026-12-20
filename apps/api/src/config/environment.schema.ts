@@ -82,7 +82,8 @@ export const environmentSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['EMAIL_FROM'],
-        message: 'Set EMAIL_FROM (a sender on a domain verified in Resend) with RESEND_API_KEY.',
+        message:
+          'Set EMAIL_FROM (a sender on a domain verified in Resend) with RESEND_API_KEY.',
       });
     }
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in

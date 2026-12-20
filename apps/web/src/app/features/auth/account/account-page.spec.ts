@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import type { AccountProfile } from '../../../core/auth/auth.models';
+import { EmployerLinkService } from '../../../core/api/employer.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AccountPage } from './account-page';
 
@@ -28,6 +29,10 @@ async function setup(profile: AccountProfile = PROFILE) {
       provideZonelessChangeDetection(),
       provideRouter([]),
       { provide: AuthService, useValue: auth },
+      {
+        provide: EmployerLinkService,
+        useValue: { mine: vi.fn().mockResolvedValue(null) },
+      },
     ],
   });
   const fixture = TestBed.createComponent(AccountPage);

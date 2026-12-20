@@ -48,8 +48,12 @@ describe('employer codes and domains', () => {
     expect(companyDomainFor({ ...base, email: 'a@acme.com', emailConfirmed: true })).toBe(
       'acme.com',
     );
-    expect(companyDomainFor({ ...base, email: 'a@gmail.com', emailConfirmed: true })).toBeNull();
-    expect(companyDomainFor({ ...base, email: 'a@acme.com', emailConfirmed: false })).toBeNull();
+    expect(
+      companyDomainFor({ ...base, email: 'a@gmail.com', emailConfirmed: true }),
+    ).toBeNull();
+    expect(
+      companyDomainFor({ ...base, email: 'a@acme.com', emailConfirmed: false }),
+    ).toBeNull();
   });
 
   it('escapes the company name in the email', () => {

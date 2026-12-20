@@ -231,3 +231,10 @@
     color: var(--br-color-text-muted);
   }
 }
+
+// Extra cards under the account card (company profile link, "Your employer").
+.account__extra {
+  display: grid;
+  gap: var(--br-space-6);
+  margin-top: var(--br-space-6);
+}

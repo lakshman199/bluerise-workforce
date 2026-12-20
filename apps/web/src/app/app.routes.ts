@@ -1,6 +1,11 @@
 import { type Routes } from '@angular/router';
 
-import { authGuard, guestGuard, adminGuard } from './core/auth/auth.guards';
+import {
+  authGuard,
+  guestGuard,
+  adminGuard,
+  employerGuard,
+} from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -286,6 +291,22 @@ export const routes: Routes = [
       seo: {
         title: 'My account',
         description: 'Manage your BlueRise account details.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/employer-company-page').then(
+        (m) => m.EmployerCompanyPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Company profile',
+        description: 'Your BlueRise company profile, company code and people.',
         noIndex: true,
       },
     },

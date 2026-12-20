@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, startWith } from 'rxjs';
 
 import { ACCOUNT_TYPE_LABELS } from '../../../core/auth/auth.models';
@@ -19,12 +19,13 @@ import {
 import { formatPhone, formatPhoneInput } from '../../../core/phone/phone-format';
 import { optionalPhone, validationMessage } from '../auth-validation';
 import { FieldError } from '../field-error';
+import { EmployerLinkCard } from './employer-link-card';
 import { FormAlert } from '../form-alert';
 
 @Component({
   selector: 'br-account-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, FieldError, FormAlert],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, FormAlert, EmployerLinkCard],
   templateUrl: './account-page.html',
   styleUrl: '../auth-card.scss',
 })

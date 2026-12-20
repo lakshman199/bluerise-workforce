@@ -26,7 +26,11 @@ import { EmployersController } from './employers.controller';
 import { EmployersService } from './employers.service';
 import { WorkEmailCodeRow } from './work-email-code.entity';
 
-function person(id: string, email: string, accountType: AuthUser['accountType']): AuthUser {
+function person(
+  id: string,
+  email: string,
+  accountType: AuthUser['accountType'],
+): AuthUser {
   return { id, email, role: null, accountType, name: id, emailConfirmed: true };
 }
 
@@ -35,7 +39,11 @@ const PEOPLE: Record<string, AuthUser> = {
   acme: person('a0000000-0000-4000-8000-000000000001', 'jane@acme.com', 'employer'),
   bolt: person('b0000000-0000-4000-8000-000000000002', 'raj@boltfreight.com', 'employer'),
   gmailBoss: person('c0000000-0000-4000-8000-000000000003', 'boss@gmail.com', 'employer'),
-  daniel: person('d0000000-0000-4000-8000-000000000004', 'daniel@gmail.com', 'job_seeker'),
+  daniel: person(
+    'd0000000-0000-4000-8000-000000000004',
+    'daniel@gmail.com',
+    'job_seeker',
+  ),
   maria: person('e0000000-0000-4000-8000-000000000005', 'maria@yahoo.com', 'job_seeker'),
   sam: person('f0000000-0000-4000-8000-000000000006', 'sam@acme.com', 'job_seeker'),
 };
@@ -57,7 +65,9 @@ describe('Employer companies and worker links', () => {
       companyCode: 'employers_company_code_key',
       emailDomain: 'employers_email_domain_key',
     });
-    members = new FakeRepository<EmployerMemberRow>({ userId: 'employer_members_user_id_key' });
+    members = new FakeRepository<EmployerMemberRow>({
+      userId: 'employer_members_user_id_key',
+    });
     codes = new FakeRepository<WorkEmailCodeRow>();
 
     const moduleRef = await Test.createTestingModule({
@@ -125,7 +135,11 @@ describe('Employer companies and worker links', () => {
   }
 
   /** Sends a work email code and returns the code from the "email". */
-  async function sendCode(who: keyof typeof PEOPLE, companyCode: string, workEmail: string) {
+  async function sendCode(
+    who: keyof typeof PEOPLE,
+    companyCode: string,
+    workEmail: string,
+  ) {
     await request(server())
       .post('/api/v1/employer-link/work-email')
       .set(as(who))
@@ -138,7 +152,10 @@ describe('Employer companies and worker links', () => {
   describe('company profile', () => {
     it('needs a login and an employer account', async () => {
       await request(server()).get('/api/v1/employer/company').expect(401);
-      await request(server()).get('/api/v1/employer/company').set(as('daniel')).expect(403);
+      await request(server())
+        .get('/api/v1/employer/company')
+        .set(as('daniel'))
+        .expect(403);
       await request(server())
         .put('/api/v1/employer/company')
         .set(as('daniel'))
@@ -173,7 +190,11 @@ describe('Employer companies and worker links', () => {
       const response = await request(server())
         .put('/api/v1/employer/company')
         .set(as('acme'))
-        .send({ companyName: 'Acme Logistics LLC', companySize: '51-200', about: 'Warehouses' })
+        .send({
+          companyName: 'Acme Logistics LLC',
+          companySize: '51-200',
+          about: 'Warehouses',
+        })
         .expect(200);
 
       expect(response.body.data).toMatchObject({
@@ -274,7 +295,10 @@ describe('Employer companies and worker links', () => {
         .set(as('sam'))
         .send({ companyCode, workEmail: 'sam@acme.com' })
         .expect(200);
-      expect(response.body.data).toMatchObject({ status: 'active', method: 'work_email' });
+      expect(response.body.data).toMatchObject({
+        status: 'active',
+        method: 'work_email',
+      });
       expect(email.send).not.toHaveBeenCalled();
     });
 
@@ -290,7 +314,9 @@ describe('Employer companies and worker links', () => {
 
       for (let i = 0; i < 5; i += 1) {
         const response = await confirm(wrong).expect(422);
-        expect(response.body.message).toEqual(['That code is not right. Check the email.']);
+        expect(response.body.message).toEqual([
+          'That code is not right. Check the email.',
+        ]);
       }
       // Even the right code no longer works.
       await confirm(code).expect(422);
@@ -360,14 +386,21 @@ describe('Employer companies and worker links', () => {
         .set(as('maria'))
         .send({ companyCode })
         .expect(200);
-      expect(asked.body.data).toMatchObject({ status: 'pending', method: 'employer_approval' });
+      expect(asked.body.data).toMatchObject({
+        status: 'pending',
+        method: 'employer_approval',
+      });
 
       const list = await request(server())
         .get('/api/v1/employer/members')
         .set(as('acme'))
         .expect(200);
       expect(list.body.data).toEqual([
-        expect.objectContaining({ name: PEOPLE.maria!.id, loginEmail: 'maria@yahoo.com', status: 'pending' }),
+        expect.objectContaining({
+          name: PEOPLE.maria!.id,
+          loginEmail: 'maria@yahoo.com',
+          status: 'pending',
+        }),
       ]);
 
       const memberId = (list.body.data as { id: string }[])[0]!.id;
@@ -380,7 +413,10 @@ describe('Employer companies and worker links', () => {
         .get('/api/v1/employer-link/me')
         .set(as('maria'))
         .expect(200);
-      expect(mine.body.data).toMatchObject({ companyName: 'Acme Logistics', status: 'active' });
+      expect(mine.body.data).toMatchObject({
+        companyName: 'Acme Logistics',
+        status: 'active',
+      });
     });
 
     it('lets the worker leave', async () => {
@@ -390,7 +426,10 @@ describe('Employer companies and worker links', () => {
         .set(as('maria'))
         .send({ companyCode })
         .expect(200);
-      await request(server()).delete('/api/v1/employer-link/me').set(as('maria')).expect(204);
+      await request(server())
+        .delete('/api/v1/employer-link/me')
+        .set(as('maria'))
+        .expect(204);
       const mine = await request(server())
         .get('/api/v1/employer-link/me')
         .set(as('maria'))
@@ -449,7 +488,10 @@ describe('Employer companies and worker links', () => {
       expect(members.rows[0]).toMatchObject({ status: 'pending' });
 
       // A job seeker cannot use the employer routes at all.
-      await request(server()).get('/api/v1/employer/members').set(as('daniel')).expect(403);
+      await request(server())
+        .get('/api/v1/employer/members')
+        .set(as('daniel'))
+        .expect(403);
     });
 
     it('gives a second company with the same domain no work email check', async () => {

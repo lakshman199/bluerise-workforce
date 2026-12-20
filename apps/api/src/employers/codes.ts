@@ -24,7 +24,11 @@ export function hashEmailCode(userId: string, code: string): string {
   return createHash('sha256').update(`${userId}:${code}`).digest('hex');
 }
 
-export function emailCodeMatches(userId: string, code: string, storedHash: string): boolean {
+export function emailCodeMatches(
+  userId: string,
+  code: string,
+  storedHash: string,
+): boolean {
   const given = Buffer.from(hashEmailCode(userId, code), 'hex');
   const stored = Buffer.from(storedHash, 'hex');
   return given.length === stored.length && timingSafeEqual(given, stored);

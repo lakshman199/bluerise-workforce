@@ -150,7 +150,9 @@ export class EmployerLinkService {
     }
     if (!emailCodeMatches(user.id, code.trim(), row.codeHash)) {
       await this.codes.update({ id: row.id }, { attempts: row.attempts + 1 });
-      throw new UnprocessableEntityException(['That code is not right. Check the email.']);
+      throw new UnprocessableEntityException([
+        'That code is not right. Check the email.',
+      ]);
     }
     await this.codes.delete({ userId: user.id });
     return this.join(user, employer, 'work_email', address);
@@ -177,7 +179,9 @@ export class EmployerLinkService {
       ? await this.employers.findOne({ where: { companyCode: code } })
       : null;
     if (!employer) {
-      throw new NotFoundException('No company has that code. Check it with your employer.');
+      throw new NotFoundException(
+        'No company has that code. Check it with your employer.',
+      );
     }
     return employer;
   }
@@ -238,7 +242,9 @@ export class EmployerLinkService {
       { conflictPaths: ['userId'] },
     );
     const member = await this.members.findOneOrFail({ where: { userId: user.id } });
-    this.logger.log(verified ? 'Worker linked to employer' : 'Worker asked to join employer');
+    this.logger.log(
+      verified ? 'Worker linked to employer' : 'Worker asked to join employer',
+    );
     return toLink(employer, member);
   }
 }

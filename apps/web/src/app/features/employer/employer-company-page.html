@@ -1,0 +1,282 @@
+<section class="auth">
+  <div class="br-container company">
+    @if (loading()) {
+      <div class="auth__card auth__card--wide" aria-busy="true">
+        <p class="company__muted">Loading your company…</p>
+      </div>
+    } @else {
+      @if (company(); as company) {
+        <div class="auth__card auth__card--wide company__code-card">
+          <h2 class="company__title">Your company code</h2>
+          <p class="company__muted">
+            Give this code to your workers. They enter it on their BlueRise account to join
+            {{ company.companyName }}.
+          </p>
+          <div class="company__code-row">
+            <span class="company__code" aria-label="Company code">{{ company.companyCode }}</span>
+            <button
+              type="button"
+              class="br-button br-button--secondary br-button--sm"
+              (click)="copyCode()"
+            >
+              {{ copied() ? 'Copied' : 'Copy code' }}
+            </button>
+          </div>
+          <p class="company__muted" aria-live="polite">
+            @switch (company.domainStatus) {
+              @case ('on') {
+                Workers with an email ending in
+                <strong>&#64;{{ company.emailDomain }}</strong>
+                join on their own by confirming a code sent to that email. Others ask to join, and
+                you approve them below.
+              }
+              @case ('free_email') {
+                You signed up with a personal email provider, so there is no company email check.
+                Workers ask to join, and you approve them below.
+              }
+              @case ('claimed') {
+                Another company on BlueRise already uses your email domain, so there is no company
+                email check for you yet. Workers ask to join, and you approve them below. Contact
+                BlueRise if this is your domain.
+              }
+            }
+          </p>
+        </div>
+
+        <div class="auth__card auth__card--wide">
+          <h2 class="company__title">People</h2>
+          @if (membersFailure(); as message) {
+            <br-form-alert [message]="message" />
+          }
+
+          <h3 class="company__subtitle">Asking to join ({{ pending().length }})</h3>
+          @if (pending().length === 0) {
+            <p class="company__muted">No requests right now.</p>
+          } @else {
+            <ul class="company__people">
+              @for (member of pending(); track member.id) {
+                <li class="company__person">
+                  <div>
+                    <strong>{{ member.name || 'No name given' }}</strong>
+                    <span class="company__muted">{{ member.loginEmail }}</span>
+                  </div>
+                  <div class="company__person-actions">
+                    <button
+                      type="button"
+                      class="br-button br-button--primary br-button--sm"
+                      [disabled]="busyMember() !== null"
+                      (click)="approve(member)"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      class="br-button br-button--ghost br-button--sm"
+                      [disabled]="busyMember() !== null"
+                      (click)="removeMember(member)"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+
+          <h3 class="company__subtitle">Your people ({{ active().length }})</h3>
+          @if (active().length === 0) {
+            <p class="company__muted">Nobody has joined yet. Share your company code.</p>
+          } @else {
+            <ul class="company__people">
+              @for (member of active(); track member.id) {
+                <li class="company__person">
+                  <div>
+                    <strong>{{ member.name || 'No name given' }}</strong>
+                    <span class="company__muted">
+                      {{ member.workEmail || member.loginEmail }} ·
+                      {{
+                        member.method === 'work_email'
+                          ? 'Company email confirmed'
+                          : 'Approved by you'
+                      }}
+                    </span>
+                  </div>
+                  <div class="company__person-actions">
+                    <button
+                      type="button"
+                      class="br-button br-button--ghost br-button--sm"
+                      [disabled]="busyMember() !== null"
+                      (click)="removeMember(member)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      <div class="auth__card auth__card--wide">
+        <header class="auth__header">
+          <h1>{{ company() ? 'Company profile' : 'Create your company profile' }}</h1>
+          <p>
+            @if (company()) {
+              Keep your company details up to date.
+            } @else {
+              Tell us about your company. You get a company code to share with your workers.
+            }
+          </p>
+        </header>
+
+        @if (failure(); as message) {
+          <br-form-alert [message]="message" />
+        }
+        @if (notice(); as message) {
+          <br-form-alert tone="success" [message]="message" />
+        }
+
+        <form
+          class="auth__form"
+          [formGroup]="form"
+          (ngSubmit)="save()"
+          novalidate
+          [attr.aria-busy]="saving()"
+        >
+          <div class="br-field">
+            <label class="br-label" for="company-name">Company name</label>
+            <input
+              id="company-name"
+              class="br-input"
+              type="text"
+              autocomplete="organization"
+              formControlName="companyName"
+              [attr.aria-invalid]="showError('companyName')"
+              [attr.aria-describedby]="showError('companyName') ? 'company-name-error' : null"
+            />
+            @if (showError('companyName')) {
+              <br-field-error errorId="company-name-error" [message]="errorFor('companyName')" />
+            }
+          </div>
+
+          <div class="auth__row">
+            <div class="br-field">
+              <label class="br-label" for="company-industry">Industry</label>
+              <input
+                id="company-industry"
+                class="br-input"
+                type="text"
+                placeholder="Warehouse & Logistics"
+                formControlName="industry"
+              />
+            </div>
+            <div class="br-field">
+              <label class="br-label" for="company-size">Number of employees</label>
+              <select id="company-size" class="br-select" formControlName="companySize">
+                <option value="">Choose…</option>
+                @for (size of sizes; track size) {
+                  <option [value]="size">{{ size }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="br-field">
+            <label class="br-label" for="company-website">Website</label>
+            <input
+              id="company-website"
+              class="br-input"
+              type="text"
+              inputmode="url"
+              autocomplete="url"
+              placeholder="acme.com"
+              formControlName="website"
+            />
+          </div>
+
+          <div class="br-field">
+            <label class="br-label" for="company-phone">Company phone</label>
+            <div class="auth__phone">
+              <div class="auth__phone-code">
+                <span class="auth__phone-face" aria-hidden="true">
+                  {{ phoneCountry().flag }} {{ phoneCountry().dial }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <label class="br-sr-only" for="company-phone-country">Country code</label>
+                <select id="company-phone-country" formControlName="phoneCountry">
+                  @for (c of phoneCountries; track c.code) {
+                    <option [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.dial }})</option>
+                  }
+                </select>
+              </div>
+              <input
+                id="company-phone"
+                class="br-input"
+                type="tel"
+                inputmode="tel"
+                placeholder="201-555-0148"
+                formControlName="phone"
+                (input)="formatPhoneBox($event)"
+                [attr.aria-invalid]="showError('phone')"
+                [attr.aria-describedby]="showError('phone') ? 'company-phone-error' : null"
+              />
+            </div>
+            @if (showError('phone')) {
+              <br-field-error errorId="company-phone-error" [message]="errorFor('phone')" />
+            }
+          </div>
+
+          <div class="auth__row">
+            <div class="br-field">
+              <label class="br-label" for="company-city">City</label>
+              <input
+                id="company-city"
+                class="br-input"
+                type="text"
+                autocomplete="address-level2"
+                formControlName="city"
+              />
+            </div>
+            <div class="br-field">
+              <label class="br-label" for="company-state">State</label>
+              <select id="company-state" class="br-select" formControlName="state">
+                <option value="">Choose…</option>
+                @for (state of states; track state.code) {
+                  <option [value]="state.code">{{ state.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="br-field">
+            <label class="br-label" for="company-about">About the company</label>
+            <textarea
+              id="company-about"
+              class="br-textarea"
+              rows="4"
+              formControlName="about"
+              [attr.maxlength]="aboutMax"
+              aria-describedby="company-about-hint"
+            ></textarea>
+            <p id="company-about-hint" class="br-hint">
+              Optional. What you do and the kind of workers you hire.
+            </p>
+          </div>
+
+          <div class="auth__actions company__save">
+            <button
+              type="submit"
+              class="br-button br-button--primary"
+              [disabled]="saving() || (company() !== null && form.pristine)"
+            >
+              {{ saving() ? 'Saving…' : company() ? 'Save changes' : 'Create company' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+  </div>
+</section>

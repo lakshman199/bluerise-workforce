@@ -92,3 +92,43 @@ instead.
 
 The role used to be called `staff`. Accounts that still have `"role": "staff"` no longer
 see the admin pages; run the statement above for them once.
+
+## Employer companies
+
+An employer account (chosen at sign-up) creates one company profile at `/employer`
+(`PUT /api/v1/employer/company`). The API gives the company a random company code such
+as `BR-7K3Q9M`, shown on that page for the employer to share with their workers. No
+BlueRise approval is needed.
+
+The company's email domain is taken from the employer's own verified login email
+(`jane@acme.com` gives `acme.com`). It is never typed in. Free providers such as
+gmail.com never count, and a domain belongs to one company only (the first to sign up
+with it). A company without a domain still works; its workers use approval instead.
+
+A worker joins on My account ("Your employer") with the company code, in one of two
+ways:
+
+1. **Company email check.** The worker enters an email at the company's domain (or a
+   subdomain) and confirms the 6-digit code the API emails there. Codes are stored
+   hashed, expire after 15 minutes, allow 5 wrong tries, and one person can ask for at
+   most 5 an hour, one a minute. If their verified login email already is at that
+   domain, no email is sent.
+2. **Employer approval.** Workers without a company email ask to join. They are
+   `pending` until the employer approves them on `/employer`.
+
+A person belongs to at most one company, and can leave at any time. Employers can remove
+people or decline requests.
+
+**Keeping companies apart.** The employer's company is always found from the login
+(`owner_user_id`), never from the request. A member ID in a request is only used
+together with that company's ID, so an employer who knows another company's member ID
+still gets "not found". The account type itself comes from `user_metadata`, which people
+can edit; that is acceptable because anyone may sign up as an employer anyway.
+
+The API sends the company email codes itself through Resend (`RESEND_API_KEY`,
+`EMAIL_FROM`). Supabase Auth's own emails (sign-up and login codes) do not use these
+settings. Without `RESEND_API_KEY`, sending a code answers 503 on staging and
+production, and in local development the API prints the code in its terminal instead.
+
+Tables: `employers`, `employer_members`, `work_email_codes` (row level security on, no
+policies, like the other tables).

@@ -49,12 +49,20 @@ export class EmailService {
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ from, to: [email.to], subject: email.subject, text: email.text, html: email.html }),
+        body: JSON.stringify({
+          from,
+          to: [email.to],
+          subject: email.subject,
+          text: email.text,
+          html: email.html,
+        }),
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
     } catch (error) {
       this.logger.error(`Could not reach Resend: ${(error as Error).name}`);
-      throw new BadGatewayException('We could not send the email right now. Please try again.');
+      throw new BadGatewayException(
+        'We could not send the email right now. Please try again.',
+      );
     }
 
     if (response.ok) {
@@ -78,6 +86,8 @@ export class EmailService {
       );
     }
     this.logger.error(`Resend answered ${response.status}`);
-    throw new BadGatewayException('We could not send the email right now. Please try again.');
+    throw new BadGatewayException(
+      'We could not send the email right now. Please try again.',
+    );
   }
 }

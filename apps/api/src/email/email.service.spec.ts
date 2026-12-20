@@ -3,7 +3,12 @@ import { Logger } from '@nestjs/common';
 import type { AppConfigService } from '../config/app-config.service';
 import { EmailService } from './email.service';
 
-const MESSAGE = { to: 'daniel@acme.com', subject: 'Hi', text: 'Hello', html: '<p>Hello</p>' };
+const MESSAGE = {
+  to: 'daniel@acme.com',
+  subject: 'Hi',
+  text: 'Hello',
+  html: '<p>Hello</p>',
+};
 
 function makeService(resendApiKey: string | null = 're_test_key') {
   return new EmailService({

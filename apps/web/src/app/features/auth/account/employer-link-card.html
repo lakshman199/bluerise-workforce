@@ -1,0 +1,183 @@
+<section class="auth__card auth__card--wide" aria-labelledby="employer-link-title">
+  <header class="auth__header">
+    <h2 id="employer-link-title">Your employer</h2>
+    <p>Work for one of our client companies? Link your account with their company code.</p>
+  </header>
+
+  @if (failure(); as message) {
+    <br-form-alert [message]="message" />
+  }
+  @if (notice(); as message) {
+    <br-form-alert tone="success" [message]="message" />
+  }
+
+  @switch (step()) {
+    @case ('loading') {
+      <p aria-busy="true">Loading…</p>
+    }
+
+    @case ('linked') {
+      @if (link(); as link) {
+        <dl class="auth__summary">
+          <div>
+            <dt>Company</dt>
+            <dd>{{ link.companyName }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              @if (link.status === 'active') {
+                {{
+                  link.method === 'work_email'
+                    ? 'Confirmed with ' + link.workEmail
+                    : 'Approved by your employer'
+                }}
+              } @else {
+                Waiting for {{ link.companyName }} to approve you
+              }
+            </dd>
+          </div>
+        </dl>
+        <div class="auth__actions">
+          <button
+            type="button"
+            class="br-button br-button--secondary"
+            [disabled]="busy()"
+            (click)="leave()"
+          >
+            {{ link.status === 'pending' ? 'Cancel request' : 'Leave company' }}
+          </button>
+        </div>
+      }
+    }
+
+    @case ('code') {
+      <form class="auth__form" [formGroup]="codeForm" (ngSubmit)="findCompany()" novalidate>
+        <div class="br-field">
+          <label class="br-label" for="employer-code">Company code</label>
+          <input
+            id="employer-code"
+            class="br-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            placeholder="BR-7K3Q9M"
+            formControlName="companyCode"
+            aria-describedby="employer-code-hint"
+          />
+          <p id="employer-code-hint" class="br-hint">Your employer gives you this code.</p>
+          @if (codeForm.controls.companyCode.invalid && codeForm.controls.companyCode.touched) {
+            <br-field-error errorId="employer-code-error" message="Enter the company code." />
+          }
+        </div>
+        <div class="auth__actions">
+          <span></span>
+          <button type="submit" class="br-button br-button--primary" [disabled]="busy()">
+            {{ busy() ? 'Finding…' : 'Find company' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @case ('choose') {
+      @if (company(); as company) {
+        <p>
+          Joining
+          <strong>{{ company.companyName }}</strong>
+          .
+          <button type="button" class="auth__link-button" (click)="startOver()">
+            Not your company?
+          </button>
+        </p>
+
+        @if (company.emailDomain) {
+          <form class="auth__form" [formGroup]="emailForm" (ngSubmit)="sendCode()" novalidate>
+            <div class="br-field">
+              <label class="br-label" for="employer-work-email">Your company email</label>
+              <input
+                id="employer-work-email"
+                class="br-input"
+                type="email"
+                autocomplete="work email"
+                [placeholder]="'you@' + company.emailDomain"
+                formControlName="workEmail"
+                aria-describedby="employer-work-email-hint"
+              />
+              <p id="employer-work-email-hint" class="br-hint">
+                Must end in &#64;{{ company.emailDomain }}. We email you a 6-digit code to confirm
+                you work there.
+              </p>
+              @if (emailForm.controls.workEmail.invalid && emailForm.controls.workEmail.touched) {
+                <br-field-error
+                  errorId="employer-work-email-error"
+                  [message]="errorFor(emailForm.controls.workEmail.errors)"
+                />
+              }
+            </div>
+            <div class="auth__actions">
+              <button
+                type="button"
+                class="auth__link-button"
+                [disabled]="busy()"
+                (click)="askApproval()"
+              >
+                I don't have a company email
+              </button>
+              <button type="submit" class="br-button br-button--primary" [disabled]="busy()">
+                {{ busy() ? 'Sending…' : 'Send code' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p>{{ company.companyName }} approves new people themselves.</p>
+          <div class="auth__actions">
+            <span></span>
+            <button
+              type="button"
+              class="br-button br-button--primary"
+              [disabled]="busy()"
+              (click)="askApproval()"
+            >
+              {{ busy() ? 'Sending…' : 'Ask to join' }}
+            </button>
+          </div>
+        }
+      }
+    }
+
+    @case ('verify') {
+      <form class="auth__form" [formGroup]="verifyForm" (ngSubmit)="confirm()" novalidate>
+        <div class="br-field">
+          <label class="br-label" for="employer-email-code">6-digit code</label>
+          <input
+            id="employer-email-code"
+            class="br-input auth__code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            formControlName="code"
+            aria-describedby="employer-email-code-hint"
+          />
+          <p id="employer-email-code-hint" class="br-hint">
+            Sent to {{ sentTo() }}. It expires in {{ minutes }} minutes.
+          </p>
+          @if (verifyForm.controls.code.invalid && verifyForm.controls.code.touched) {
+            <br-field-error
+              errorId="employer-email-code-error"
+              [message]="errorFor(verifyForm.controls.code.errors)"
+            />
+          }
+        </div>
+        <div class="auth__actions">
+          <button type="button" class="auth__link-button" [disabled]="busy()" (click)="sendCode()">
+            Send a new code
+          </button>
+          <button type="submit" class="br-button br-button--primary" [disabled]="busy()">
+            {{ busy() ? 'Checking…' : 'Confirm' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</section>

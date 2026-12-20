@@ -101,7 +101,8 @@ export class SupabaseAuthService {
       role: typeof body.app_metadata?.role === 'string' ? body.app_metadata.role : null,
       accountType: meta['account_type'] === 'employer' ? 'employer' : 'job_seeker',
       name: [text(meta['first_name']), text(meta['last_name'])].filter(Boolean).join(' '),
-      emailConfirmed: typeof body.email_confirmed_at === 'string' && !!body.email_confirmed_at,
+      emailConfirmed:
+        typeof body.email_confirmed_at === 'string' && !!body.email_confirmed_at,
     };
     this.remember(token, user);
     return user;
