@@ -1,5 +1,10 @@
 <section class="admin">
   <div class="br-container br-container--wide">
+    <nav class="admin__nav" aria-label="Admin pages">
+      <a routerLink="/admin/resumes" aria-current="page">Saved resumes</a>
+      <a routerLink="/admin/requests">Candidate requests</a>
+    </nav>
+
     <header class="admin__header">
       <p class="admin__eyebrow">Admin only</p>
       <h1>Saved resumes</h1>
@@ -20,7 +25,12 @@
       </div>
       <div class="br-field">
         <label class="br-label" for="admin-category">Job category</label>
-        <select id="admin-category" name="category" class="br-select">
+        <select
+          id="admin-category"
+          name="category"
+          class="br-select"
+          (change)="onFilterChange($event)"
+        >
           <option value="">All categories</option>
           @for (group of categoryGroups; track group.label) {
             <optgroup [label]="group.label">
@@ -33,10 +43,22 @@
       </div>
       <div class="br-field">
         <label class="br-label" for="admin-company">Company</label>
-        <select id="admin-company" name="company" class="br-select">
+        <select
+          id="admin-company"
+          name="company"
+          class="br-select"
+          (change)="onFilterChange($event)"
+        >
           <option value="">Everyone</option>
-          <option value="any">Workers of a company</option>
+          <option value="any">Workers of any company</option>
           <option value="none">Not with any company</option>
+          @if (companies().length) {
+            <optgroup label="One company">
+              @for (company of companies(); track company.id) {
+                <option [value]="company.id">{{ company.name }} ({{ company.people }})</option>
+              }
+            </optgroup>
+          }
         </select>
       </div>
       <button type="submit" class="br-button br-button--primary" [disabled]="loading()">

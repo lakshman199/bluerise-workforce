@@ -24,7 +24,7 @@ function summary(n: number): AdminResumeSummary {
 }
 
 describe('AdminResumesPage', () => {
-  const service = { list: vi.fn(), get: vi.fn(), photo: vi.fn() };
+  const service = { list: vi.fn(), get: vi.fn(), photo: vi.fn(), companies: vi.fn() };
 
   async function render() {
     TestBed.configureTestingModule({
@@ -47,6 +47,28 @@ describe('AdminResumesPage', () => {
 
   beforeEach(() => {
     service.list.mockReset();
+    service.companies
+      .mockReset()
+      .mockResolvedValue([{ id: 'c-1', name: 'Acme Logistics', people: 3 }]);
+  });
+
+  it('lists companies by name in the Company filter and applies it straight away', async () => {
+    service.list.mockResolvedValue({ items: [], total: 0 });
+    const { fixture, root } = await render();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('#admin-company')?.textContent).toContain(
+        'Acme Logistics (3)',
+      );
+    });
+
+    const select = root.querySelector<HTMLSelectElement>('#admin-company')!;
+    select.value = 'c-1';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(service.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ company: 'c-1', offset: 0 }),
+    );
   });
 
   it('lists saved resumes with links, contact, video and photo', async () => {

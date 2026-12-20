@@ -378,6 +378,20 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'admin/requests',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-requests-page').then((m) => m.AdminRequestsPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Candidate requests (admin)',
+        description: 'BlueRise admin: employers asking for job seekers.',
+        noIndex: true,
+      },
+    },
+  },
+  {
     path: 'admin/resumes/:id',
     canActivate: [adminGuard],
     loadComponent: () =>

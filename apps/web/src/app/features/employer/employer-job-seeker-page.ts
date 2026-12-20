@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  CANDIDATE_NOTE_MAX,
+  type EmployerCandidateRequest,
+} from '@bluerise/shared-types';
 
 import { toApiError } from '../../core/api/api-error';
 import { EmployerCompanyService } from '../../core/api/employer.service';
@@ -25,9 +29,28 @@ export class EmployerJobSeekerPage {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly formatDate = formatDate;
+  protected readonly request = signal<EmployerCandidateRequest | null>(null);
+  protected readonly sending = signal(false);
+  protected readonly requestError = signal('');
+  protected readonly noteMax = CANDIDATE_NOTE_MAX;
 
   constructor() {
     void this.load();
+  }
+
+  protected async sendRequest(event: Event): Promise<void> {
+    event.preventDefault();
+    if (this.sending()) return;
+    const note = String(new FormData(event.target as HTMLFormElement).get('note') ?? '');
+    this.sending.set(true);
+    this.requestError.set('');
+    try {
+      this.request.set(await this.company.requestCandidate(this.id, note));
+    } catch (error) {
+      this.requestError.set(`Your request was not sent. ${toApiError(error).message}`);
+    } finally {
+      this.sending.set(false);
+    }
   }
 
   private async load(): Promise<void> {
@@ -35,6 +58,7 @@ export class EmployerJobSeekerPage {
       const found = await this.company.jobSeeker(this.id);
       this.resume.set(resumeFromSaved(found.resume));
       this.updatedAt.set(found.updatedAt);
+      this.request.set(found.request);
     } catch (error) {
       this.error.set(`This job seeker could not be loaded. ${toApiError(error).message}`);
     } finally {

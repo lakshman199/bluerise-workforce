@@ -147,6 +147,16 @@ policies, like the other tables).
 - Pending requests still count as job seekers, because nobody has confirmed them yet.
 
 Admins see every saved resume at `/admin/resumes`, with a Company column and a filter
-for workers of a company or people of none. Talent pool form entries
-(`job_seeker_submissions`) are not tied to a login, so they are never linked to a
-company and employers never see them.
+for workers of any company, people of none, or one company by name.
+
+### Candidate requests
+
+When an employer likes a job seeker, they press **Request this candidate** (with an
+optional note) on that job seeker's page
+(`POST /api/v1/employer/job-seekers/:id/request`). The employer still gets no personal
+details. The request is saved in `candidate_requests` (one per employer and person) with
+the employer's login email, and admins handle it by hand at `/admin/requests`: they see
+the real job seeker and the employer's contact details, contact both, and set the status
+(New, Contacted, Placed, Closed). No emails are sent automatically. Talent pool form
+entries (`job_seeker_submissions`) are not tied to a login, so they are never linked to
+a company and employers never see them.

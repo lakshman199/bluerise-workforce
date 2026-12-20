@@ -1,9 +1,12 @@
 import {
+  Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   Res,
   UseGuards,
@@ -19,7 +22,9 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type {
+  EmployerCandidateRequest,
   EmployerMemberResume,
   JobSeekerDetail,
   JobSeekerList,
@@ -28,6 +33,7 @@ import type { Response } from 'express';
 
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import type { AuthUser } from '../auth/supabase-auth.service';
+import { CandidateRequestDto } from './dto/candidate-request.dto';
 import { ListJobSeekersDto } from './dto/list-job-seekers.dto';
 import { EmployerGuard } from './employer.guard';
 import { EmployerTalentService } from './employer-talent.service';
@@ -95,5 +101,23 @@ export class EmployerTalentController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<JobSeekerDetail> {
     return this.talent.jobSeeker(user, id);
+  }
+
+  @Post('job-seekers/:id/request')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Ask BlueRise for this job seeker',
+    description:
+      'BlueRise admins follow up by hand. Asking again keeps the first request. No ' +
+      'personal details are sent back.',
+  })
+  @ApiNotFoundResponse({ description: 'No such job seeker.' })
+  requestCandidate(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: CandidateRequestDto,
+  ): Promise<EmployerCandidateRequest> {
+    return this.talent.requestCandidate(user, id, body.note);
   }
 }

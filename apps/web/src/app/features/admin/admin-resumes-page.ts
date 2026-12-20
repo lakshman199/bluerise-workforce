@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { AdminCompanyFilter, AdminResumeSummary } from '@bluerise/shared-types';
+import type {
+  AdminCompany,
+  AdminCompanyFilter,
+  AdminResumeSummary,
+} from '@bluerise/shared-types';
 
 import { toApiError } from '../../core/api/api-error';
 import { AdminResumeService } from '../../core/api/admin-resume.service';
@@ -21,6 +25,8 @@ export class AdminResumesPage {
   private readonly adminResumes = inject(AdminResumeService);
 
   protected readonly categoryGroups = JOB_CATEGORY_GROUPS;
+  /** Companies for the Company filter; the list still works if these fail to load. */
+  protected readonly companies = signal<AdminCompany[]>([]);
   protected readonly items = signal<AdminResumeSummary[]>([]);
   protected readonly total = signal(0);
   protected readonly loading = signal(false);
@@ -37,6 +43,12 @@ export class AdminResumesPage {
 
   constructor() {
     void this.load(false);
+    void this.loadCompanies();
+  }
+
+  /** Dropdowns apply straight away, without pressing Search. */
+  protected onFilterChange(event: Event): void {
+    (event.target as HTMLSelectElement).form?.requestSubmit();
   }
 
   protected onSearch(event: Event): void {
@@ -49,6 +61,14 @@ export class AdminResumesPage {
     };
     this.searched.set(!!(this.search.q || this.search.category || this.search.company));
     void this.load(false);
+  }
+
+  private async loadCompanies(): Promise<void> {
+    try {
+      this.companies.set(await this.adminResumes.companies());
+    } catch {
+      // "Workers of any company" and "Not with any company" still work.
+    }
   }
 
   protected loadMore(): void {
@@ -75,5 +95,5 @@ export class AdminResumesPage {
 }
 
 function companyFilter(value: FormDataEntryValue | null): AdminCompanyFilter | '' {
-  return value === 'any' || value === 'none' ? value : '';
+  return typeof value === 'string' ? value : '';
 }

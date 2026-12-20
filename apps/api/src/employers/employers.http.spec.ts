@@ -21,6 +21,10 @@ import { SavedResumeRow } from '../resumes/saved-resume.entity';
 import { hashEmailCode } from './codes';
 import { EmployerLinkController } from './employer-link.controller';
 import { EmployerLinkService } from './employer-link.service';
+import { AdminGuard } from '../auth/admin.guard';
+import { AdminEmployersController } from './admin-employers.controller';
+import { AdminEmployersService } from './admin-employers.service';
+import { CandidateRequestRow } from './candidate-request.entity';
 import { EmployerTalentController } from './employer-talent.controller';
 import { EmployerTalentService } from './employer-talent.service';
 import { EmployerMemberRow } from './employer-member.entity';
@@ -50,6 +54,10 @@ const PEOPLE: Record<string, AuthUser> = {
   ),
   maria: person('e0000000-0000-4000-8000-000000000005', 'maria@yahoo.com', 'job_seeker'),
   sam: person('f0000000-0000-4000-8000-000000000006', 'sam@acme.com', 'job_seeker'),
+  admin: {
+    ...person('a1000000-0000-4000-8000-000000000007', 'ops@bluerise.com', 'job_seeker'),
+    role: 'admin',
+  },
 };
 const as = (who: keyof typeof PEOPLE) => ({ Authorization: `Bearer ${who}` });
 
@@ -59,6 +67,7 @@ describe('Employer companies and worker links', () => {
   let members: FakeRepository<EmployerMemberRow>;
   let codes: FakeRepository<WorkEmailCodeRow>;
   let resumes: FakeRepository<SavedResumeRow>;
+  let requests: FakeRepository<CandidateRequestRow>;
   const photos = { get: jest.fn() };
   const email = { enabled: true, send: jest.fn() };
   const config = { isProductionLike: true };
@@ -76,17 +85,21 @@ describe('Employer companies and worker links', () => {
     });
     codes = new FakeRepository<WorkEmailCodeRow>();
     resumes = new FakeRepository<SavedResumeRow>();
+    requests = new FakeRepository<CandidateRequestRow>();
 
     const moduleRef = await Test.createTestingModule({
       controllers: [
         EmployersController,
         EmployerLinkController,
         EmployerTalentController,
+        AdminEmployersController,
       ],
       providers: [
         EmployersService,
         EmployerLinkService,
         EmployerTalentService,
+        AdminEmployersService,
+        AdminGuard,
         SupabaseAuthGuard,
         EmployerGuard,
         {
@@ -103,6 +116,7 @@ describe('Employer companies and worker links', () => {
         { provide: getRepositoryToken(EmployerMemberRow), useValue: members },
         { provide: getRepositoryToken(WorkEmailCodeRow), useValue: codes },
         { provide: getRepositoryToken(SavedResumeRow), useValue: resumes },
+        { provide: getRepositoryToken(CandidateRequestRow), useValue: requests },
         { provide: PhotoStorageService, useValue: photos },
         { provide: EmailService, useValue: email },
         { provide: AppConfigService, useValue: config },
@@ -134,6 +148,7 @@ describe('Employer companies and worker links', () => {
     members.rows = [];
     codes.rows = [];
     resumes.rows = [];
+    requests.rows = [];
     photos.get.mockReset().mockResolvedValue(null);
     email.enabled = true;
     email.send.mockReset().mockResolvedValue(undefined);
@@ -674,6 +689,160 @@ describe('Employer companies and worker links', () => {
         .get('/api/v1/employer/job-seekers?limit=500')
         .set(as('acme'))
         .expect(422);
+    });
+  });
+
+  describe('candidate requests', () => {
+    async function saveResume(who: keyof typeof PEOPLE) {
+      const user = PEOPLE[who]!;
+      const row = await resumes.save({
+        userId: user.id,
+        data: {
+          first: 'Daniel',
+          last: 'Reyes',
+          email: user.email,
+          phone: '201-555-0148',
+          title: 'Picker',
+        },
+        category: 'Warehouse & Logistics',
+        positionType: 'Picker',
+        photoPath: null,
+      });
+      return row.id;
+    }
+
+    it('lets an employer ask for a job seeker once, without getting their details', async () => {
+      await createCompany('bolt', 'Bolt Freight');
+      const id = await saveResume('daniel');
+
+      const first = await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('bolt'))
+        .send({ note: 'Night shift picker, $19/h' })
+        .expect(200);
+      expect(first.body.data).toEqual({
+        note: 'Night shift picker, $19/h',
+        requestedAt: expect.any(String),
+      });
+      await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('bolt'))
+        .send({ note: 'again' })
+        .expect(200);
+      expect(requests.rows).toHaveLength(1);
+      expect(requests.rows[0]).toMatchObject({
+        status: 'new',
+        requestedByEmail: 'raj@boltfreight.com',
+        userId: PEOPLE['daniel']!.id,
+      });
+
+      const detail = await request(server())
+        .get(`/api/v1/employer/job-seekers/${id}`)
+        .set(as('bolt'))
+        .expect(200);
+      expect(detail.body.data.request).toMatchObject({
+        note: 'Night shift picker, $19/h',
+      });
+      expect(JSON.stringify(detail.body.data)).not.toContain('daniel@gmail.com');
+    });
+
+    it('refuses job seekers, notes that are too long, and companies’ own people', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await createCompany('bolt', 'Bolt Freight');
+      const id = await saveResume('sam');
+      const company = employers.rows.find((e) => e.ownerUserId === PEOPLE['acme']!.id)!;
+      await members.save({
+        employerId: company.id,
+        userId: PEOPLE['sam']!.id,
+        status: 'active',
+        method: 'work_email',
+        name: 'Sam',
+        loginEmail: 'sam@acme.com',
+        workEmail: 'sam@acme.com',
+        confirmedAt: new Date(),
+      });
+
+      await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('daniel'))
+        .send({})
+        .expect(403);
+      await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('bolt'))
+        .send({ note: 'x'.repeat(1001) })
+        .expect(422);
+      await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('bolt'))
+        .send({})
+        .expect(404);
+      expect(requests.rows).toHaveLength(0);
+    });
+
+    it('shows admins the real job seeker and the employer, and lets them set the status', async () => {
+      await createCompany('bolt', 'Bolt Freight');
+      const id = await saveResume('daniel');
+      await request(server())
+        .post(`/api/v1/employer/job-seekers/${id}/request`)
+        .set(as('bolt'))
+        .send({})
+        .expect(200);
+
+      await request(server())
+        .get('/api/v1/admin/candidate-requests')
+        .set(as('bolt'))
+        .expect(403);
+      const list = await request(server())
+        .get('/api/v1/admin/candidate-requests?status=new')
+        .set(as('admin'))
+        .expect(200);
+      expect(list.body.data.total).toBe(1);
+      const item = list.body.data.items[0];
+      expect(item).toMatchObject({
+        status: 'new',
+        requestedByEmail: 'raj@boltfreight.com',
+        company: { name: 'Bolt Freight', website: 'https://example.com' },
+        jobSeeker: { resumeId: id, name: 'Daniel Reyes', email: 'daniel@gmail.com' },
+      });
+
+      const updated = await request(server())
+        .patch(`/api/v1/admin/candidate-requests/${item.id}`)
+        .set(as('admin'))
+        .send({ status: 'contacted' })
+        .expect(200);
+      expect(updated.body.data.status).toBe('contacted');
+      await request(server())
+        .patch(`/api/v1/admin/candidate-requests/${item.id}`)
+        .set(as('admin'))
+        .send({ status: 'hired' })
+        .expect(422);
+    });
+
+    it('lists companies for admins with their number of approved workers', async () => {
+      await createCompany('acme', 'Acme Logistics');
+      await createCompany('bolt', 'Bolt Freight');
+      const acme = employers.rows.find((e) => e.ownerUserId === PEOPLE['acme']!.id)!;
+      await members.save({
+        employerId: acme.id,
+        userId: PEOPLE['sam']!.id,
+        status: 'active',
+        method: 'work_email',
+        name: 'Sam',
+        loginEmail: 'sam@acme.com',
+        workEmail: 'sam@acme.com',
+        confirmedAt: new Date(),
+      });
+
+      await request(server()).get('/api/v1/admin/companies').set(as('acme')).expect(403);
+      const response = await request(server())
+        .get('/api/v1/admin/companies')
+        .set(as('admin'))
+        .expect(200);
+      expect(response.body.data).toEqual([
+        { id: acme.id, name: 'Acme Logistics', people: 1 },
+        { id: expect.any(String), name: 'Bolt Freight', people: 0 },
+      ]);
     });
   });
 });

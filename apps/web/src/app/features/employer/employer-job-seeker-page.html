@@ -18,6 +18,47 @@
         </p>
       </header>
 
+      <section class="admin__panel" aria-labelledby="request-title">
+        @if (request(); as sent) {
+          <h2 id="request-title">You asked BlueRise for this person</h2>
+          <p role="status">
+            Requested {{ formatDate(sent.requestedAt) }}. BlueRise will contact you about next
+            steps.
+          </p>
+          @if (sent.note) {
+            <p class="admin__muted">Your note: {{ sent.note }}</p>
+          }
+        } @else {
+          <h2 id="request-title">Interested in this person?</h2>
+          <p>
+            Ask BlueRise for them. BlueRise contacts the job seeker and gets back to you; their name
+            and contact details are not shown here.
+          </p>
+          <form (submit)="sendRequest($event)">
+            <div class="br-field">
+              <label class="br-label" for="request-note">Note for BlueRise (optional)</label>
+              <textarea
+                id="request-note"
+                name="note"
+                class="br-textarea"
+                rows="3"
+                [attr.maxlength]="noteMax"
+                placeholder="The job, start date, pay or anything else we should know"
+                [attr.aria-describedby]="requestError() ? 'request-error' : null"
+              ></textarea>
+            </div>
+            @if (requestError()) {
+              <p id="request-error" class="br-alert br-alert--danger" role="alert">
+                {{ requestError() }}
+              </p>
+            }
+            <button type="submit" class="br-button br-button--primary" [disabled]="sending()">
+              {{ sending() ? 'Sending…' : 'Request this candidate' }}
+            </button>
+          </form>
+        }
+      </section>
+
       <div class="admin__resume">
         <br-resume-preview [resume]="r" [anonymous]="true" />
       </div>

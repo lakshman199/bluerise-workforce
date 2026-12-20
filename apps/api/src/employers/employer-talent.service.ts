@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type {
+  EmployerCandidateRequest,
   EmployerMemberResume,
   JobSeekerDetail,
   JobSeekerList,
@@ -13,6 +14,8 @@ import { escapeLike } from '../resumes/admin-resumes.service';
 import { SavedResumeRow } from '../resumes/saved-resume.entity';
 import { isActiveMemberSql } from './active-member';
 import { anonymousResume, jobSeekerSummary } from './anonymize';
+import { CandidateRequestRow } from './candidate-request.entity';
+import { isUniqueViolation } from './codes';
 import type { ListJobSeekersDto } from './dto/list-job-seekers.dto';
 import { EmployerMemberRow } from './employer-member.entity';
 import { EmployerRow } from './employer.entity';
@@ -39,6 +42,8 @@ export class EmployerTalentService {
     @InjectRepository(SavedResumeRow)
     private readonly resumes: Repository<SavedResumeRow>,
     private readonly photos: PhotoStorageService,
+    @InjectRepository(CandidateRequestRow)
+    private readonly requests: Repository<CandidateRequestRow>,
   ) {}
 
   /** The full saved resume of one of my approved people. */
@@ -93,6 +98,53 @@ export class EmployerTalentService {
 
   /** One job seeker's resume, without personal details. */
   async jobSeeker(user: AuthUser, id: string): Promise<JobSeekerDetail> {
+    const { employer, row } = await this.findJobSeeker(user, id);
+    const request = await this.requests.findOne({
+      where: { employerId: employer.id, userId: row.userId },
+    });
+    this.logger.log(`Employer ${employer.id} viewed job seeker ${row.id}`);
+    return {
+      id: row.id,
+      resume: anonymousResume(row.data),
+      updatedAt: row.updatedAt.toISOString(),
+      request: request ? toEmployerRequest(request) : null,
+    };
+  }
+
+  /**
+   * Asks BlueRise for this job seeker. Asking again keeps the first request. The employer
+   * gets no personal details back: BlueRise admins follow up by hand.
+   */
+  async requestCandidate(
+    user: AuthUser,
+    id: string,
+    note: string | undefined,
+  ): Promise<EmployerCandidateRequest> {
+    const { employer, row } = await this.findJobSeeker(user, id);
+    const where = { employerId: employer.id, userId: row.userId };
+    const existing = await this.requests.findOne({ where });
+    if (existing) return toEmployerRequest(existing);
+    try {
+      const saved = await this.requests.save(
+        this.requests.create({
+          ...where,
+          resumeId: row.id,
+          requestedByEmail: user.email ?? '',
+          note: note?.trim() ?? '',
+          status: 'new',
+        }),
+      );
+      this.logger.log(`Employer ${employer.id} requested job seeker ${row.id}`);
+      return toEmployerRequest(saved);
+    } catch (error) {
+      // Two clicks at once: the other one saved it.
+      if (!isUniqueViolation(error, 'candidate_requests_employer_user_key')) throw error;
+      return toEmployerRequest(await this.requests.findOneOrFail({ where }));
+    }
+  }
+
+  /** A saved resume this employer may see blanked out, or 404. */
+  private async findJobSeeker(user: AuthUser, id: string) {
     const employer = await this.requireMine(user);
     const row = await this.resumes.findOne({ where: { id } });
     // People of a company are never shown here, not even blanked out.
@@ -102,12 +154,7 @@ export class EmployerTalentService {
     if (!row || isWorker || row.userId === user.id) {
       throw new NotFoundException('That job seeker does not exist.');
     }
-    this.logger.log(`Employer ${employer.id} viewed job seeker ${row.id}`);
-    return {
-      id: row.id,
-      resume: anonymousResume(row.data),
-      updatedAt: row.updatedAt.toISOString(),
-    };
+    return { employer, row };
   }
 
   private async myActiveMember(user: AuthUser, memberId: string) {
@@ -128,4 +175,8 @@ export class EmployerTalentService {
     if (!row) throw new ConflictException('Create your company profile first.');
     return row;
   }
+}
+
+function toEmployerRequest(row: CandidateRequestRow): EmployerCandidateRequest {
+  return { note: row.note, requestedAt: row.createdAt.toISOString() };
 }

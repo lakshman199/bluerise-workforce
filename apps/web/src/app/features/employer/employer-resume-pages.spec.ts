@@ -14,6 +14,7 @@ const api = {
   memberPhoto: vi.fn(),
   jobSeekers: vi.fn(),
   jobSeeker: vi.fn(),
+  requestCandidate: vi.fn(),
 };
 
 async function render<T>(component: Type<T>, id = 'x-1') {
@@ -164,5 +165,58 @@ describe('EmployerJobSeekerPage', () => {
     expect(preview.textContent).not.toContain('Your Name');
     expect(preview.textContent).not.toContain('Phone');
     expect(preview.textContent).not.toContain('References');
+  });
+
+  it('asks BlueRise for the person, with a note', async () => {
+    api.jobSeeker.mockResolvedValue({
+      id: 'r-1',
+      resume: { title: 'Picker' },
+      updatedAt: '2026-12-20T10:00:00.000Z',
+      request: null,
+    });
+    api.requestCandidate.mockResolvedValue({
+      note: 'Night shift',
+      requestedAt: '2026-12-20T12:00:00.000Z',
+    });
+    const { fixture, root } = await render(EmployerJobSeekerPage, 'r-1');
+
+    root.querySelector<HTMLTextAreaElement>('#request-note')!.value = 'Night shift';
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.textContent).toContain('You asked BlueRise for this person');
+    });
+    expect(api.requestCandidate).toHaveBeenCalledWith('r-1', 'Night shift');
+    expect(root.textContent).toContain('Your note: Night shift');
+  });
+
+  it('shows an earlier request instead of the form', async () => {
+    api.jobSeeker.mockResolvedValue({
+      id: 'r-1',
+      resume: { title: 'Picker' },
+      updatedAt: '2026-12-20T10:00:00.000Z',
+      request: { note: '', requestedAt: '2026-12-19T12:00:00.000Z' },
+    });
+    const { root } = await render(EmployerJobSeekerPage, 'r-1');
+    expect(root.textContent).toContain('You asked BlueRise for this person');
+    expect(root.querySelector('#request-note')).toBeNull();
+  });
+
+  it('says so when the request is not sent', async () => {
+    api.jobSeeker.mockResolvedValue({
+      id: 'r-1',
+      resume: { title: 'Picker' },
+      updatedAt: '2026-12-20T10:00:00.000Z',
+      request: null,
+    });
+    api.requestCandidate.mockRejectedValue(new Error('offline'));
+    const { fixture, root } = await render(EmployerJobSeekerPage, 'r-1');
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('#request-error')?.textContent).toContain(
+        'Your request was not sent.',
+      );
+    });
   });
 });

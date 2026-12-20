@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import type {
   ApiResponse,
   CompanyLookup,
+  EmployerCandidateRequest,
   EmployerCompany,
   EmployerMember,
   EmployerMemberResume,
@@ -114,6 +115,13 @@ export class EmployerCompanyService extends LoggedInApi {
 
   jobSeeker(id: string): Promise<JobSeekerDetail> {
     return this.get(`/employer/job-seekers/${encodeURIComponent(id)}`);
+  }
+
+  /** Asks BlueRise for this job seeker; BlueRise admins follow up. */
+  requestCandidate(id: string, note: string): Promise<EmployerCandidateRequest> {
+    return this.send('POST', `/employer/job-seekers/${encodeURIComponent(id)}/request`, {
+      ...(note.trim() ? { note: note.trim() } : {}),
+    });
   }
 }
 

@@ -1,0 +1,135 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <nav class="admin__nav" aria-label="Admin pages">
+      <a routerLink="/admin/resumes">Saved resumes</a>
+      <a routerLink="/admin/requests" aria-current="page">Candidate requests</a>
+    </nav>
+
+    <header class="admin__header">
+      <p class="admin__eyebrow">Admin only</p>
+      <h1>Candidate requests</h1>
+      <p class="admin__lead">
+        Employers asking for a job seeker they saw without personal details, newest first. Contact
+        the job seeker and the employer, then update the status.
+      </p>
+    </header>
+
+    <div class="admin__search">
+      <div class="br-field">
+        <label class="br-label" for="requests-status">Status</label>
+        <select id="requests-status" class="br-select" (change)="onStatusFilter($event)">
+          <option value="">All</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ labels[status] }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <p class="admin__count" role="status">
+      @if (loading() && !items().length) {
+        Loading requests…
+      } @else if (saved()) {
+        {{ saved() }}
+      } @else if (!error()) {
+        {{ total() }} {{ total() === 1 ? 'request' : 'requests' }}
+      }
+    </p>
+
+    @if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (items().length) {
+      <div class="br-table-wrap">
+        <table class="br-table">
+          <caption class="br-sr-only">Candidate requests</caption>
+          <thead>
+            <tr>
+              <th scope="col">Job seeker</th>
+              <th scope="col">Employer</th>
+              <th scope="col">Note</th>
+              <th scope="col">Requested</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td>
+                  @if (item.jobSeeker; as person) {
+                    <a class="admin__name" [routerLink]="['/admin/resumes', person.resumeId]">
+                      {{ person.name || 'No name given' }}
+                    </a>
+                    @if (person.title) {
+                      <span class="admin__muted">{{ person.title }}</span>
+                    }
+                    @if (person.email) {
+                      <span class="admin__muted">
+                        <a [href]="'mailto:' + person.email">{{ person.email }}</a>
+                      </span>
+                    }
+                    @if (person.phone) {
+                      <span class="admin__muted">{{ person.phone }}</span>
+                    }
+                  } @else {
+                    <span class="admin__muted">Resume deleted</span>
+                  }
+                </td>
+                <td>
+                  <strong>{{ item.company.name || 'Company deleted' }}</strong>
+                  @if (item.requestedByEmail) {
+                    <span class="admin__muted">
+                      <a [href]="'mailto:' + item.requestedByEmail">{{ item.requestedByEmail }}</a>
+                    </span>
+                  }
+                  @if (companyPhone(item); as phone) {
+                    <span class="admin__muted">{{ phone }}</span>
+                  }
+                  @if (companyPlace(item); as place) {
+                    <span class="admin__muted">{{ place }}</span>
+                  }
+                </td>
+                <td>{{ item.note || '—' }}</td>
+                <td class="admin__nowrap">{{ formatDate(item.requestedAt) }}</td>
+                <td>
+                  <label class="br-sr-only" [attr.for]="'status-' + item.id">
+                    Status of the request from {{ item.company.name }}
+                  </label>
+                  <select
+                    class="br-select"
+                    [id]="'status-' + item.id"
+                    [value]="item.status"
+                    [disabled]="saving() === item.id"
+                    (change)="setStatus(item, $event)"
+                  >
+                    @for (status of statuses; track status) {
+                      <option [value]="status" [selected]="status === item.status">
+                        {{ labels[status] }}
+                      </option>
+                    }
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (items().length < total()) {
+        <div class="admin__more">
+          <button
+            type="button"
+            class="br-button br-button--secondary"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            {{ loading() ? 'Loading…' : 'Load more' }}
+          </button>
+        </div>
+      }
+    } @else if (!loading() && !error()) {
+      <p class="admin__empty">No candidate requests yet.</p>
+    }
+  </div>
+</section>

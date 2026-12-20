@@ -121,3 +121,36 @@
     max-width: none;
   }
 }
+
+// A boxed panel above a resume or table (the employer's request box).
+.admin__panel {
+  max-width: 52rem;
+  margin: 0 auto var(--br-space-6);
+  padding: var(--br-space-5);
+  border: 1px solid var(--br-color-border);
+  border-radius: var(--br-radius-lg);
+  background: var(--br-color-surface);
+
+  h2 {
+    margin: 0 0 var(--br-space-2);
+    font-size: var(--br-text-lg);
+  }
+
+  p {
+    margin: 0 0 var(--br-space-3);
+  }
+}
+
+.admin__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-4);
+  margin: 0 0 var(--br-space-4);
+}
+
+@media print {
+  .admin__panel,
+  .admin__nav {
+    display: none;
+  }
+}

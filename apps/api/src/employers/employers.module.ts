@@ -5,6 +5,9 @@ import { AuthModule } from '../auth/auth.module';
 import { EmailModule } from '../email/email.module';
 import { ResumesModule } from '../resumes/resumes.module';
 import { SavedResumeRow } from '../resumes/saved-resume.entity';
+import { AdminEmployersController } from './admin-employers.controller';
+import { AdminEmployersService } from './admin-employers.service';
+import { CandidateRequestRow } from './candidate-request.entity';
 import { EmployerLinkController } from './employer-link.controller';
 import { EmployerLinkService } from './employer-link.service';
 import { EmployerTalentController } from './employer-talent.controller';
@@ -26,13 +29,20 @@ import { WorkEmailCodeRow } from './work-email-code.entity';
       EmployerMemberRow,
       WorkEmailCodeRow,
       SavedResumeRow,
+      CandidateRequestRow,
     ]),
   ],
-  controllers: [EmployersController, EmployerLinkController, EmployerTalentController],
+  controllers: [
+    EmployersController,
+    EmployerLinkController,
+    EmployerTalentController,
+    AdminEmployersController,
+  ],
   providers: [
     EmployersService,
     EmployerLinkService,
     EmployerTalentService,
+    AdminEmployersService,
     EmployerGuard,
   ],
 })

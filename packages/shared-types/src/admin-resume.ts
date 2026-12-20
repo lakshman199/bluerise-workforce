@@ -27,9 +27,12 @@ export interface AdminResumeDetail {
   hasPhoto: boolean;
 }
 
-/** Narrows the admin list: approved workers of any company, or people of none. */
+/**
+ * Narrows the admin list: `any` for approved workers of any company, `none` for people of
+ * none, or a company ID for that company's approved workers.
+ */
 export const ADMIN_COMPANY_FILTERS = ['any', 'none'] as const;
-export type AdminCompanyFilter = (typeof ADMIN_COMPANY_FILTERS)[number];
+export type AdminCompanyFilter = (typeof ADMIN_COMPANY_FILTERS)[number] | (string & {});
 
 /** Most resumes one list request returns. */
 export const ADMIN_RESUME_PAGE_MAX = 50;

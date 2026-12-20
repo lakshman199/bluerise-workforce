@@ -211,6 +211,8 @@ export interface JobSeekerDetail {
   id: string;
   resume: Record<string, unknown>;
   updatedAt: string;
+  /** The logged-in employer's request for this person, if they made one. */
+  request: EmployerCandidateRequest | null;
 }
 
 /** Most skills a job seeker list row shows. */
@@ -218,3 +220,73 @@ export const JOB_SEEKER_SKILLS_SHOWN = 6;
 
 /** Most job seekers one list request returns. */
 export const JOB_SEEKER_PAGE_MAX = 50;
+
+/**
+ * Candidate requests: an employer asks BlueRise for a job seeker they saw without personal
+ * details. BlueRise admins handle each request themselves; the employer never gets the
+ * job seeker's details from the API.
+ */
+export const CANDIDATE_REQUEST_STATUSES = [
+  'new',
+  'contacted',
+  'placed',
+  'closed',
+] as const;
+export type CandidateRequestStatus = (typeof CANDIDATE_REQUEST_STATUSES)[number];
+
+export const CANDIDATE_NOTE_MAX = 1000;
+
+export interface CandidateRequestBody {
+  /** Optional: the job, start date, pay or anything BlueRise should know. */
+  note?: string;
+}
+
+/** What the employer sees of their own request. */
+export interface EmployerCandidateRequest {
+  note: string;
+  requestedAt: string;
+}
+
+/** Admin only: one request, with the real job seeker and the employer's contact details. */
+export interface AdminCandidateRequest {
+  id: string;
+  status: CandidateRequestStatus;
+  note: string;
+  requestedAt: string;
+  updatedAt: string;
+  /** The login email of the employer who asked. */
+  requestedByEmail: string;
+  company: {
+    name: string;
+    phoneCountry: string | null;
+    phone: string | null;
+    website: string | null;
+    city: string | null;
+    state: string | null;
+  };
+  /** Null when the job seeker has since deleted their resume. */
+  jobSeeker: {
+    resumeId: string;
+    name: string;
+    email: string;
+    phone: string;
+    title: string;
+  } | null;
+}
+
+export interface AdminCandidateRequestList {
+  items: AdminCandidateRequest[];
+  total: number;
+}
+
+export interface UpdateCandidateRequestBody {
+  status: CandidateRequestStatus;
+}
+
+/** Admin only: a company, for the company filter of the saved resumes list. */
+export interface AdminCompany {
+  id: string;
+  name: string;
+  /** Approved workers. */
+  people: number;
+}

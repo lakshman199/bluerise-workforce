@@ -5,7 +5,21 @@ import {
   type AdminCompanyFilter,
 } from '@bluerise/shared-types';
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const COMPANY_FILTER = new RegExp(
+  `^(?:${ADMIN_COMPANY_FILTERS.join('|')}|${UUID})$`,
+  'i',
+);
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() || undefined : value;
@@ -28,11 +42,12 @@ export class ListAdminResumesDto {
   category?: string;
 
   @ApiPropertyOptional({
-    enum: ADMIN_COMPANY_FILTERS,
-    description: '`any`: approved workers of some company. `none`: everyone else.',
+    description:
+      '`any`: approved workers of some company. `none`: everyone else. A company ID: ' +
+      'approved workers of that company.',
   })
   @IsOptional()
-  @IsIn(ADMIN_COMPANY_FILTERS)
+  @Matches(COMPANY_FILTER, { message: 'company must be any, none or a company ID' })
   company?: AdminCompanyFilter;
 
   @ApiPropertyOptional({ default: 25, maximum: ADMIN_RESUME_PAGE_MAX })

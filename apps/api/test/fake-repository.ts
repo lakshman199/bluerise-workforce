@@ -41,8 +41,8 @@ export class FakeRepository<T extends Row> {
     return row;
   }
 
-  async find(options: { where: Where; order?: Record<string, 'ASC' | 'DESC'> }) {
-    const found = this.rows.filter((row) => matches(row, options.where));
+  async find(options: { where?: Where; order?: Record<string, 'ASC' | 'DESC'> }) {
+    const found = this.rows.filter((row) => matches(row, options.where ?? {}));
     for (const [key, direction] of Object.entries(options.order ?? {}).reverse()) {
       found.sort((a, b) => {
         const x = field(a, key) as string | Date;
@@ -52,6 +52,17 @@ export class FakeRepository<T extends Row> {
       });
     }
     return found.map((row) => ({ ...row }));
+  }
+
+  async findAndCount(options: {
+    where?: Where;
+    order?: Record<string, 'ASC' | 'DESC'>;
+    skip?: number;
+    take?: number;
+  }): Promise<[T[], number]> {
+    const all = await this.find(options);
+    const start = options.skip ?? 0;
+    return [all.slice(start, start + (options.take ?? all.length)), all.length];
   }
 
   async update(where: Where, patch: Partial<T>) {
@@ -104,6 +115,7 @@ function matches(row: Row, where: Where): boolean {
     if (expected instanceof FindOperator) {
       if (expected.type === 'moreThan')
         return (actual as Date) > (expected.value as Date);
+      if (expected.type === 'in') return (expected.value as unknown[]).includes(actual);
       throw new Error(`FakeRepository does not support ${expected.type}`);
     }
     return actual === expected;

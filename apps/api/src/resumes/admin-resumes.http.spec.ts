@@ -125,6 +125,10 @@ describe('/api/v1/admin/resumes', () => {
       expect.objectContaining({ company: 'none' }),
     );
     await request(app.getHttpServer())
+      .get(`/api/v1/admin/resumes?company=${RESUME_ID}`)
+      .set(ADMIN)
+      .expect(200);
+    await request(app.getHttpServer())
       .get('/api/v1/admin/resumes?company=acme')
       .set(ADMIN)
       .expect(422);

@@ -44,8 +44,15 @@ export class AdminResumesService {
     if (query.category) {
       qb.andWhere('r.category = :category', { category: query.category });
     }
-    if (query.company === 'any') qb.andWhere(isActiveMemberSql('r.user_id'));
-    if (query.company === 'none') qb.andWhere(`NOT ${isActiveMemberSql('r.user_id')}`);
+    if (query.company === 'any') {
+      qb.andWhere(isActiveMemberSql('r.user_id'));
+    } else if (query.company === 'none') {
+      qb.andWhere(`NOT ${isActiveMemberSql('r.user_id')}`);
+    } else if (query.company) {
+      qb.andWhere(isActiveMemberSql('r.user_id', 'companyId'), {
+        companyId: query.company,
+      });
+    }
     if (query.q) {
       qb.andWhere(
         `(concat_ws(' ', r.data->>'first', r.data->>'last') ILIKE :q

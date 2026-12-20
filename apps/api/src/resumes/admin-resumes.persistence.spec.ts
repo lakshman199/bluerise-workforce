@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { DataSource, In } from 'typeorm';
 
 import type { AuthUser } from '../auth/supabase-auth.service';
+import { CandidateRequestRow } from '../employers/candidate-request.entity';
 import { EmployerTalentService } from '../employers/employer-talent.service';
 import { EmployerMemberRow } from '../employers/employer-member.entity';
 import { EmployerRow } from '../employers/employer.entity';
@@ -50,7 +51,7 @@ describe('AdminResumesService persistence', () => {
       type: 'postgres',
       url: process.env.DATABASE_URL,
       ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
-      entities: [SavedResumeRow, EmployerMemberRow, EmployerRow],
+      entities: [SavedResumeRow, EmployerMemberRow, EmployerRow, CandidateRequestRow],
       synchronize: false,
       logging: false,
     });
@@ -118,6 +119,7 @@ describe('AdminResumesService persistence', () => {
       members,
       repo,
       {} as PhotoStorageService,
+      dataSource.getRepository(CandidateRequestRow),
     );
   });
 
@@ -180,6 +182,11 @@ describe('AdminResumesService persistence', () => {
 
     const none = await service.list({ q: tag, company: 'none' });
     expect(none.total).toBe(2);
+
+    const oneCompany = await service.list({ q: tag, company: employerId });
+    expect(oneCompany.items.map((i) => i.name)).toEqual([`Daniel Reyes ${tag}`]);
+    const otherCompany = await service.list({ q: tag, company: randomUUID() });
+    expect(otherCompany.total).toBe(0);
   });
 
   it('lists job seekers for employers without approved workers or personal details', async () => {
