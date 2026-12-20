@@ -18,6 +18,7 @@ import {
 import { Repository } from 'typeorm';
 
 import type { AuthUser } from '../auth/supabase-auth.service';
+import { EmailService } from '../email/email.service';
 import { isUniqueViolation, newCompanyCode } from './codes';
 import { EmployerMemberRow } from './employer-member.entity';
 import { EmployerRow } from './employer.entity';
@@ -40,11 +41,12 @@ export class EmployersService {
     private readonly employers: Repository<EmployerRow>,
     @InjectRepository(EmployerMemberRow)
     private readonly members: Repository<EmployerMemberRow>,
+    private readonly email: EmailService,
   ) {}
 
   async findMine(user: AuthUser): Promise<EmployerCompany | null> {
     const row = await this.employers.findOne({ where: { ownerUserId: user.id } });
-    return row ? toCompany(row, user) : null;
+    return row ? toCompany(row, user, this.email.enabled) : null;
   }
 
   /** Creates the company profile the first time, then updates it. */
@@ -54,11 +56,11 @@ export class EmployersService {
     if (existing) {
       await this.employers.update({ id: existing.id }, fields);
       const updated = await this.employers.findOneOrFail({ where: { id: existing.id } });
-      return toCompany(updated, user);
+      return toCompany(updated, user, this.email.enabled);
     }
     const created = await this.create(user, fields);
     this.logger.log('Employer company created');
-    return toCompany(created, user);
+    return toCompany(created, user, this.email.enabled);
   }
 
   async listMembers(user: AuthUser): Promise<EmployerMember[]> {
@@ -150,12 +152,16 @@ export function companyDomainFor(user: AuthUser): string | null {
   return domain && !isFreeEmailDomain(domain) ? domain : null;
 }
 
-function domainStatus(row: EmployerRow, owner: AuthUser): CompanyDomainStatus {
-  if (row.emailDomain) return 'on';
+function domainStatus(
+  row: EmployerRow,
+  owner: AuthUser,
+  emailOn: boolean,
+): CompanyDomainStatus {
+  if (row.emailDomain) return emailOn ? 'on' : 'email_off';
   return companyDomainFor(owner) ? 'claimed' : 'free_email';
 }
 
-function toCompany(row: EmployerRow, owner: AuthUser): EmployerCompany {
+function toCompany(row: EmployerRow, owner: AuthUser, emailOn: boolean): EmployerCompany {
   return {
     companyCode: row.companyCode,
     companyName: row.companyName,
@@ -168,7 +174,7 @@ function toCompany(row: EmployerRow, owner: AuthUser): EmployerCompany {
     state: row.state,
     about: row.about,
     emailDomain: row.emailDomain,
-    domainStatus: domainStatus(row, owner),
+    domainStatus: domainStatus(row, owner, emailOn),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

@@ -269,6 +269,35 @@ describe('Employer companies and worker links', () => {
     });
   });
 
+  describe('while email sending is off (no RESEND_API_KEY)', () => {
+    it('offers only approval: no domain in the lookup, email_off for the employer', async () => {
+      email.enabled = false;
+      const company = await createCompany('acme', 'Acme Logistics');
+      expect(company).toMatchObject({
+        emailDomain: 'acme.com',
+        domainStatus: 'email_off',
+      });
+
+      const lookup = await request(server())
+        .post('/api/v1/employer-link/lookup')
+        .set(as('sam'))
+        .send({ companyCode: company.companyCode })
+        .expect(200);
+      expect(lookup.body.data).toEqual({
+        companyCode: company.companyCode,
+        companyName: 'Acme Logistics',
+        emailDomain: null,
+      });
+
+      await request(server())
+        .post('/api/v1/employer-link/request')
+        .set(as('sam'))
+        .send({ companyCode: company.companyCode })
+        .expect(200);
+      expect(members.rows[0]).toMatchObject({ status: 'pending' });
+    });
+  });
+
   describe('work email check', () => {
     it('links a worker whose company email matches the domain', async () => {
       const { companyCode } = await createCompany('acme', 'Acme Logistics');

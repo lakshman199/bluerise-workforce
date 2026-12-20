@@ -64,7 +64,15 @@ export class EmployerLinkService {
   }
 
   async lookup(companyCode: string): Promise<CompanyLookup> {
-    return toLookup(await this.findByCode(companyCode));
+    return this.hideDomainWithoutEmail(toLookup(await this.findByCode(companyCode)));
+  }
+
+  /**
+   * Without RESEND_API_KEY no code can be emailed, so the website is told there is no
+   * company email check and offers only "Ask to join". Adding the key turns it back on.
+   */
+  private hideDomainWithoutEmail<T extends CompanyLookup>(value: T): T {
+    return this.email.enabled ? value : { ...value, emailDomain: null };
   }
 
   /**

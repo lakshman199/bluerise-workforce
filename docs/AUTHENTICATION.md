@@ -129,6 +129,10 @@ The API sends the company email codes itself through Resend (`RESEND_API_KEY`,
 `EMAIL_FROM`). Supabase Auth's own emails (sign-up and login codes) do not use these
 settings. Without `RESEND_API_KEY`, sending a code answers 503 on staging and
 production, and in local development the API prints the code in its terminal instead.
+While the key is not set, the API also tells the website there is no company email check
+(the company lookup has no `emailDomain`, and employers see `email_off`), so workers are
+only offered "Ask to join". Adding the key and redeploying turns the email check on; no
+code change.
 
 Tables: `employers`, `employer_members`, `work_email_codes` (row level security on, no
 policies, like the other tables).

@@ -93,8 +93,10 @@ export function emailMatchesDomain(email: string, companyDomain: string): boolea
  * - `free_email`: the employer signed up with Gmail or similar; only approval works.
  * - `claimed`: another company already uses this domain; only approval works until
  *   BlueRise sorts it out.
+ * - `email_off`: BlueRise has not switched on sending emails (no RESEND_API_KEY), so
+ *   only approval works for every company for now.
  */
-export type CompanyDomainStatus = 'on' | 'free_email' | 'claimed';
+export type CompanyDomainStatus = 'on' | 'free_email' | 'claimed' | 'email_off';
 
 export interface CompanyProfileFields {
   companyName: string;
@@ -143,7 +145,10 @@ export interface EmployerMember {
 export interface CompanyLookup {
   companyCode: string;
   companyName: string;
-  /** When set, a company email ending in this domain can be confirmed. */
+  /**
+   * When set, a company email ending in this domain can be confirmed. Null when the company
+   * has no domain, or while BlueRise has email sending switched off.
+   */
   emailDomain: string | null;
 }
 
