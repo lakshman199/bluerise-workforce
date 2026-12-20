@@ -1,12 +1,17 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+  ADMIN_CITY_MAX,
+  type AdminCityCounts,
+  type AdminCountryCounts,
   type AdminResumeDetail,
   type AdminResumeList,
   type AdminResumeSummary,
   type AdminStateCounts,
+  NO_COUNTRY,
   NO_STATE,
-  OUTSIDE_US,
+  US_COUNTRY,
+  countryName,
 } from '@bluerise/shared-types';
 import { Repository } from 'typeorm';
 
@@ -39,10 +44,18 @@ export class AdminResumesService {
     if (query.category) {
       qb.andWhere('r.category = :category', { category: query.category });
     }
+    if (query.country === NO_COUNTRY) {
+      qb.andWhere('r.country IS NULL');
+    } else if (query.country) {
+      qb.andWhere('r.country = :country', { country: query.country });
+    }
     if (query.state === NO_STATE) {
       qb.andWhere('r.state IS NULL');
     } else if (query.state) {
       qb.andWhere('r.state = :state', { state: query.state });
+    }
+    if (query.city) {
+      qb.andWhere(`lower(btrim(r.data->>'city')) = lower(:city)`, { city: query.city });
     }
     if (query.q) {
       qb.andWhere(
@@ -58,24 +71,77 @@ export class AdminResumesService {
     return { items: rows.map(toSummary), total };
   }
 
-  /** How many saved resumes there are per state (optionally in one job category), for the map. */
+  /** How many saved resumes there are per country (optionally in one job category). */
+  async countryCounts(category?: string): Promise<AdminCountryCounts> {
+    const qb = this.rows
+      .createQueryBuilder('r')
+      .select('r.country', 'country')
+      .addSelect('COUNT(*)::int', 'count')
+      .groupBy('r.country');
+    if (category) qb.where('r.category = :category', { category });
+    const raw = await qb.getRawMany<{ country: string | null; count: number }>();
+    const counts: AdminCountryCounts = { countries: [], noCountry: 0, total: 0 };
+    for (const { country, count } of raw) {
+      const n = Number(count);
+      counts.total += n;
+      if (country === null) counts.noCountry += n;
+      else counts.countries.push({ country, count: n });
+    }
+    counts.countries.sort(
+      (a, b) => b.count - a.count || a.country.localeCompare(b.country),
+    );
+    return counts;
+  }
+
+  /** How many US resumes there are per state (optionally in one job category). */
   async stateCounts(category?: string): Promise<AdminStateCounts> {
     const qb = this.rows
       .createQueryBuilder('r')
       .select('r.state', 'state')
       .addSelect('COUNT(*)::int', 'count')
+      .where('r.country = :us', { us: US_COUNTRY })
       .groupBy('r.state');
-    if (category) qb.where('r.category = :category', { category });
+    if (category) qb.andWhere('r.category = :category', { category });
     const raw = await qb.getRawMany<{ state: string | null; count: number }>();
-    const counts: AdminStateCounts = { states: [], outsideUs: 0, noState: 0, total: 0 };
+    const counts: AdminStateCounts = { states: [], noState: 0, total: 0 };
     for (const { state, count } of raw) {
       const n = Number(count);
       counts.total += n;
       if (state === null) counts.noState += n;
-      else if (state === OUTSIDE_US) counts.outsideUs += n;
       else counts.states.push({ state, count: n });
     }
     counts.states.sort((a, b) => b.count - a.count || a.state.localeCompare(b.state));
+    return counts;
+  }
+
+  /**
+   * How many resumes one country has per city (optionally in one job category). "Pune" and
+   * "pune " count as one city. Only the ADMIN_CITY_MAX biggest cities are listed.
+   */
+  async cityCounts(country: string, category?: string): Promise<AdminCityCounts> {
+    const cityKey = `lower(btrim(coalesce(r.data->>'city', '')))`;
+    const qb = this.rows
+      .createQueryBuilder('r')
+      .select(cityKey, 'key')
+      .addSelect(`min(btrim(r.data->>'city'))`, 'city')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('r.country = :country', { country })
+      .groupBy(cityKey);
+    if (category) qb.andWhere('r.category = :category', { category });
+    const raw = await qb.getRawMany<{
+      key: string;
+      city: string | null;
+      count: number;
+    }>();
+    const counts: AdminCityCounts = { cities: [], noCity: 0, total: 0 };
+    for (const { key, city, count } of raw) {
+      const n = Number(count);
+      counts.total += n;
+      if (!key || !city) counts.noCity += n;
+      else counts.cities.push({ city, count: n });
+    }
+    counts.cities.sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+    counts.cities = counts.cities.slice(0, ADMIN_CITY_MAX);
     return counts;
   }
 
@@ -107,7 +173,8 @@ function toSummary(row: SavedResumeRow): AdminResumeSummary {
     email: text(d['email']),
     phone: text(d['phone']),
     title: text(d['title']),
-    location: locationOf(d, row.state),
+    location: locationOf(d, row.country, row.state),
+    country: row.country,
     state: row.state,
     category: row.category,
     positionType: row.positionType,
@@ -117,13 +184,20 @@ function toSummary(row: SavedResumeRow): AdminResumeSummary {
   };
 }
 
-/** "Jersey City, NJ"; resumes saved before City and State had one location text. */
-function locationOf(d: Record<string, unknown>, state: string | null): string {
+/**
+ * "Jersey City, NJ" in the US and "Pune, India" elsewhere. Resumes saved before City and
+ * State were asked have one location text instead.
+ */
+function locationOf(
+  d: Record<string, unknown>,
+  country: string | null,
+  state: string | null,
+): string {
   const city = text(d['city']);
   const old = text(d['location']);
   if (!city && old) return old;
-  const code = state && state !== OUTSIDE_US ? state : '';
-  return [city, code].filter(Boolean).join(', ');
+  const place = country === US_COUNTRY ? state : country && countryName(country);
+  return [city, place].filter(Boolean).join(', ');
 }
 
 function text(value: unknown): string {

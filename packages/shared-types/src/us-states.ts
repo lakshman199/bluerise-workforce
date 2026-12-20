@@ -58,17 +58,15 @@ export const US_STATES = [
 
 export type UsStateCode = (typeof US_STATES)[number]['code'];
 
-/** Saved instead of a state code when the job seeker lives outside the United States. */
+/**
+ * Saved as the state, before Country was asked, when the job seeker lived outside the
+ * United States. Only read from older saved resumes now.
+ */
 export const OUTSIDE_US = 'OUTSIDE_US';
 
 /** "NJ" → "New Jersey"; anything else → ''. */
 export function usStateName(code: string): string {
   return US_STATES.find((s) => s.code === code)?.name ?? '';
-}
-
-/** Is this one of the 50 states, DC, or "outside the US"? */
-export function isStateChoice(value: string): boolean {
-  return value === OUTSIDE_US || US_STATES.some((s) => s.code === value);
 }
 
 /**
@@ -107,12 +105,16 @@ function findState(text: string): string {
 }
 
 /**
- * The state a saved resume belongs to: its State answer, or for resumes saved before State
- * was asked, the state found in the old Location text. null when there is none.
+ * The US state a saved resume belongs to: its State answer, or for resumes saved before
+ * State was asked, the state found in the old Location text. null when there is none or
+ * the resume is from another country.
  */
 export function resumeStateCode(data: Record<string, unknown>): string | null {
+  const country = data['country'];
+  if (typeof country === 'string' && country && country !== 'US') return null;
   const state = data['state'];
-  if (typeof state === 'string' && isStateChoice(state)) return state;
+  if (typeof state === 'string' && usStateName(state)) return state;
+  if (state === OUTSIDE_US) return null;
   const location = data['location'];
   if (typeof location === 'string') return splitUsLocation(location).state || null;
   return null;

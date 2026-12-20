@@ -152,6 +152,63 @@
   color: var(--br-color-text-muted);
 }
 
+.admin__map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--br-space-2) var(--br-space-4);
+}
+
+// The whole world: the globe, big and centred. With a country picked, its map takes the
+// space and the globe shrinks into the top right corner (still turnable and clickable).
+.admin__world {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--br-space-4);
+}
+
+.admin__world-globe {
+  justify-self: center;
+  width: min(100%, 32rem);
+  transition: width var(--br-duration-slow, 400ms) var(--br-ease-out);
+}
+
+.admin__world--focused {
+  .admin__world-globe {
+    grid-row: 1;
+    justify-self: end;
+    width: 8rem;
+  }
+
+  .admin__world-detail {
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  @include bp.from(bp.$bp-md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+
+    .admin__world-globe {
+      grid-row: 1;
+      grid-column: 2;
+      width: 11rem;
+    }
+
+    .admin__world-detail {
+      grid-row: 1;
+      grid-column: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin__world-globe {
+    transition: none;
+  }
+}
+
 .admin__filter {
   display: flex;
   flex-wrap: wrap;

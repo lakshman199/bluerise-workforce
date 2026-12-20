@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { OUTSIDE_US, US_STATES } from '@bluerise/shared-types';
+import { US_COUNTRY, US_STATES, countries } from '@bluerise/shared-types';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -126,7 +126,12 @@ export class ResumeBuilderPage {
   /** The sample person, shown as gray example text in empty boxes. */
   protected readonly ex = sampleResume();
   protected readonly states = US_STATES;
-  protected readonly outsideUs = OUTSIDE_US;
+  protected readonly us = US_COUNTRY;
+  /** The United States first (most job seekers), then every country by name. */
+  protected readonly countries = [
+    ...countries().filter((c) => c.code === US_COUNTRY),
+    ...countries().filter((c) => c.code !== US_COUNTRY),
+  ];
   /** Nothing typed or uploaded yet: the preview shows the faded sample instead. */
   protected readonly showingExample = computed(
     () =>
@@ -413,6 +418,16 @@ export class ResumeBuilderPage {
   protected setText(field: ResumeTextField, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.resume.update((r) => ({ ...r, [field]: value }));
+  }
+
+  /** The State box is only for the US, so another country clears it. */
+  protected setCountry(event: Event): void {
+    const country = (event.target as HTMLSelectElement).value;
+    this.resume.update((r) => ({
+      ...r,
+      country,
+      state: country === US_COUNTRY ? r.state : '',
+    }));
   }
 
   /** A new category clears the position unless that position is also in the new list. */

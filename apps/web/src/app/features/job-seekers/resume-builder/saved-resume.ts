@@ -1,4 +1,9 @@
-import { isStateChoice, splitUsLocation } from '@bluerise/shared-types';
+import {
+  US_COUNTRY,
+  isCountryCode,
+  splitUsLocation,
+  usStateName,
+} from '@bluerise/shared-types';
 
 import {
   type Resume,
@@ -32,7 +37,9 @@ export function resumeFromSaved(saved: unknown): Resume {
   }
 
   const r = resume as Resume;
-  if (!isStateChoice(r.state)) r.state = '';
+  // Older resumes may say "OUTSIDE_US" here; the person now picks their country instead.
+  if (!usStateName(r.state)) r.state = '';
+  if (!isCountryCode(r.country)) r.country = '';
   // Resumes saved before City and State were separate have one "location" text instead.
   const location = data['location'];
   if (!r.city && !r.state && typeof location === 'string' && location.trim()) {
@@ -40,6 +47,9 @@ export function resumeFromSaved(saved: unknown): Resume {
     r.city = split.city;
     r.state = split.state;
   }
+  // Saved before Country was asked: a US state means the US.
+  if (!r.country && r.state) r.country = US_COUNTRY;
+  if (r.country !== US_COUNTRY) r.state = '';
   if (data['salaryUnit'] !== 'hour' && data['salaryUnit'] !== 'year') {
     r.salaryUnit = blank.salaryUnit;
   }

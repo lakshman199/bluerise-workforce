@@ -15,7 +15,7 @@ describe('UsStateMap', () => {
     });
     fixture = TestBed.createComponent(UsStateMap);
     fixture.componentRef.setInput('counts', { NY: 8, NJ: 5, TX: 2 });
-    fixture.componentRef.setInput('outsideUs', 1);
+    fixture.componentRef.setInput('noState', 1);
     fixture.componentRef.setInput('selected', 'TX');
     picked = [];
     fixture.componentInstance.pick.subscribe((code) => picked.push(code));
@@ -59,15 +59,15 @@ describe('UsStateMap', () => {
     expect(state('TX').classList).toContain('map__state--on');
   });
 
-  it('also lists the states as buttons, most resumes first, with Outside the US', () => {
+  it('also lists the states as buttons, most resumes first, with No state given', () => {
     const chips = [...root.querySelectorAll<HTMLButtonElement>('.map__chip')];
     expect(chips.map((c) => c.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
       'New York 8',
       'New Jersey 5',
       'Texas 2',
-      'Outside the US 1',
+      'No state given 1',
     ]);
     chips[3]!.click();
-    expect(picked).toEqual(['OUTSIDE_US']);
+    expect(picked).toEqual(['NONE']);
   });
 });

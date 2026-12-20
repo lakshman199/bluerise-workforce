@@ -121,19 +121,6 @@
           </button>
         </li>
       }
-      @if (outsideUs()) {
-        <li>
-          <button
-            type="button"
-            class="map__chip"
-            [attr.aria-pressed]="selected() === outsideUsCode"
-            (click)="pick.emit(outsideUsCode)"
-          >
-            Outside the US
-            <span class="map__chip-count">{{ outsideUs() }}</span>
-          </button>
-        </li>
-      }
       @if (noState()) {
         <li>
           <button
@@ -148,8 +135,8 @@
         </li>
       }
     </ul>
-    @if (!ranked().length && !outsideUs() && !noState()) {
-      <p class="map__empty">No saved resumes yet.</p>
+    @if (!ranked().length && !noState()) {
+      <p class="map__empty">No saved US resumes.</p>
     }
   </div>
 </figure>

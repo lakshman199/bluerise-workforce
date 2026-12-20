@@ -148,25 +148,34 @@ describe('ResumeBuilderPage', () => {
     expect(root.querySelector('.builder__missing')).toBeNull();
   });
 
-  it('offers every state, DC and "Outside the US", and shows the pick on the resume', async () => {
-    const state = root.querySelector<HTMLSelectElement>('#rb-state')!;
-    const values = [...state.options].map((o) => o.value);
-    expect(values).toHaveLength(1 + 51 + 1);
-    expect(values).toContain('DC');
-    expect(values.at(-1)).toBe('OUTSIDE_US');
+  it('asks for the country, and the state only in the US, and shows them on the resume', async () => {
+    const pick = async (selector: string, value: string) => {
+      const select = root.querySelector<HTMLSelectElement>(selector)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    const country = root.querySelector<HTMLSelectElement>('#rb-country')!;
+    const countries = [...country.options].map((o) => o.value);
+    // "Select a country…", the United States first, then every country by name.
+    expect(countries.slice(0, 3)).toEqual(['', 'US', 'AF']);
+    expect(countries.length).toBeGreaterThan(240);
+    expect(root.querySelector('#rb-state')).toBeNull();
 
+    await pick('#rb-country', 'US');
+    const states = [...root.querySelector<HTMLSelectElement>('#rb-state')!.options];
+    expect(states).toHaveLength(1 + 51);
+    expect(states.map((o) => o.value)).toContain('DC');
     await type('#rb-city', 'Austin');
-    state.value = 'TX';
-    state.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
+    await pick('#rb-state', 'TX');
     expect(previewText()).toContain('Austin, TX');
 
-    await type('#rb-city', 'Toronto, Canada');
-    state.value = 'OUTSIDE_US';
-    state.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
+    // Another country hides and clears the state.
+    await pick('#rb-country', 'CA');
+    await type('#rb-city', 'Toronto');
+    expect(root.querySelector('#rb-state')).toBeNull();
     expect(previewText()).toContain('Toronto, Canada');
-    expect(previewText()).not.toContain('OUTSIDE_US');
+    expect(previewText()).not.toContain('TX');
   });
 
   it('Clear all empties the resume, and Fill sample brings the sample back', async () => {
@@ -177,7 +186,7 @@ describe('ResumeBuilderPage', () => {
     // Empty again, so the faded example comes back.
     expect(root.querySelector('.builder__preview-doc--example')).not.toBeNull();
     expect(root.querySelector('.builder__missing')?.textContent).toContain(
-      'First name, Last name, Email, Phone, City, State',
+      'First name, Last name, Email, Phone, Country, City',
     );
 
     await type('#rb-years', '3');
@@ -201,7 +210,7 @@ describe('ResumeBuilderPage', () => {
     expect(preview().querySelector('h2')?.textContent).toContain('Ana Silva');
     expect(previewText()).toContain('ana@example.com');
     expect(root.querySelector('.builder__missing')?.textContent).toContain(
-      '(Phone, City, State)',
+      '(Phone, Country, City)',
     );
   });
 
@@ -386,6 +395,11 @@ describe('ResumeBuilderPage', () => {
     await type('#rb-email', 'ana@example.com');
     await type('#rb-phone', '555 0100');
     await type('#rb-city', 'Newark');
+    expect(progress().getAttribute('aria-valuenow')).toBe('0');
+    const country = root.querySelector<HTMLSelectElement>('#rb-country')!;
+    country.value = 'US';
+    country.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
     expect(progress().getAttribute('aria-valuenow')).toBe('0');
     const state = root.querySelector<HTMLSelectElement>('#rb-state')!;
     state.value = 'NJ';

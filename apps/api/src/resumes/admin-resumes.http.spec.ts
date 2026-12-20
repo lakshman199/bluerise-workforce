@@ -24,7 +24,9 @@ describe('/api/v1/admin/resumes', () => {
   let app: INestApplication;
   const adminResumes = {
     list: jest.fn(),
+    countryCounts: jest.fn(),
     stateCounts: jest.fn(),
+    cityCounts: jest.fn(),
     find: jest.fn(),
     findPhoto: jest.fn(),
   };
@@ -125,14 +127,75 @@ describe('/api/v1/admin/resumes', () => {
     );
     await request(server).get('/api/v1/admin/resumes?state=NONE').set(ADMIN).expect(200);
     await request(server).get('/api/v1/admin/resumes?state=ZZ').set(ADMIN).expect(422);
+    // Outside the US is now a country, not a state.
+    await request(server)
+      .get('/api/v1/admin/resumes?state=OUTSIDE_US')
+      .set(ADMIN)
+      .expect(422);
+  });
+
+  it('filters by country and city and rejects an unknown country', async () => {
+    const server = app.getHttpServer();
+    await request(server)
+      .get('/api/v1/admin/resumes?country=in&city=%20Pune%20')
+      .set(ADMIN)
+      .expect(200);
+    expect(adminResumes.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ country: 'IN', city: 'Pune' }),
+    );
+    await request(server)
+      .get('/api/v1/admin/resumes?country=NONE')
+      .set(ADMIN)
+      .expect(200);
+    await request(server).get('/api/v1/admin/resumes?country=ZZ').set(ADMIN).expect(422);
+  });
+
+  it('returns the number of resumes per country, for admins only', async () => {
+    const counts = { countries: [{ country: 'US', count: 5 }], noCountry: 1, total: 6 };
+    adminResumes.countryCounts.mockResolvedValue(counts);
+    const server = app.getHttpServer();
+
+    await request(server).get('/api/v1/admin/resumes/countries').expect(401);
+    await request(server)
+      .get('/api/v1/admin/resumes/countries')
+      .set(JOB_SEEKER)
+      .expect(403);
+    const response = await request(server)
+      .get('/api/v1/admin/resumes/countries?category=Retail')
+      .set(ADMIN)
+      .expect(200);
+    expect(response.body).toEqual({ data: counts });
+    expect(adminResumes.countryCounts).toHaveBeenLastCalledWith('Retail');
+  });
+
+  it("returns one country's resumes per city; the country is required", async () => {
+    const counts = { cities: [{ city: 'Pune', count: 2 }], noCity: 0, total: 2 };
+    adminResumes.cityCounts.mockResolvedValue(counts);
+    const server = app.getHttpServer();
+
+    await request(server).get('/api/v1/admin/resumes/cities?country=IN').expect(401);
+    await request(server)
+      .get('/api/v1/admin/resumes/cities?country=IN')
+      .set(JOB_SEEKER)
+      .expect(403);
+    await request(server).get('/api/v1/admin/resumes/cities').set(ADMIN).expect(422);
+    await request(server)
+      .get('/api/v1/admin/resumes/cities?country=NONE')
+      .set(ADMIN)
+      .expect(422);
+    const response = await request(server)
+      .get('/api/v1/admin/resumes/cities?country=in&category=Retail')
+      .set(ADMIN)
+      .expect(200);
+    expect(response.body).toEqual({ data: counts });
+    expect(adminResumes.cityCounts).toHaveBeenLastCalledWith('IN', 'Retail');
   });
 
   it('returns the number of resumes per state, for admins only', async () => {
     const counts = {
       states: [{ state: 'NJ', count: 5 }],
-      outsideUs: 1,
       noState: 2,
-      total: 8,
+      total: 7,
     };
     adminResumes.stateCounts.mockResolvedValue(counts);
     const server = app.getHttpServer();

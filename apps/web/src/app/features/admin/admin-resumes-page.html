@@ -27,32 +27,102 @@
           <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
           <path d="M9 3v15M15 6v15" />
         </svg>
-        {{ showMap() ? 'Hide map' : 'Map by state' }}
+        {{ showMap() ? 'Hide map' : 'World map' }}
       </button>
     </header>
 
+    <!-- Picking a country scrolls here; it sits above the map to clear the sticky header. -->
+    <div class="admin__anchor" id="admin-map-top" aria-hidden="true"></div>
     <div id="admin-map">
       @if (showMap()) {
         <section class="admin__map" aria-labelledby="admin-map-title">
-          <h2 class="admin__map-title" id="admin-map-title">Resumes by state</h2>
+          <div class="admin__map-head">
+            <div>
+              <h2 class="admin__map-title" id="admin-map-title">
+                {{ country() ? countryLabel() : 'Resumes around the world' }}
+              </h2>
+              @if (countryCounts(); as c) {
+                <p class="admin__map-lead">
+                  @if (!country()) {
+                    {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes'
+                    }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}. Drag the globe to
+                    turn it, then click a country.
+                  } @else {
+                    {{ countryTotal() }} {{ countryTotal() === 1 ? 'resume' : 'resumes'
+                    }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}.
+                    @if (country() === us) {
+                      Click a state to see its resumes below.
+                    } @else if (country() !== noCountry) {
+                      Click a city to see its resumes below.
+                    }
+                  }
+                </p>
+              }
+            </div>
+            @if (country()) {
+              <button
+                type="button"
+                class="br-button br-button--ghost br-button--sm"
+                (click)="backToWorld()"
+              >
+                ← All countries
+              </button>
+            }
+          </div>
+
           @if (countsError()) {
             <p class="br-alert br-alert--danger" role="alert">{{ countsError() }}</p>
-          } @else if (counts(); as c) {
-            <p class="admin__map-lead">
-              {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes'
-              }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}. Click a state to see its
-              resumes below.
-            </p>
-            <br-us-state-map
-              [counts]="countByState()"
-              [outsideUs]="c.outsideUs"
-              [noState]="c.noState"
-              [selected]="state()"
-              (pick)="pickState($event)"
-            />
-          } @else {
-            <p class="admin__map-lead">Loading the map…</p>
           }
+
+          <div class="admin__world" [class.admin__world--focused]="!!country()">
+            @if (country()) {
+              <div class="admin__world-detail">
+                @if (country() === us) {
+                  @if (stateCounts(); as sc) {
+                    <br-us-state-map
+                      [counts]="countByState()"
+                      [noState]="sc.noState"
+                      [selected]="state()"
+                      (pick)="pickState($event)"
+                    />
+                  } @else if (!countsError()) {
+                    <p class="admin__map-lead">Loading the US map…</p>
+                  }
+                } @else if (country() === noCountry) {
+                  <p class="admin__map-lead">
+                    These resumes were saved before the resume builder asked for a country. They are
+                    listed below.
+                  </p>
+                } @else {
+                  @if (cityCounts(); as cc) {
+                    <br-country-map
+                      [country]="country()"
+                      [cities]="cc.cities"
+                      [noCity]="cc.noCity"
+                      [total]="cc.total"
+                      [selected]="city()"
+                      (pick)="pickCity($event)"
+                    />
+                  } @else if (!countsError()) {
+                    <p class="admin__map-lead">Loading the map…</p>
+                  }
+                }
+              </div>
+            }
+            <div class="admin__world-globe">
+              @if (countryCounts(); as c) {
+                <br-world-globe
+                  [counts]="countByCountry()"
+                  [noCountry]="c.noCountry"
+                  [selected]="country()"
+                  [compact]="!!country()"
+                  (pick)="pickCountry($event)"
+                />
+              } @else if (!countsError()) {
+                <p class="admin__map-lead">Loading the globe…</p>
+              }
+            </div>
+          </div>
         </section>
       }
     </div>
@@ -90,16 +160,16 @@
     <!-- Picking a state scrolls here; it sits above the list to clear the sticky header. -->
     <div class="admin__anchor" id="admin-results" aria-hidden="true"></div>
 
-    @if (state()) {
+    @if (place()) {
       <p class="admin__filter">
         Showing resumes from
-        <strong>{{ stateName() }}</strong>
+        <strong>{{ place() }}</strong>
         <button
           type="button"
           class="br-button br-button--ghost br-button--sm"
-          (click)="clearState()"
+          (click)="clearPlace()"
         >
-          Show all states
+          Show all places
         </button>
       </p>
     }
@@ -109,7 +179,7 @@
         Loading resumes…
       } @else if (!error()) {
         {{ total() }} {{ total() === 1 ? 'resume' : 'resumes'
-        }}{{ searched() || state() ? ' match' : '' }}
+        }}{{ searched() || place() ? ' match' : '' }}
       }
     </p>
 
@@ -200,7 +270,7 @@
     } @else if (!loading() && !error()) {
       <p class="admin__empty">
         {{
-          searched() || state() ? 'No saved resumes match this search.' : 'No saved resumes yet.'
+          searched() || place() ? 'No saved resumes match this search.' : 'No saved resumes yet.'
         }}
       </p>
     }

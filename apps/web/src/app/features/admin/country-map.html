@@ -1,0 +1,42 @@
+<figure class="country">
+  @if (outline(); as o) {
+    <svg
+      class="country__svg"
+      [attr.viewBox]="'0 0 ' + width + ' ' + height"
+      role="img"
+      [attr.aria-label]="'Outline of ' + name() + ': ' + total() + ' saved resumes'"
+    >
+      <path class="country__shape" [attr.d]="o.d" />
+      <g class="country__total" aria-hidden="true">
+        <circle [attr.cx]="o.x" [attr.cy]="o.y" r="34" />
+        <text [attr.x]="o.x" [attr.y]="o.y + 8">{{ total() }}</text>
+      </g>
+    </svg>
+  }
+
+  <figcaption class="map__list">
+    <p class="map__list-title" id="country-list-title">
+      {{ cities().length ? 'Pick a city in ' + name() : 'No cities given in ' + name() }}
+    </p>
+    <ul class="map__chips" aria-labelledby="country-list-title">
+      @for (c of cities(); track c.city) {
+        <li>
+          <button
+            type="button"
+            class="map__chip"
+            [attr.aria-pressed]="isSelected(c.city)"
+            (click)="pick.emit(c.city)"
+          >
+            {{ c.city }}
+            <span class="map__chip-count">{{ c.count }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (noCity()) {
+      <p class="map__empty">
+        {{ noCity() }} {{ noCity() === 1 ? 'resume has' : 'resumes have' }} no city.
+      </p>
+    }
+  </figcaption>
+</figure>

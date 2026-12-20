@@ -11,6 +11,7 @@ import {
   RESUME_PHOTO_MAX_BYTES,
   SAVED_RESUME_MAX_BYTES,
   type SavedResume,
+  resumeCountryCode,
   resumeStateCode,
 } from '@bluerise/shared-types';
 import { Repository } from 'typeorm';
@@ -55,6 +56,7 @@ export class ResumesService {
         data: resume as QueryDeepPartialEntity<Record<string, unknown>>,
         category: label(resume['category']),
         positionType: label(resume['positionType']),
+        country: resumeCountryCode(resume),
         state: resumeStateCode(resume),
         updatedAt,
       },
