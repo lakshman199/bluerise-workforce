@@ -6,11 +6,12 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
  * the admin map can count resumes per state quickly. Fills it in for resumes already saved,
  * including older ones that only have a "City, State" location text.
  *
- * Numbered 1788700850000 because main already has a 1788700700000 migration. "IF NOT
- * EXISTS" lets it run safely on a local database that ran it under the old number.
+ * Numbered after every migration on main and on feature/employer-companies (their
+ * numbers clashed). "IF NOT EXISTS" lets it run safely on a database that already ran
+ * it under an older number.
  */
-export class AddResumeState1788700850000 implements MigrationInterface {
-  name = 'AddResumeState1788700850000';
+export class AddResumeState1788701000000 implements MigrationInterface {
+  name = 'AddResumeState1788701000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
