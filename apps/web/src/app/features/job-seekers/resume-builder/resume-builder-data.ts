@@ -30,7 +30,7 @@ export interface ResumeEducation {
 
 export interface ResumeSkill {
   name: string;
-  level: SkillLevel;
+  level: SkillLevel | '';
 }
 
 export interface ResumeAchievement {

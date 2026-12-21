@@ -1,6 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { OUTSIDE_US, US_STATES } from '@bluerise/shared-types';
+import {
+  OUTSIDE_US,
+  US_STATES,
+  RESUME_ALLOWED_EXTENSIONS,
+  RESUME_MAX_BYTES,
+} from '@bluerise/shared-types';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,8 +15,11 @@ import {
   signal,
 } from '@angular/core';
 
+import { ResumeTextExtractor } from '../apply/resume-text-extractor.service';
+import { ResumeImport, parseBuilderResume } from './resume-import';
 import { Reveal } from '../../../shared/reveal';
 import { toApiError } from '../../../core/api/api-error';
+import { ResumeParserService } from '../../../core/api/resume-parser.service';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
@@ -132,11 +140,16 @@ export class ResumeBuilderPage {
   /** Nothing typed or uploaded yet: the preview shows the faded sample instead. */
   protected readonly showingExample = computed(
     () =>
-      !this.photo() && !this.videoUrl() && JSON.stringify(this.resume()) === BLANK_JSON,
+      !this.demo() &&
+      !this.uploadName() &&
+      !this.photo() &&
+      !this.videoUrl() &&
+      JSON.stringify(this.resume()) === BLANK_JSON,
   );
   protected readonly openSections = signal<ReadonlySet<SectionId>>(
     new Set(['personal', 'digital']),
   );
+
   protected readonly previewOnly = signal(false);
 
   /** The photo shown on the resume (after zoom and move). */
@@ -234,10 +247,126 @@ export class ResumeBuilderPage {
   });
 
   private nextId = 100;
+  private readonly parser = inject(ResumeParserService);
+  private readonly extractor = inject(ResumeTextExtractor);
+  private readonly demo = signal<Resume | null>(null);
+  // Exclude unedited example values when importing a resume.
+  private readonly candidate = computed(() => {
+    const r = this.resume(),
+      demo = this.demo();
+    if (!demo) return r;
+    const candidate = blankResume();
+    for (const field of Object.keys(r) as (keyof Resume)[]) {
+      const value = r[field];
+      if (Array.isArray(value)) {
+        const samples = demo[field] as unknown[];
+        const rows = value
+          .filter((row) => !samples.includes(row))
+          .map((row) => {
+            if (typeof row !== 'object' || !('id' in row)) return row;
+            // Keep only fields the user changed on a demonstration job, school or reference.
+            const original = samples.find(
+              (item) =>
+                typeof item === 'object' &&
+                item !== null &&
+                'id' in item &&
+                item.id === row.id,
+            );
+            if (!original) return row;
+            return Object.fromEntries(
+              Object.entries(row).map(([name, entry]) => [
+                name,
+                name !== 'id' && entry === Reflect.get(original as object, name)
+                  ? ''
+                  : entry,
+              ]),
+            );
+          });
+        if (rows.length) Object.assign(candidate, { [field]: rows });
+      } else if (
+        value !== demo[field] ||
+        typeof value === 'boolean' ||
+        this.importer.edited.has(field as ResumeTextField)
+      ) {
+        Object.assign(candidate, { [field]: value });
+      }
+    }
+    return candidate;
+  });
+  private importer = new ResumeImport();
+  private reading?: AbortController;
+  protected readonly uploadName = signal('');
+  protected readonly uploadStatus = signal('');
+  protected readonly restoring = signal(true);
+
+  private resetImport() {
+    this.demo.set(null);
+    this.importer = new ResumeImport();
+    void this.readUpload(null);
+  }
+
+  protected async readUpload(file: File | null) {
+    this.reading?.abort();
+    this.uploadName.set(file?.name ?? '');
+    this.uploadStatus.set('');
+    if (!file) return;
+    const name = file.name.toLowerCase();
+    if (
+      !file.size ||
+      file.size > RESUME_MAX_BYTES ||
+      !RESUME_ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext))
+    ) {
+      this.uploadStatus.set('Choose a non-empty PDF, DOCX or DOC file up to 4 MB.');
+      return;
+    }
+    const controller = (this.reading = new AbortController());
+    this.uploadStatus.set('Reading and analyzing your resume…');
+    const failure =
+      "We couldn't read this resume, but you can continue building your resume manually.";
+    try {
+      const text = await this.extractor.extract(file, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!text) {
+        this.uploadStatus.set(failure);
+        return;
+      }
+      const parsed = await this.parser.parse(text, controller.signal);
+      if (controller.signal.aborted) return;
+      let source: ReturnType<typeof parseBuilderResume>;
+      try {
+        source = parseBuilderResume(text, parsed ?? {});
+      } catch {
+        source = parseBuilderResume(text);
+      }
+      const current = this.resume();
+      const next = this.importer.merge(this.candidate(), source, () => this.nextId++);
+      const changed = JSON.stringify(next) !== JSON.stringify(current);
+      if (changed || this.demo()) {
+        this.demo.set(null);
+        this.resume.set(next);
+        if (
+          next.category !== current.category ||
+          next.positionType !== current.positionType
+        )
+          this.syncChoices(next);
+      }
+      this.uploadStatus.set(
+        changed
+          ? 'We filled in what we could from your resume. Please review each section.'
+          : "We couldn't automatically fill every section, but you can continue building your resume manually.",
+      );
+    } catch {
+      if (!controller.signal.aborted) this.uploadStatus.set(failure);
+    }
+  }
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.releaseVideo());
-    void this.restore();
+    inject(DestroyRef).onDestroy(() => {
+      this.reading?.abort();
+      this.reading?.abort();
+      this.releaseVideo();
+    });
+    void this.restore().finally(() => this.restoring.set(false));
   }
 
   /** On opening: the saved copy (when logged in), then any resume kept while logging in. */
@@ -335,14 +464,7 @@ export class ResumeBuilderPage {
 
   private applyResume(data: unknown): void {
     const r = resumeFromSaved(data);
-    const listed = JOB_CATEGORY_GROUPS.some((g) => g.options.includes(r.category));
-    const custom = !!r.category && !listed;
-    this.customCategory.set(custom);
-    this.customPosition.set(
-      !custom &&
-        !!r.positionType &&
-        !(POSITION_TYPES[r.category] ?? []).includes(r.positionType),
-    );
+    this.syncChoices(r);
     this.nextId = Math.max(
       this.nextId,
       r.jobs.length +
@@ -352,6 +474,16 @@ export class ResumeBuilderPage {
         1,
     );
     this.resume.set(r);
+  }
+  private syncChoices(r: Resume) {
+    const listed = JOB_CATEGORY_GROUPS.some((g) => g.options.includes(r.category));
+    const custom = !!r.category && !listed;
+    this.customCategory.set(custom);
+    this.customPosition.set(
+      !custom &&
+        !!r.positionType &&
+        !(POSITION_TYPES[r.category] ?? []).includes(r.positionType),
+    );
   }
 
   private markSaved(updatedAt: string): void {
@@ -372,12 +504,16 @@ export class ResumeBuilderPage {
   // ---- Top bar --------------------------------------------------------------------------
 
   protected fillSample(): void {
-    this.resume.set(sampleResume());
+    this.resetImport();
+    const sample = sampleResume();
+    this.demo.set(sample);
+    this.resume.set(sample);
     this.resetCustomChoices();
     this.previewOnly.set(false);
   }
 
   protected clearAll(): void {
+    this.resetImport();
     this.resume.set(blankResume());
     this.resetCustomChoices();
     this.removePhoto();
@@ -413,6 +549,7 @@ export class ResumeBuilderPage {
   // ---- Plain fields ---------------------------------------------------------------------
 
   protected setText(field: ResumeTextField, event: Event): void {
+    this.importer.edited.add(field);
     const value = (event.target as HTMLInputElement).value;
     this.resume.update((r) => ({ ...r, [field]: value }));
   }
@@ -420,6 +557,8 @@ export class ResumeBuilderPage {
   /** A new category clears the position unless that position is also in the new list. */
   protected setCategory(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
+    this.importer.edited.add('category');
+    this.importer.edited.add('positionType');
     const keepPosition = !this.customPosition();
     this.customCategory.set(value === OTHER);
     this.customPosition.set(false);
@@ -437,6 +576,7 @@ export class ResumeBuilderPage {
 
   protected setPosition(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
+    this.importer.edited.add('positionType');
     this.customPosition.set(value === OTHER);
     this.resume.update((r) => ({ ...r, positionType: value === OTHER ? '' : value }));
   }
@@ -449,6 +589,7 @@ export class ResumeBuilderPage {
   /** Digits only (years, salary). The box is corrected too, so letters never show. */
   /** Keeps the phone as 201-555-0148 while typing, without moving the cursor. */
   protected setPhone(event: Event): void {
+    this.importer.edited.add('phone');
     const input = event.target as HTMLInputElement;
     const next = formatPhoneInput(input.value, input.selectionStart);
     if (next.value !== input.value) {
@@ -459,8 +600,12 @@ export class ResumeBuilderPage {
   }
 
   protected setDigits(field: 'years' | 'salaryMin' | 'salaryMax', event: Event): void {
+    this.importer.edited.add(field);
     const input = event.target as HTMLInputElement;
-    const value = input.value.replace(/\D/g, '').slice(0, 7);
+    const value =
+      field === 'years'
+        ? (input.value.replace(/[^\d.]/g, '').match(/^\d{1,2}(?:\.\d?)?/)?.[0] ?? '')
+        : input.value.replace(/\D/g, '').slice(0, 7);
     input.value = value;
     this.resume.update((r) => ({ ...r, [field]: value }));
   }
@@ -471,11 +616,13 @@ export class ResumeBuilderPage {
   }
 
   protected setSalaryUnit(unit: Resume['salaryUnit']): void {
+    this.importer.edited.add('salaryUnit');
     this.resume.update((r) => ({ ...r, salaryUnit: unit }));
   }
 
   /** Work modes stay in a fixed order (Part Time, Full Time, ...) however they are picked. */
   protected toggleMode(mode: string): void {
+    this.importer.modesEdited = true;
     this.resume.update((r) => {
       const on = r.modes.includes(mode);
       const modes = WORK_MODES.filter((m) => (m === mode ? !on : r.modes.includes(m)));
@@ -500,6 +647,7 @@ export class ResumeBuilderPage {
     field: ListItems[K],
     event: Event,
   ): void {
+    this.importer.editedRows.add(key + this.resume()[key][index].id);
     const value = (event.target as HTMLInputElement).value;
     this.resume.update((r) => ({
       ...r,
@@ -534,6 +682,7 @@ export class ResumeBuilderPage {
   }
 
   protected removeSkill(index: number): void {
+    this.importer.removeSkill(this.resume().skills[index].name);
     this.resume.update((r) => ({ ...r, skills: r.skills.filter((_, i) => i !== index) }));
   }
 
