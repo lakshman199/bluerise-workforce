@@ -5,10 +5,10 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
  * The job seeker's country ("US", "IN", or null), copied out of the resume data so the
  * admin globe can count resumes per country quickly. Also refreshes the state column,
  * which now only holds US states: resumes saved as "Outside the US" get no state.
- * Rerunnable (IF NOT EXISTS), like 1788701000000-AddResumeState.
+ * Rerunnable (IF NOT EXISTS), like 1788701100000-AddResumeState.
  */
-export class AddResumeCountry1788701100000 implements MigrationInterface {
-  name = 'AddResumeCountry1788701100000';
+export class AddResumeCountry1788701200000 implements MigrationInterface {
+  name = 'AddResumeCountry1788701200000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(

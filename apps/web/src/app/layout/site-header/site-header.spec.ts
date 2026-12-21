@@ -28,6 +28,7 @@ const authStub = {
   profile: profileState.asReadonly(),
   isSignedIn: computed(() => profileState() !== null),
   isAdmin: adminState.asReadonly(),
+  isEmployer: computed(() => profileState()?.accountType === 'employer'),
 };
 
 async function renderAt(path: string) {
@@ -254,5 +255,27 @@ describe('SiteHeader profile button', () => {
     expect(link?.textContent?.trim()).toBe('Admin');
     expect(link?.getAttribute('aria-label')).toBe('Admin: saved resumes');
     adminState.set(false);
+  });
+
+  it('shows the Company link only to employer accounts', async () => {
+    const companyLink = (fixture: { nativeElement: unknown }) =>
+      (fixture.nativeElement as HTMLElement).querySelector('a[href="/employer"]');
+    const profile: AccountProfile = {
+      email: 'jane@acme.com',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      accountType: 'job_seeker',
+      companyName: '',
+      phoneCountry: 'US',
+      phone: '',
+    };
+
+    profileState.set(profile);
+    expect(companyLink(await renderAt('/'))).toBeNull();
+
+    TestBed.resetTestingModule();
+    profileState.set({ ...profile, accountType: 'employer', companyName: 'Acme' });
+    expect(companyLink(await renderAt('/'))?.textContent?.trim()).toBe('Company');
+    profileState.set(null);
   });
 });

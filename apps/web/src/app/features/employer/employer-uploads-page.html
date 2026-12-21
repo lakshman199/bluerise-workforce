@@ -1,0 +1,192 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <header class="admin__header">
+      <p class="admin__eyebrow">Your company</p>
+      <h1>Your people’s resumes</h1>
+      <p class="admin__lead">
+        Upload your workers’ resumes, one file or a whole folder at a time. We read each PDF or Word
+        file and fill in the details. Only you and BlueRise can see them.
+      </p>
+    </header>
+
+    <div
+      class="uploads__drop"
+      [class.uploads__drop--active]="dragging()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="dragging.set(false)"
+      (drop)="onDrop($event)"
+    >
+      <p class="uploads__drop-text">Drag resumes here, or</p>
+      <div class="admin__actions">
+        <button type="button" class="br-button br-button--primary" (click)="folderInput.click()">
+          Choose a folder
+        </button>
+        <button type="button" class="br-button br-button--secondary" (click)="filesInput.click()">
+          Choose files
+        </button>
+      </div>
+      <p class="admin__muted">PDF and Word (.docx) files. Other files in a folder are skipped.</p>
+      <input
+        #folderInput
+        class="br-sr-only"
+        type="file"
+        webkitdirectory
+        multiple
+        tabindex="-1"
+        aria-hidden="true"
+        (change)="onPicked($event)"
+      />
+      <input
+        #filesInput
+        class="br-sr-only"
+        type="file"
+        multiple
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        tabindex="-1"
+        aria-hidden="true"
+        (change)="onPicked($event)"
+      />
+    </div>
+
+    @if (queue().length || skipped()) {
+      <section class="uploads__queue" aria-labelledby="queue-title">
+        <h2 id="queue-title" class="uploads__title">This upload</h2>
+        <p role="status" aria-live="polite">
+          @if (working()) {
+            Reading {{ progress().done + 1 }} of {{ progress().total }}… Keep this page open.
+          } @else if (progress().total) {
+            Done: {{ progress().done - progress().failed }} of {{ progress().total }} saved{{
+              progress().failed ? ', ' + progress().failed + ' not saved' : ''
+            }}.
+          }
+          @if (skipped()) {
+            {{ skipped() }} {{ skipped() === 1 ? 'file was' : 'files were' }} skipped (not PDF or
+            Word).
+          }
+        </p>
+        <ul class="uploads__files">
+          @for (item of queue(); track item.key) {
+            <li class="uploads__file" [attr.data-status]="item.status">
+              <span class="uploads__file-name">{{ item.name }}</span>
+              <span class="uploads__file-status">
+                @switch (item.status) {
+                  @case ('waiting') {
+                    Waiting
+                  }
+                  @case ('reading') {
+                    Reading…
+                  }
+                  @default {
+                    {{ item.message }}
+                  }
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <h2 class="uploads__title">Saved resumes</h2>
+    <form class="admin__search" role="search" (submit)="onSearch($event)">
+      <div class="br-field admin__search-text">
+        <label class="br-label" for="uploads-q">Search</label>
+        <input
+          id="uploads-q"
+          name="q"
+          class="br-input"
+          type="search"
+          maxlength="100"
+          placeholder="Name, email, job title, city or file name"
+        />
+      </div>
+      <button type="submit" class="br-button br-button--primary" [disabled]="loading()">
+        Search
+      </button>
+    </form>
+
+    <p class="admin__count" role="status">
+      @if (loading() && !items().length) {
+        Loading resumes…
+      } @else if (!error()) {
+        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes' }}{{ searched() ? ' match' : '' }}
+      }
+    </p>
+
+    @if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (items().length) {
+      <div class="br-table-wrap">
+        <table class="br-table">
+          <caption class="br-sr-only">Saved resumes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Contact</th>
+              <th scope="col">City</th>
+              <th scope="col">Uploaded</th>
+              <th scope="col"><span class="br-sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td>
+                  <a class="admin__name" [routerLink]="['/employer/uploads', item.id]">
+                    {{ item.name || 'No name found' }}
+                  </a>
+                  @if (item.title) {
+                    <span class="admin__muted">{{ item.title }}</span>
+                  }
+                  <span class="admin__muted">{{ item.fileName }}</span>
+                </td>
+                <td>
+                  @if (item.email) {
+                    <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                  }
+                  @if (item.phone) {
+                    <span class="admin__muted">{{ item.phone }}</span>
+                  }
+                  @if (!item.email && !item.phone) {
+                    —
+                  }
+                </td>
+                <td>{{ item.city || '—' }}</td>
+                <td class="admin__nowrap">{{ formatDate(item.uploadedAt) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="br-button br-button--ghost br-button--sm"
+                    (click)="remove(item)"
+                  >
+                    Delete
+                    <span class="br-sr-only">the resume of {{ item.name || item.fileName }}</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (items().length < total()) {
+        <div class="admin__more">
+          <button
+            type="button"
+            class="br-button br-button--secondary"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            {{ loading() ? 'Loading…' : 'Load more' }}
+          </button>
+        </div>
+      }
+    } @else if (!loading() && !error()) {
+      <p class="admin__empty">
+        {{ searched() ? 'No resumes match this search.' : 'No resumes uploaded yet.' }}
+      </p>
+    }
+  </div>
+</section>

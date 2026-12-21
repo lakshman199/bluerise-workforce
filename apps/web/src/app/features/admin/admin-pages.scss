@@ -223,3 +223,21 @@
   top: -6rem;
   height: 0;
 }
+
+.admin__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--br-space-4);
+  margin: 0 0 var(--br-space-4);
+
+  [aria-current='page'] {
+    font-weight: var(--br-weight-semibold);
+    text-decoration: none;
+  }
+}
+
+@media print {
+  .admin__nav {
+    display: none;
+  }
+}

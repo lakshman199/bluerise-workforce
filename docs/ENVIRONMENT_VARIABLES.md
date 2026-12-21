@@ -57,4 +57,7 @@ candidates can enter their address manually.
 
 ## Resume Builder parsing
 
-Set `GEMINI_API_KEY` in the API environment only for Gemini parsing. Keep this secret out of the browser and Git. Resume Builder can fall back to local extraction when the parser is unavailable.
+Set `GEMINI_API_KEY` in the API environment only for Gemini parsing. Keep this secret
+out of the browser and Git. Resume Builder can fall back to local extraction when the
+parser is unavailable. Employer resume uploads (`/employer`) need it: without it they
+are refused with a 503.
