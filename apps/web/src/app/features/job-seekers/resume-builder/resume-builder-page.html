@@ -74,6 +74,27 @@
   <div class="builder__cols" [class.builder__cols--preview]="previewOnly()">
     @if (!previewOnly()) {
       <div class="builder__col builder__form" aria-label="Resume form" role="region">
+        <div class="br-field">
+          <label class="br-label" for="rb-upload">Upload resume for autofill (optional)</label>
+          <p class="br-hint" id="rb-upload-hint">
+            PDF or DOCX. Extracted text is sent to Google Gemini for analysis. Review your details
+            before saving.
+          </p>
+          <input
+            #picker
+            id="rb-upload"
+            type="file"
+            accept=".pdf,.docx"
+            aria-describedby="rb-upload-hint"
+            [disabled]="restoring()"
+            (change)="readUpload(picker.files?.[0] ?? null); picker.value = ''"
+          />
+          @if (uploadName()) {
+            {{ uploadName() }}
+            <button type="button" (click)="readUpload(null)">Remove</button>
+          }
+          <div role="status">{{ uploadStatus() }}</div>
+        </div>
         @for (section of sections; track section.id; let n = $index) {
           <section class="builder__section" [id]="'rb-sec-' + section.id">
             <h2 class="builder__section-heading">
@@ -177,8 +198,8 @@
                         <input
                           id="rb-years"
                           class="br-input"
-                          inputmode="numeric"
-                          maxlength="2"
+                          inputmode="decimal"
+                          maxlength="4"
                           [value]="resume().years"
                           [placeholder]="eg(ex.years)"
                           (input)="setDigits('years', $event)"
@@ -893,6 +914,7 @@
                             [attr.aria-label]="'Level for ' + skill.name"
                             (change)="setSkillLevel(i, $event)"
                           >
+                            <option value="" [selected]="!skill.level">Select level</option>
                             @for (level of skillLevels; track level) {
                               <option [value]="level" [selected]="skill.level === level">
                                 {{ level }}

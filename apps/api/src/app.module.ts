@@ -11,6 +11,7 @@ import { ContactModule } from './contact/contact.module';
 import { HealthModule } from './health/health.module';
 import { JobSeekerModule } from './job-seeker/job-seeker.module';
 import { LoggerModule } from './logger/logger.module';
+import { ResumeParserModule } from './resume-parser/resume-parser.module';
 import { ResumePitchModule } from './resume-pitch/resume-pitch.module';
 import { ResumesModule } from './resumes/resumes.module';
 import { SupportModule } from './support/support.module';
@@ -35,6 +36,7 @@ import { SupportModule } from './support/support.module';
     HealthModule,
     ContactModule,
     JobSeekerModule,
+    ResumeParserModule,
     ResumePitchModule,
     ResumesModule,
     SupportModule,

@@ -47,7 +47,7 @@ export function resumeFromSaved(saved: unknown): Resume {
   r.skills = items(data['skills']).flatMap((s): ResumeSkill[] => {
     const name = text(s['name']);
     if (!name) return [];
-    const level = SKILL_LEVELS.find((l) => l === s['level']) ?? 'Intermediate';
+    const level = SKILL_LEVELS.find((l) => l === s['level']) ?? '';
     return [{ name, level }];
   });
   if (Array.isArray(data['jobs'])) {
