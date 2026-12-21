@@ -16,8 +16,6 @@ import {
   SEEKERS_EMPLOYMENT_TITLE,
   SEEKERS_EYEBROW,
   SEEKERS_HEADLINE,
-  SEEKERS_INCLUSION_BODY,
-  SEEKERS_INCLUSION_TITLE,
   SEEKERS_INTRO,
   SEEKERS_PRIMARY_CTA,
   SEEKERS_PRIMARY_HREF,
@@ -27,8 +25,6 @@ import {
   SEEKERS_SECONDARY_HREF,
   SEEKERS_SUPPORT_BODY,
   SEEKERS_SUPPORT_TITLE,
-  SEEKERS_TRAINING_BODY,
-  SEEKERS_TRAINING_TITLE,
 } from './job-seekers-content';
 
 @Component({
@@ -46,10 +42,6 @@ export class JobSeekersPage {
   protected readonly employmentBody = SEEKERS_EMPLOYMENT_BODY;
   protected readonly careerTitle = SEEKERS_CAREER_TITLE;
   protected readonly careerBody = SEEKERS_CAREER_BODY;
-  protected readonly trainingTitle = SEEKERS_TRAINING_TITLE;
-  protected readonly trainingBody = SEEKERS_TRAINING_BODY;
-  protected readonly inclusionTitle = SEEKERS_INCLUSION_TITLE;
-  protected readonly inclusionBody = SEEKERS_INCLUSION_BODY;
   protected readonly supportTitle = SEEKERS_SUPPORT_TITLE;
   protected readonly supportBody = SEEKERS_SUPPORT_BODY;
   protected readonly areasTitle = SEEKERS_AREAS_TITLE;

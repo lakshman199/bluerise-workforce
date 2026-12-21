@@ -1,6 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   type CreateJobSeekerRequest,
+  JOB_SEEKER_PREFIXES,
+  type JobSeekerPrefix,
+  validPostalCode,
   JOB_SEEKER_CERTIFICATIONS,
   JOB_SEEKER_DAYS,
   JOB_SEEKER_JOB_TYPES,
@@ -25,6 +28,8 @@ import {
   IsArray,
   IsBoolean,
   IsEmail,
+  IsPhoneNumber,
+  ValidateBy,
   IsIn,
   IsNotEmpty,
   IsNumber,
@@ -37,8 +42,6 @@ import {
   ValidateIf,
 } from 'class-validator';
 
-const PHONE_PATTERN = /^[+\d().\-\s]{7,32}$/;
-const ZIP_PATTERN = /^\d{5}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const values = <T extends { value: unknown }>(list: readonly T[]) =>
@@ -61,6 +64,63 @@ function emptyToUndefined(value: unknown): unknown {
 }
 
 export class CreateJobSeekerDto implements CreateJobSeekerRequest {
+  @ApiPropertyOptional({ maxLength: 5 })
+  @Transform(({ value }) => trimOptionalString(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(5)
+  @IsIn(JOB_SEEKER_PREFIXES)
+  titlePrefix?: JobSeekerPrefix;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @Transform(({ value }) => trimOptionalString(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  middleName?: string;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @Transform(({ value }) => trimOptionalString(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  preferredName?: string;
+
+  @ApiProperty({ maxLength: 160 })
+  @Transform(({ value }) => trimString(value))
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(160)
+  addressLine1: string;
+
+  @ApiPropertyOptional({ maxLength: 160 })
+  @Transform(({ value }) => trimOptionalString(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  addressLine2?: string;
+
+  @ApiProperty({ maxLength: 100 })
+  @Transform(({ value }) => trimString(value))
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(100)
+  city: string;
+
+  @ApiProperty({ maxLength: 100 })
+  @Transform(({ value }) => trimString(value))
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(100)
+  stateProvince: string;
+
+  @ApiProperty({ maxLength: 100 })
+  @Transform(({ value }) => trimString(value))
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(100)
+  country: string;
+
   @ApiProperty({ example: 'Maria', maxLength: 80 })
   @Transform(({ value }) => trimString(value))
   @IsString()
@@ -75,25 +135,32 @@ export class CreateJobSeekerDto implements CreateJobSeekerRequest {
   @MaxLength(80)
   lastName: string;
 
-  @ApiProperty({ example: '+1 201 555 0147', maxLength: 32 })
+  @ApiProperty({ example: '+12015550147' })
   @Transform(({ value }) => trimString(value))
   @IsString()
-  @MaxLength(32)
-  @Matches(PHONE_PATTERN, { message: 'phone must use digits, spaces, or + ( ) - .' })
+  @Matches(/^\+[1-9]\d{6,14}$/)
+  @IsPhoneNumber()
   phone: string;
 
-  @ApiPropertyOptional({ example: 'maria@example.com', maxLength: 254 })
-  @Transform(({ value }) => trimOptionalString(value))
-  @IsOptional()
+  @ApiProperty({ maxLength: 254 })
+  @Transform(({ value }) => trimString(value))
   @IsEmail()
   @MaxLength(254)
-  email?: string;
+  email: string;
 
-  @ApiProperty({ example: '07306' })
+  @ApiProperty({ maxLength: 20 })
   @Transform(({ value }) => trimString(value))
   @IsString()
-  @Matches(ZIP_PATTERN, { message: 'zip must be a 5-digit ZIP code' })
-  zip: string;
+  @MaxLength(20)
+  @ValidateBy({
+    name: 'postalCode',
+    validator: {
+      validate: (value: unknown, args) =>
+        validPostalCode(value, (args?.object as CreateJobSeekerDto).country),
+      defaultMessage: () => 'postalCode must be valid for the selected country',
+    },
+  })
+  postalCode: string;
 
   @ApiProperty({ enum: values(JOB_SEEKER_WORK_STATUSES) })
   @IsIn(values(JOB_SEEKER_WORK_STATUSES))

@@ -1,8 +1,8 @@
 import { type ParsedResume, US_STATES, OUTSIDE_US } from '@bluerise/shared-types';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
-import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/default-phone-country';
+import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/phone-countries';
 import { formatPhone } from '../../../core/phone/phone-format';
-import { parseResumeContacts } from '../apply/resume-prefill';
+import { parseResumeContacts } from './resume-prefill';
 import {
   type ResumeSkill,
   SKILL_LEVELS,

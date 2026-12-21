@@ -73,28 +73,7 @@
 
   <div class="builder__cols" [class.builder__cols--preview]="previewOnly()">
     @if (!previewOnly()) {
-      <div class="builder__col builder__form" aria-label="Resume form" role="region">
-        <div class="br-field">
-          <label class="br-label" for="rb-upload">Upload resume for autofill (optional)</label>
-          <p class="br-hint" id="rb-upload-hint">
-            PDF or DOCX. Extracted text is sent to Google Gemini for analysis. Review your details
-            before saving.
-          </p>
-          <input
-            #picker
-            id="rb-upload"
-            type="file"
-            accept=".pdf,.docx"
-            aria-describedby="rb-upload-hint"
-            [disabled]="restoring()"
-            (change)="readUpload(picker.files?.[0] ?? null); picker.value = ''"
-          />
-          @if (uploadName()) {
-            {{ uploadName() }}
-            <button type="button" (click)="readUpload(null)">Remove</button>
-          }
-          <div role="status">{{ uploadStatus() }}</div>
-        </div>
+      <div #editor class="builder__col builder__form" aria-label="Resume form" role="region">
         @for (section of sections; track section.id; let n = $index) {
           <section class="builder__section" [id]="'rb-sec-' + section.id">
             <h2 class="builder__section-heading">
@@ -122,7 +101,7 @@
                       @if (done()[section.id]) {
                         <span aria-hidden="true">✓</span>
                       }
-                      {{ weights[section.id] }}%
+                      {{ sectionPercent }}%
                       <span class="br-sr-only">
                         {{
                           done()[section.id]
@@ -132,7 +111,9 @@
                       </span>
                     </span>
                   </span>
-                  <span class="builder__section-sub">{{ section.sub }}</span>
+                  @if (section.sub) {
+                    <span class="builder__section-sub">{{ section.sub }}</span>
+                  }
                 </span>
                 <svg
                   class="builder__chevron"
@@ -150,6 +131,15 @@
             @if (isOpen(section.id)) {
               <div class="builder__panel" [id]="'rb-panel-' + section.id">
                 @switch (section.id) {
+                  @case ('upload') {
+                    <br-resume-upload
+                      [name]="uploadName()"
+                      [status]="uploadStatus()"
+                      [disabled]="restoring()"
+                      (selected)="readUpload($event)"
+                      (skip)="skipUpload(editor)"
+                    />
+                  }
                   @case ('personal') {
                     <div class="builder__grid">
                       <div class="br-field">
@@ -1138,7 +1128,7 @@
       </div>
     }
 
-    <div class="builder__col builder__preview" role="region" aria-label="Live preview">
+    <div #previewPane class="builder__col builder__preview" role="region" aria-label="Live preview">
       <div class="builder__preview-bar">
         <p class="builder__preview-label">Live preview</p>
         <div class="builder__progress">
