@@ -1,0 +1,99 @@
+<figure class="globe" [class.globe--compact]="compact()">
+  <svg
+    class="globe__svg"
+    [attr.viewBox]="'0 0 ' + size + ' ' + size"
+    tabindex="0"
+    role="group"
+    aria-roledescription="globe"
+    [attr.aria-label]="
+      compact()
+        ? 'World globe. Drag it or use the arrow keys to turn it; click a country to switch.'
+        : 'World globe of saved resumes. Drag it or use the arrow keys to turn it, then click a country, or pick one from the list below.'
+    "
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+    (keydown)="onKey($event)"
+  >
+    <path class="globe__sea" [attr.d]="sphere()" />
+    <path class="globe__grid" [attr.d]="graticule()" aria-hidden="true" />
+    @for (c of countries(); track c.i) {
+      <path
+        class="globe__country"
+        [attr.d]="c.d"
+        [attr.data-shade]="c.shade"
+        [attr.data-country]="c.code || null"
+        [class.globe__country--on]="c.code && selected() === c.code"
+        [class.globe__country--pickable]="c.count > 0"
+        (click)="choose(c.code, c.count)"
+      >
+        @if (c.name) {
+          <title>{{ label(c.name, c.count) }}</title>
+        }
+      </path>
+    }
+    @if (!compact()) {
+      <g class="globe__badges" aria-hidden="true">
+        @for (b of badges(); track b.code) {
+          <circle class="globe__badge" [attr.cx]="b.x" [attr.cy]="b.y" r="13" />
+          <text class="globe__badge-text" [attr.x]="b.x" [attr.y]="b.y + 4.5">{{ b.count }}</text>
+        }
+      </g>
+    }
+    <path class="globe__rim" [attr.d]="sphere()" aria-hidden="true" />
+  </svg>
+
+  @if (!compact()) {
+    <figcaption class="map__legend">
+      <span class="map__legend-title">Resumes per country</span>
+      <span class="map__legend-item">
+        <span class="map__swatch" data-shade="0" aria-hidden="true"></span>
+        None
+      </span>
+      @for (l of legend(); track l.level) {
+        @if (l.to >= l.from) {
+          <span class="map__legend-item">
+            <span class="map__swatch" [attr.data-shade]="l.level" aria-hidden="true"></span>
+            {{ l.from === l.to ? l.from : l.from + '–' + l.to }}
+          </span>
+        }
+      }
+    </figcaption>
+
+    <div class="map__list">
+      <p class="map__list-title" id="globe-list-title">Pick a country</p>
+      <ul class="map__chips" aria-labelledby="globe-list-title">
+        @for (c of ranked(); track c.code) {
+          <li>
+            <button
+              type="button"
+              class="map__chip"
+              [attr.aria-pressed]="selected() === c.code"
+              (click)="pick.emit(c.code)"
+            >
+              {{ c.name }}
+              <span class="map__chip-count">{{ c.count }}</span>
+            </button>
+          </li>
+        }
+        @if (noCountry()) {
+          <li>
+            <button
+              type="button"
+              class="map__chip"
+              [attr.aria-pressed]="selected() === noCountryCode"
+              (click)="pick.emit(noCountryCode)"
+            >
+              No country given
+              <span class="map__chip-count">{{ noCountry() }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (!ranked().length && !noCountry()) {
+        <p class="map__empty">No saved resumes yet.</p>
+      }
+    </div>
+  }
+</figure>

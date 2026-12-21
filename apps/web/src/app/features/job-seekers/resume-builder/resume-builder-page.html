@@ -264,6 +264,25 @@
                         </div>
                       </div>
                       <div class="br-field">
+                        <label class="br-label" for="rb-country">
+                          Country
+                          <ng-container *ngTemplateOutlet="required" />
+                        </label>
+                        <select
+                          id="rb-country"
+                          class="br-select"
+                          autocomplete="country"
+                          (change)="setCountry($event)"
+                        >
+                          <option value="" [selected]="!resume().country">Select a country…</option>
+                          @for (c of countries; track c.code) {
+                            <option [value]="c.code" [selected]="resume().country === c.code">
+                              {{ c.name }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <div class="br-field">
                         <label class="br-label" for="rb-city">
                           City
                           <ng-container *ngTemplateOutlet="required" />
@@ -278,28 +297,27 @@
                           (input)="setText('city', $event)"
                         />
                       </div>
-                      <div class="br-field">
-                        <label class="br-label" for="rb-state">
-                          State
-                          <ng-container *ngTemplateOutlet="required" />
-                        </label>
-                        <select
-                          id="rb-state"
-                          class="br-select"
-                          autocomplete="address-level1"
-                          (change)="setText('state', $event)"
-                        >
-                          <option value="" [selected]="!resume().state">Select a state…</option>
-                          @for (s of states; track s.code) {
-                            <option [value]="s.code" [selected]="resume().state === s.code">
-                              {{ s.name }}
-                            </option>
-                          }
-                          <option [value]="outsideUs" [selected]="resume().state === outsideUs">
-                            Outside the US
-                          </option>
-                        </select>
-                      </div>
+                      @if (resume().country === us) {
+                        <div class="br-field">
+                          <label class="br-label" for="rb-state">
+                            State
+                            <ng-container *ngTemplateOutlet="required" />
+                          </label>
+                          <select
+                            id="rb-state"
+                            class="br-select"
+                            autocomplete="address-level1"
+                            (change)="setText('state', $event)"
+                          >
+                            <option value="" [selected]="!resume().state">Select a state…</option>
+                            @for (s of states; track s.code) {
+                              <option [value]="s.code" [selected]="resume().state === s.code">
+                                {{ s.name }}
+                              </option>
+                            }
+                          </select>
+                        </div>
+                      }
                       <div class="br-field">
                         <label class="br-label" for="rb-linkedin">LinkedIn</label>
                         <input

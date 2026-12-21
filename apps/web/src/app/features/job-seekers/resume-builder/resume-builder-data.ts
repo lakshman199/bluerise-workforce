@@ -4,7 +4,7 @@
  * here is sent to the API. See docs/design/job-seeker/job-seeker-resume-builder-spec.md.
  */
 
-import { OUTSIDE_US, usStateName } from '@bluerise/shared-types';
+import { US_COUNTRY, countryName, usStateName } from '@bluerise/shared-types';
 
 import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/phone-countries';
 
@@ -57,8 +57,10 @@ export interface Resume {
   /** Two-letter country code for the phone's calling code, e.g. "US" for +1. */
   phoneCountry: string;
   phone: string;
+  /** ISO country code such as "US" or "IN", or '' when not picked yet. */
+  country: string;
   city: string;
-  /** A US state code such as "NJ", OUTSIDE_US, or '' when not picked yet. */
+  /** A US state code such as "NJ"; '' outside the US or when not picked yet. */
   state: string;
   linkedin: string;
   github: string;
@@ -445,6 +447,7 @@ export function blankResume(): Resume {
     email: '',
     phoneCountry: DEFAULT_PHONE_COUNTRY,
     phone: '',
+    country: '',
     city: '',
     state: '',
     linkedin: '',
@@ -482,6 +485,7 @@ export function sampleResume(): Resume {
     years: '7',
     email: 'daniel.rivera@email.com',
     phone: '201-555-0148',
+    country: 'US',
     city: 'Jersey City',
     state: 'NJ',
     linkedin: 'linkedin.com/in/danielrivera',
@@ -543,11 +547,16 @@ export function sampleResume(): Resume {
   };
 }
 
-/** "Jersey City, NJ" for the resume; outside the US, just the city the person typed. */
-export function locationText(r: Pick<Resume, 'city' | 'state'>): string {
+/** "Jersey City, NJ" for the resume in the US; "Pune, India" elsewhere. */
+export function locationText(r: Pick<Resume, 'city' | 'state' | 'country'>): string {
   const city = r.city.trim();
-  const state = r.state === OUTSIDE_US || !usStateName(r.state) ? '' : r.state;
-  return [city, state].filter(Boolean).join(', ');
+  const place =
+    r.country && r.country !== US_COUNTRY
+      ? countryName(r.country)
+      : usStateName(r.state)
+        ? r.state
+        : '';
+  return [city, place].filter(Boolean).join(', ');
 }
 
 /** Required fields of Personal Information that are still empty, by label. */
@@ -557,9 +566,10 @@ export function missingRequired(r: Resume): string[] {
     ['Last name', r.last],
     ['Email', r.email],
     ['Phone', r.phone],
+    ['Country', r.country],
     ['City', r.city],
-    ['State', r.state],
   ];
+  if (r.country === US_COUNTRY) required.push(['State', r.state]);
   return required.filter(([, value]) => !value.trim()).map(([label]) => label);
 }
 

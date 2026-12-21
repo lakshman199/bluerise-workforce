@@ -18,13 +18,23 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AdminResumeDetail, AdminResumeList } from '@bluerise/shared-types';
+import type {
+  AdminCityCounts,
+  AdminCountryCounts,
+  AdminResumeDetail,
+  AdminResumeList,
+  AdminStateCounts,
+} from '@bluerise/shared-types';
 import type { Response } from 'express';
 
 import { AdminGuard } from '../auth/admin.guard';
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import type { AuthUser } from '../auth/supabase-auth.service';
-import { ListAdminResumesDto } from './dto/list-admin-resumes.dto';
+import {
+  AdminCityCountsDto,
+  AdminCountsDto,
+  ListAdminResumesDto,
+} from './dto/list-admin-resumes.dto';
 import { AdminResumesService } from './admin-resumes.service';
 
 @ApiTags('Admin')
@@ -41,6 +51,28 @@ export class AdminResumesController {
   @ApiOkResponse({ description: '{ items, total }' })
   list(@Query() query: ListAdminResumesDto): Promise<AdminResumeList> {
     return this.adminResumes.list(query);
+  }
+
+  // The count routes are declared before ':id' so "states" is not read as a resume ID.
+  @Get('countries')
+  @ApiOperation({ summary: 'Number of saved resumes per country (admin only)' })
+  @ApiOkResponse({ description: '{ countries: [{ country, count }], noCountry, total }' })
+  countryCounts(@Query() query: AdminCountsDto): Promise<AdminCountryCounts> {
+    return this.adminResumes.countryCounts(query.category);
+  }
+
+  @Get('states')
+  @ApiOperation({ summary: 'Number of US resumes per state (admin only)' })
+  @ApiOkResponse({ description: '{ states: [{ state, count }], noState, total }' })
+  stateCounts(@Query() query: AdminCountsDto): Promise<AdminStateCounts> {
+    return this.adminResumes.stateCounts(query.category);
+  }
+
+  @Get('cities')
+  @ApiOperation({ summary: "Number of one country's resumes per city (admin only)" })
+  @ApiOkResponse({ description: '{ cities: [{ city, count }], noCity, total }' })
+  cityCounts(@Query() query: AdminCityCountsDto): Promise<AdminCityCounts> {
+    return this.adminResumes.cityCounts(query.country, query.category);
   }
 
   @Get(':id')

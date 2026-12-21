@@ -1,4 +1,10 @@
-import { type ParsedResume, US_STATES, OUTSIDE_US } from '@bluerise/shared-types';
+import {
+  type ParsedResume,
+  US_COUNTRY,
+  US_STATES,
+  countries,
+  isCountryCode,
+} from '@bluerise/shared-types';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import { DEFAULT_PHONE_COUNTRY } from '../../../core/phone/phone-countries';
 import { formatPhone } from '../../../core/phone/phone-format';
@@ -12,6 +18,31 @@ import {
   type Resume,
   type ResumeTextField,
 } from './resume-builder-data';
+
+// Common ways a resume names a country that are not its standard English name.
+const COUNTRY_ALIASES: Record<string, string> = {
+  usa: 'US',
+  us: 'US',
+  'united states of america': 'US',
+  america: 'US',
+  uk: 'GB',
+  'great britain': 'GB',
+  england: 'GB',
+  scotland: 'GB',
+  wales: 'GB',
+  uae: 'AE',
+};
+
+/** "India", "IN" or "U.S.A." becomes a country code; anything unknown becomes ''. */
+export function countryCode(text: string): string {
+  const value = text.trim().replace(/\./g, '').toLowerCase();
+  if (!value) return '';
+  const alias = COUNTRY_ALIASES[value];
+  if (alias) return alias;
+  if (value.length === 2 && isCountryCode(value.toUpperCase()))
+    return value.toUpperCase();
+  return countries().find((c) => c.name.toLowerCase() === value)?.code ?? '';
+}
 
 // Limit only automatic additions. The candidate can add further skills manually.
 const MAX_IMPORTED_SKILLS = 24;
@@ -363,6 +394,8 @@ export function parseBuilderResume(text: string, parsed: Partial<ParsedResume> =
   const state = US_STATES.find((s) =>
     [s.name, s.code].some((x) => x.toLowerCase() === region.toLowerCase()),
   );
+  // A stated country wins; otherwise a US state means the US. Never guessed from the phone.
+  const country = countryCode(fit(parsed.country, 80)) || (state ? US_COUNTRY : '');
   const number = parsed.phone || contact.phone;
   const phone = number ? parsePhoneNumberFromString(number, 'US') : undefined;
   const titles = blocks.header.filter((x) => occupation.test(x) && !/[|@]/.test(x));
@@ -409,7 +442,8 @@ export function parseBuilderResume(text: string, parsed: Partial<ParsedResume> =
     last: fit(parsed.lastName, 80) || fit(contact.lastName, 80),
     email: fit(parsed.email, 254) || fit(contact.email, 254),
     city: fit(parsed.city, 80) || fit(contact.city, 80),
-    state: state?.code ?? (region ? OUTSIDE_US : ''),
+    country,
+    state: country === US_COUNTRY ? (state?.code ?? '') : '',
     title: fit(headline, 80) || (titles.length === 1 ? fit(titles[0], 80) : ''),
     summary:
       fit(parsed.professionalSummary, 1200) || fit(blocks.summary.join('\n'), 1200),
@@ -603,6 +637,8 @@ export class ResumeImport {
       } else if (current[field]) continue;
       Object.assign(result, { [field]: value });
     }
+    // The State box is only for the US (an imported state can meet a chosen country).
+    if (result.country !== US_COUNTRY) result.state = '';
     if (!current.modes.length && !this.modesEdited) result.modes = source.modes;
     if (
       source.salary &&

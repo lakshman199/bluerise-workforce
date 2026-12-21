@@ -53,9 +53,8 @@ describe('resumeFromSaved', () => {
   });
 
   it('keeps a saved city and state, and drops a state that is not on the list', () => {
-    expect(resumeFromSaved({ city: 'Newark', state: 'NJ' }).state).toBe('NJ');
-    expect(resumeFromSaved({ city: 'Lima', state: 'OUTSIDE_US' }).state).toBe(
-      'OUTSIDE_US',
+    expect(resumeFromSaved({ country: 'US', city: 'Newark', state: 'NJ' }).state).toBe(
+      'NJ',
     );
     const r = resumeFromSaved({
       city: 'Newark',
@@ -63,5 +62,20 @@ describe('resumeFromSaved', () => {
       location: 'Newark, NJ',
     });
     expect([r.city, r.state]).toEqual(['Newark', '']);
+  });
+
+  it('keeps the country, and works it out for resumes saved before Country was asked', () => {
+    const r = (data: Record<string, unknown>) => {
+      const x = resumeFromSaved(data);
+      return [x.country, x.city, x.state];
+    };
+    expect(r({ country: 'IN', city: 'Pune' })).toEqual(['IN', 'Pune', '']);
+    // Only the US has states.
+    expect(r({ country: 'IN', city: 'Pune', state: 'NJ' })).toEqual(['IN', 'Pune', '']);
+    expect(r({ city: 'Newark', state: 'NJ' })).toEqual(['US', 'Newark', 'NJ']);
+    expect(r({ location: 'Austin, Texas' })).toEqual(['US', 'Austin', 'TX']);
+    // "Outside the US" (asked before Country was): the person picks the country again.
+    expect(r({ city: 'Lima', state: 'OUTSIDE_US' })).toEqual(['', 'Lima', '']);
+    expect(r({ country: 'Narnia' })).toEqual(['', '', '']);
   });
 });

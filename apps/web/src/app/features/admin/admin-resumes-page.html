@@ -5,11 +5,132 @@
       <a routerLink="/admin/uploads">Uploaded by employers</a>
     </nav>
 
-    <header class="admin__header">
-      <p class="admin__eyebrow">Admin only</p>
-      <h1>Saved resumes</h1>
-      <p class="admin__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+    <header class="admin__header admin__header--row">
+      <div>
+        <p class="admin__eyebrow">Admin only</p>
+        <h1>Saved resumes</h1>
+        <p class="admin__lead">Resumes job seekers saved in the resume builder, newest first.</p>
+      </div>
+      <button
+        type="button"
+        class="br-button br-button--sm admin__map-toggle"
+        [class.br-button--primary]="showMap()"
+        [class.br-button--secondary]="!showMap()"
+        [attr.aria-expanded]="showMap()"
+        aria-controls="admin-map"
+        (click)="toggleMap()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+          <path d="M9 3v15M15 6v15" />
+        </svg>
+        {{ showMap() ? 'Hide map' : 'World map' }}
+      </button>
     </header>
+
+    <!-- Picking a country scrolls here; it sits above the map to clear the sticky header. -->
+    <div class="admin__anchor" id="admin-map-top" aria-hidden="true"></div>
+    <div id="admin-map">
+      @if (showMap()) {
+        <section class="admin__map" aria-labelledby="admin-map-title">
+          <div class="admin__map-head">
+            <div>
+              <h2 class="admin__map-title" id="admin-map-title">
+                {{ country() ? countryLabel() : 'Resumes around the world' }}
+              </h2>
+              @if (countryCounts(); as c) {
+                <p class="admin__map-lead">
+                  @if (!country()) {
+                    {{ c.total }} saved {{ c.total === 1 ? 'resume' : 'resumes'
+                    }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}. Drag the globe to
+                    turn it, then click a country.
+                  } @else {
+                    {{ countryTotal() }} {{ countryTotal() === 1 ? 'resume' : 'resumes'
+                    }}{{ countsCategory() ? ' in ' + countsCategory() : '' }}.
+                    @if (country() === us) {
+                      Click a state to see its resumes below.
+                    } @else if (country() !== noCountry) {
+                      Click a city to see its resumes below.
+                    }
+                  }
+                </p>
+              }
+            </div>
+            @if (country()) {
+              <button
+                type="button"
+                class="br-button br-button--ghost br-button--sm"
+                (click)="backToWorld()"
+              >
+                ← All countries
+              </button>
+            }
+          </div>
+
+          @if (countsError()) {
+            <p class="br-alert br-alert--danger" role="alert">{{ countsError() }}</p>
+          }
+
+          <div class="admin__world" [class.admin__world--focused]="!!country()">
+            @if (country()) {
+              <div class="admin__world-detail">
+                @if (country() === us) {
+                  @if (stateCounts(); as sc) {
+                    <br-us-state-map
+                      [counts]="countByState()"
+                      [noState]="sc.noState"
+                      [selected]="state()"
+                      (pick)="pickState($event)"
+                    />
+                  } @else if (!countsError()) {
+                    <p class="admin__map-lead">Loading the US map…</p>
+                  }
+                } @else if (country() === noCountry) {
+                  <p class="admin__map-lead">
+                    These resumes were saved before the resume builder asked for a country. They are
+                    listed below.
+                  </p>
+                } @else {
+                  @if (cityCounts(); as cc) {
+                    <br-country-map
+                      [country]="country()"
+                      [cities]="cc.cities"
+                      [noCity]="cc.noCity"
+                      [total]="cc.total"
+                      [selected]="city()"
+                      (pick)="pickCity($event)"
+                    />
+                  } @else if (!countsError()) {
+                    <p class="admin__map-lead">Loading the map…</p>
+                  }
+                }
+              </div>
+            }
+            <div class="admin__world-globe">
+              @if (countryCounts(); as c) {
+                <br-world-globe
+                  [counts]="countByCountry()"
+                  [noCountry]="c.noCountry"
+                  [selected]="country()"
+                  [compact]="!!country()"
+                  (pick)="pickCountry($event)"
+                />
+              } @else if (!countsError()) {
+                <p class="admin__map-lead">Loading the globe…</p>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    </div>
 
     <form class="admin__search" role="search" (submit)="onSearch($event)">
       <div class="br-field admin__search-text">
@@ -25,7 +146,7 @@
       </div>
       <div class="br-field">
         <label class="br-label" for="admin-category">Job category</label>
-        <select id="admin-category" name="category" class="br-select">
+        <select id="admin-category" name="category" class="br-select" (change)="onCategory($event)">
           <option value="">All categories</option>
           @for (group of categoryGroups; track group.label) {
             <optgroup [label]="group.label">
@@ -41,11 +162,29 @@
       </button>
     </form>
 
+    <!-- Picking a state scrolls here; it sits above the list to clear the sticky header. -->
+    <div class="admin__anchor" id="admin-results" aria-hidden="true"></div>
+
+    @if (place()) {
+      <p class="admin__filter">
+        Showing resumes from
+        <strong>{{ place() }}</strong>
+        <button
+          type="button"
+          class="br-button br-button--ghost br-button--sm"
+          (click)="clearPlace()"
+        >
+          Show all places
+        </button>
+      </p>
+    }
+
     <p class="admin__count" role="status">
       @if (loading() && !items().length) {
         Loading resumes…
       } @else if (!error()) {
-        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes' }}{{ searched() ? ' match' : '' }}
+        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes'
+        }}{{ searched() || place() ? ' match' : '' }}
       }
     </p>
 
@@ -61,6 +200,7 @@
             <tr>
               <th scope="col">Name</th>
               <th scope="col">Looking for</th>
+              <th scope="col">Location</th>
               <th scope="col">Contact</th>
               <th scope="col">Video</th>
               <th scope="col">Photo</th>
@@ -84,6 +224,7 @@
                     <span class="admin__muted">{{ item.category }}</span>
                   }
                 </td>
+                <td>{{ item.location || '—' }}</td>
                 <td>
                   @if (item.email) {
                     <a [href]="'mailto:' + item.email">{{ item.email }}</a>
@@ -133,7 +274,9 @@
       }
     } @else if (!loading() && !error()) {
       <p class="admin__empty">
-        {{ searched() ? 'No saved resumes match this search.' : 'No saved resumes yet.' }}
+        {{
+          searched() || place() ? 'No saved resumes match this search.' : 'No saved resumes yet.'
+        }}
       </p>
     }
   </div>

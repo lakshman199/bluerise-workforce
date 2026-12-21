@@ -1,0 +1,100 @@
+@use 'map-shared' as shared;
+
+:host {
+  display: block;
+}
+
+.globe {
+  margin: 0;
+}
+
+.globe__svg {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none; // dragging turns the globe instead of scrolling the page
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--br-shadow-focus);
+  }
+}
+
+.globe--compact .globe__svg {
+  max-width: none;
+}
+
+.globe__sea {
+  fill: var(--br-blue-50);
+}
+
+.globe__grid {
+  fill: none;
+  stroke: var(--br-blue-100);
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+
+.globe__rim {
+  fill: none;
+  stroke: var(--br-blue-200);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.globe__country {
+  stroke: var(--br-neutral-0);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+
+  @each $level, $fill in shared.$fills {
+    &[data-shade='#{$level}'] {
+      fill: $fill;
+    }
+  }
+
+  &[data-shade='0'] {
+    fill: var(--br-neutral-200);
+  }
+}
+
+.globe__country--pickable {
+  cursor: pointer;
+
+  &:hover {
+    fill: var(--br-blue-500);
+  }
+}
+
+.globe__country.globe__country--on {
+  fill: var(--br-blue-800);
+  stroke: var(--br-navy-900, var(--br-neutral-900));
+  stroke-width: 1.5;
+}
+
+.globe__badges {
+  pointer-events: none;
+}
+
+.globe__badge {
+  fill: var(--br-neutral-0);
+  stroke: var(--br-blue-700);
+  stroke-width: 1.5;
+}
+
+.globe__badge-text {
+  text-anchor: middle;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--br-weight-bold);
+  fill: var(--br-blue-800);
+}

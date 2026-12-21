@@ -1,4 +1,4 @@
-import { parseBuilderResume, ResumeImport } from './resume-import';
+import { countryCode, parseBuilderResume, ResumeImport } from './resume-import';
 import { blankResume } from './resume-builder-data';
 import { resumeFromSaved } from './saved-resume';
 
@@ -403,8 +403,8 @@ describe('resume header mapping', () => {
       last: 'Walker',
       title: 'Software Engineer',
       years: '3.5',
-
-      state: 'OUTSIDE_US',
+      country: 'CA',
+      state: '',
       city: 'Ottawa',
       phone: '613-555-0147',
       email: 'alex@example.org',
@@ -422,6 +422,7 @@ describe('resume header mapping', () => {
     expect(data.fields).toMatchObject({
       title: 'Team Lead',
       city: 'Austin',
+      country: 'US',
       state: 'TX',
     });
   });
@@ -588,5 +589,27 @@ describe('explicit candidate details', () => {
     expect(source.references).toEqual([]);
     expect(source.modes).toEqual([]);
     expect(source.salary).toBeNull();
+  });
+
+  it('reads a stated country by name, code or common short form', () => {
+    expect(countryCode('India')).toBe('IN');
+    expect(countryCode('ca')).toBe('CA');
+    expect(countryCode('U.S.A.')).toBe('US');
+    expect(countryCode('United Kingdom')).toBe('GB');
+    expect(countryCode('Atlantis')).toBe('');
+    expect(countryCode('')).toBe('');
+  });
+  it('fills the country, and drops a US state that meets a chosen non-US country', () => {
+    const data = parseBuilderResume('', { city: 'Austin', stateProvince: 'Texas' });
+    expect(data.fields).toMatchObject({ country: 'US', state: 'TX' });
+    expect(
+      parseBuilderResume('', { country: 'India', stateProvince: 'Telangana' }).fields,
+    ).toMatchObject({ country: 'IN', state: '' });
+    const merged = new ResumeImport().merge(
+      { ...blankResume(), country: 'IN' },
+      data,
+      () => 1,
+    );
+    expect(merged).toMatchObject({ country: 'IN', state: '', city: 'Austin' });
   });
 });

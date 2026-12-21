@@ -1,0 +1,124 @@
+@use 'map-shared' as shared;
+
+:host {
+  display: block;
+}
+
+.map {
+  margin: 0;
+}
+
+.map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.map__state,
+.map__callout-box {
+  stroke: var(--br-neutral-0);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: fill var(--br-duration-fast) var(--br-ease-out);
+
+  @each $level, $fill in shared.$fills {
+    &[data-shade='#{$level}'] {
+      fill: $fill;
+    }
+  }
+}
+
+.map__callout-box {
+  stroke: var(--br-neutral-300);
+}
+
+.map__state--pickable {
+  cursor: pointer;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    fill: var(--br-blue-500);
+  }
+
+  &:focus-visible {
+    stroke: var(--br-color-focus);
+    stroke-width: 3;
+  }
+}
+
+.map__callout.map__state--pickable {
+  &:hover .map__callout-box,
+  &:focus-visible .map__callout-box {
+    fill: var(--br-blue-500);
+  }
+
+  &:focus-visible .map__callout-box {
+    stroke: var(--br-color-focus);
+    stroke-width: 3;
+  }
+
+  &:hover .map__callout-text,
+  &:focus-visible .map__callout-text {
+    fill: var(--br-neutral-0);
+  }
+}
+
+// The picked state: dark blue with a thick outline, so it stands out from any shade.
+.map__state.map__state--on,
+.map__state--on .map__callout-box {
+  fill: var(--br-blue-800);
+  stroke: var(--br-navy-900, var(--br-neutral-900));
+  stroke-width: 2.5;
+}
+
+.map__state--on .map__callout-text {
+  fill: var(--br-neutral-0);
+}
+
+.map__labels {
+  pointer-events: none;
+}
+
+.map__code,
+.map__count,
+.map__callout-text {
+  text-anchor: middle;
+  font-family: inherit;
+  fill: var(--br-color-text);
+
+  &[data-shade='3'],
+  &[data-shade='4'] {
+    fill: var(--br-neutral-0);
+  }
+}
+
+.map__code {
+  font-size: 11px;
+  font-weight: var(--br-weight-semibold);
+  opacity: 0.75;
+}
+
+.map__count {
+  font-size: 17px;
+  font-weight: var(--br-weight-bold);
+}
+
+.map__callout-text {
+  font-size: 12px;
+  font-weight: var(--br-weight-bold);
+  pointer-events: none;
+}
+
+.map__leader {
+  stroke: var(--br-neutral-400);
+  stroke-width: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map__state,
+  .map__callout-box {
+    transition: none;
+  }
+}

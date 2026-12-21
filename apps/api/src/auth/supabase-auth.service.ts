@@ -76,6 +76,13 @@ export class SupabaseAuthService {
       );
     }
 
+    if (response.status === 401 && (await isBadApiKey(response))) {
+      // Our SUPABASE_PUBLISHABLE_KEY is wrong: a setup problem, not the visitor's login.
+      this.logger.error('Supabase rejected SUPABASE_PUBLISHABLE_KEY (Invalid API key)');
+      throw new ServiceUnavailableException(
+        'Login checking is not set up correctly on our side. Please try again later.',
+      );
+    }
     if (response.status === 401 || response.status === 403) {
       throw new UnauthorizedException('Your session has expired. Please log in again.');
     }
@@ -120,6 +127,16 @@ export class SupabaseAuthService {
       if (this.cache.size >= CACHE_MAX_ENTRIES) this.cache.clear();
     }
     this.cache.set(token, { user, until: Date.now() + CACHE_MS });
+  }
+}
+
+/** Supabase answers 401 "Invalid API key" when the project key (not the login) is wrong. */
+async function isBadApiKey(response: Response): Promise<boolean> {
+  try {
+    const body = (await response.clone().json()) as { message?: unknown };
+    return typeof body.message === 'string' && /invalid api key/i.test(body.message);
+  } catch {
+    return false;
   }
 }
 

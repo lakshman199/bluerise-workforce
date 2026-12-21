@@ -5,8 +5,11 @@ import type {
   AdminUploadDetail,
   AdminUploadList,
   ApiResponse,
+  AdminCityCounts,
+  AdminCountryCounts,
   AdminResumeDetail,
   AdminResumeList,
+  AdminStateCounts,
 } from '@bluerise/shared-types';
 import { firstValueFrom } from 'rxjs';
 
@@ -17,6 +20,11 @@ import { NotLoggedInError } from './saved-resume.service';
 export interface AdminResumeQuery {
   q?: string;
   category?: string;
+  /** A country code such as IN, or NONE for resumes with no country. */
+  country?: string;
+  /** A US state code, or NONE for US resumes with no state. */
+  state?: string;
+  city?: string;
   limit?: number;
   offset?: number;
 }
@@ -37,6 +45,33 @@ export class AdminResumeService {
     const headers = await this.headers();
     const response = await firstValueFrom(
       this.http.get<ApiResponse<AdminResumeList>>(this.url, { headers, params }),
+    );
+    return response.data;
+  }
+
+  /** How many saved resumes there are per country (in one category, if given). */
+  countryCounts(category = ''): Promise<AdminCountryCounts> {
+    return this.counts<AdminCountryCounts>('countries', { category });
+  }
+
+  /** How many US resumes there are per state (in one category, if given). */
+  stateCounts(category = ''): Promise<AdminStateCounts> {
+    return this.counts<AdminStateCounts>('states', { category });
+  }
+
+  /** How many resumes one country has per city (in one category, if given). */
+  cityCounts(country: string, category = ''): Promise<AdminCityCounts> {
+    return this.counts<AdminCityCounts>('cities', { country, category });
+  }
+
+  private async counts<T>(path: string, query: Record<string, string>): Promise<T> {
+    const headers = await this.headers();
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value) params = params.set(key, value);
+    }
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<T>>(`${this.url}/${path}`, { headers, params }),
     );
     return response.data;
   }
