@@ -3,9 +3,11 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { SavedResume } from '@bluerise/shared-types';
 
+import { ResumeParserService } from '../../../core/api/resume-parser.service';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
 import { AuthService } from '../../../core/auth/auth.service';
 
+import { ResumeTextExtractor } from '../apply/resume-text-extractor.service';
 import { makeQrCode } from './qr-code';
 import { ResumeBuilderPage } from './resume-builder-page';
 
@@ -55,6 +57,10 @@ describe('ResumeBuilderPage', () => {
       imports: [ResumeBuilderPage],
       providers: [
         provideZonelessChangeDetection(),
+        {
+          provide: ResumeParserService,
+          useValue: { parse: vi.fn().mockResolvedValue(null) },
+        },
         provideRouter([{ path: 'log-in', children: [] }]),
         { provide: AuthService, useValue: fakeAuth(signedIn) },
         { provide: SavedResumeService, useValue: savedResumes },
@@ -107,6 +113,133 @@ describe('ResumeBuilderPage', () => {
     input.dispatchEvent(new Event('change'));
     await fixture.whenStable();
   };
+
+  it('imports locally into the editable preview without automatically saving or switching modes', async () => {
+    const text =
+      'Alex Walker\nalex@example.com\nExperience\nSoftware Engineer | Example Labs | Jan 2020 - Present';
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(text);
+    await type('#rb-first', 'Manual');
+    await upload('#rb-upload', new File(['pdf'], 'test.pdf'));
+    expect(previewText()).toContain('Example Labs');
+    expect(previewText()).toContain('Manual Walker');
+    await type('#rb-first', 'Edited');
+    await type('#rb-email', '');
+    await upload('#rb-upload', new File(['docx'], 'next.docx'));
+    expect(previewText()).toContain('Edited Walker');
+    expect(previewText()).not.toContain('alex@example.com');
+    expect(fixture.componentInstance['resume']().jobs.length).toBe(1);
+    expect(savedResumes.save).not.toHaveBeenCalled();
+    expect(root.querySelector('#rb-first')).not.toBeNull();
+  });
+  it('cancels stale reads on removal and replacement', async () => {
+    let finish!: (s: string) => void;
+    const extract = vi
+      .spyOn(TestBed.inject(ResumeTextExtractor), 'extract')
+      .mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    await upload('#rb-upload', new File(['x'], 'one.pdf'));
+    const first = finish;
+    await upload('#rb-upload', new File(['x'], 'two.docx'));
+    expect(extract.mock.calls[0][1].aborted).toBe(true);
+    await click('Remove');
+    first('old@example.com');
+    finish('new@example.com');
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(fixture.componentInstance['resume']().email).toBe('');
+  });
+  it('allows manual building after an invalid, unsupported or unreadable file', async () => {
+    const extract = vi
+      .spyOn(TestBed.inject(ResumeTextExtractor), 'extract')
+      .mockResolvedValue(null);
+    await upload('#rb-upload', new File([], 'empty.pdf'));
+    expect(extract).not.toHaveBeenCalled();
+    await upload('#rb-upload', new File(['legacy'], 'legacy.doc'));
+    expect(root.textContent).toContain("We couldn't read");
+    await type('#rb-first', 'Manual');
+    expect(previewText()).toContain('Manual');
+  });
+  it('removes demo skills when importing a candidate', async () => {
+    await click('Fill sample');
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(
+      'Alex Walker\nSkills: Rust, Docker',
+    );
+    await upload('#rb-upload', new File(['pdf'], 'demo.pdf'));
+    expect(
+      [...preview().querySelectorAll('.preview__chips li')].map((x) =>
+        x.textContent?.trim(),
+      ),
+    ).toEqual(['Rust', 'Docker']);
+    const r = fixture.componentInstance['resume']();
+    expect(r.first).not.toBe('Daniel');
+    expect(r.last).not.toBe('Rivera');
+    expect(r).toMatchObject({
+      category: '',
+      positionType: '',
+      modes: [],
+      achievements: [],
+      references: [],
+      salaryMin: '',
+      salaryMax: '',
+    });
+  });
+  it('uses the latest builder state after analysis and preserves edits across uploads', async () => {
+    const client = vi.mocked(TestBed.inject(ResumeParserService));
+    const result = {
+      firstName: 'Alex',
+      lastName: 'Stone',
+      professionalSummary: 'Building apps.',
+      technicalSkills: ['TypeScript'],
+      workExperience: [
+        {
+          jobTitle: 'Graduate Student Employee',
+          employer: 'Example University',
+          location: null,
+          startDate: null,
+          endDate: null,
+          current: true,
+          bullets: [],
+        },
+      ],
+    };
+    let finish!: (value: typeof result) => void;
+    client.parse
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockResolvedValueOnce({ ...result, firstName: 'Other', city: 'Austin' });
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(
+      'partial header\nSkills: TypeScript',
+    );
+    await upload('#rb-upload', new File(['pdf'], 'first.pdf'));
+    expect(root.textContent).toContain('Reading and analyzing');
+    await openSection('Personal Information');
+    await type('#rb-first', 'Edited');
+    finish(result);
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(previewText()).toContain('Edited Stone');
+    await type('#rb-last', 'Changed');
+    await upload('#rb-upload', new File(['docx'], 'next.docx'));
+    expect(previewText()).toContain('Edited Changed');
+    const state = fixture.componentInstance['resume']();
+    expect(state.city).toBe('Austin');
+    expect(state.jobs).toHaveLength(1);
+    expect(state.skills).toHaveLength(1);
+    expect(savedResumes.save).not.toHaveBeenCalled();
+  });
+  it('ignores a delayed parser response after replacement', async () => {
+    const client = vi.mocked(TestBed.inject(ResumeParserService));
+    let finish!: (value: { firstName: string }) => void;
+    client.parse
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockResolvedValueOnce({ firstName: 'New' });
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue('partial');
+    await upload('#rb-upload', new File(['one'], 'one.pdf'));
+    await upload('#rb-upload', new File(['two'], 'two.pdf'));
+    finish({ firstName: 'Old' });
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(client.parse.mock.calls[0][1].aborted).toBe(true);
+    expect(fixture.componentInstance['resume']().first).toBe('New');
+  });
 
   it('opens empty, with the sample person as gray examples and a faded preview', async () => {
     expect(root.querySelector('h1')?.textContent).toContain('Resume Builder');

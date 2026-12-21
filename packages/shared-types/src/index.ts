@@ -7,3 +7,4 @@ export * from './saved-resume';
 export * from './admin-resume';
 export * from './support-ticket';
 export * from './us-states';
+export * from './parsed-resume';
