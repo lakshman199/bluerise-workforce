@@ -24,6 +24,17 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
   return auth.isAdmin() ? true : router.createUrlTree(['/']);
 };
 
+/** Employer pages: signed-out visitors log in first; other accounts go to My account. */
+export const employerGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.whenReady();
+  if (!auth.isSignedIn()) {
+    return router.createUrlTree(['/log-in'], { queryParams: { returnUrl: state.url } });
+  }
+  return auth.isEmployer() ? true : router.createUrlTree(['/account']);
+};
+
 /** Sign-up and login pages make no sense once signed in, so they go to the home page. */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);

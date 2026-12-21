@@ -1,0 +1,123 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <nav class="admin__nav" aria-label="Admin pages">
+      <a routerLink="/admin/resumes">Saved resumes</a>
+      <a routerLink="/admin/uploads" aria-current="page">Uploaded by employers</a>
+    </nav>
+
+    <header class="admin__header">
+      <p class="admin__eyebrow">Admin only</p>
+      <h1>Uploaded by employers</h1>
+      <p class="admin__lead">
+        Resumes employers uploaded for their people, newest first. Details were read automatically
+        from each file.
+      </p>
+    </header>
+
+    <form class="admin__search" role="search" (submit)="onSearch($event)">
+      <div class="br-field admin__search-text">
+        <label class="br-label" for="uploads-q">Search</label>
+        <input
+          id="uploads-q"
+          name="q"
+          class="br-input"
+          type="search"
+          maxlength="100"
+          placeholder="Name, email, job title, city or file name"
+        />
+      </div>
+      <div class="br-field">
+        <label class="br-label" for="uploads-company">Company</label>
+        <select
+          id="uploads-company"
+          name="company"
+          class="br-select"
+          (change)="onCompanyChange($event)"
+        >
+          <option value="">All companies</option>
+          @for (company of companies(); track company.id) {
+            <option [value]="company.id">{{ company.name }} ({{ company.uploads }})</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="br-button br-button--primary" [disabled]="loading()">
+        Search
+      </button>
+    </form>
+
+    <p class="admin__count" role="status">
+      @if (loading() && !items().length) {
+        Loading resumes…
+      } @else if (!error()) {
+        {{ total() }} {{ total() === 1 ? 'resume' : 'resumes' }}{{ searched() ? ' match' : '' }}
+      }
+    </p>
+
+    @if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (items().length) {
+      <div class="br-table-wrap">
+        <table class="br-table">
+          <caption class="br-sr-only">Resumes uploaded by employers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Company</th>
+              <th scope="col">Contact</th>
+              <th scope="col">City</th>
+              <th scope="col">Uploaded</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td>
+                  <a class="admin__name" [routerLink]="['/admin/uploads', item.id]">
+                    {{ item.name || 'No name found' }}
+                  </a>
+                  @if (item.title) {
+                    <span class="admin__muted">{{ item.title }}</span>
+                  }
+                  <span class="admin__muted">{{ item.fileName }}</span>
+                </td>
+                <td>{{ item.company || '—' }}</td>
+                <td>
+                  @if (item.email) {
+                    <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                  }
+                  @if (item.phone) {
+                    <span class="admin__muted">{{ item.phone }}</span>
+                  }
+                  @if (!item.email && !item.phone) {
+                    —
+                  }
+                </td>
+                <td>{{ item.city || '—' }}</td>
+                <td class="admin__nowrap">{{ formatDate(item.uploadedAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (items().length < total()) {
+        <div class="admin__more">
+          <button
+            type="button"
+            class="br-button br-button--secondary"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            {{ loading() ? 'Loading…' : 'Load more' }}
+          </button>
+        </div>
+      }
+    } @else if (!loading() && !error()) {
+      <p class="admin__empty">
+        {{ searched() ? 'No uploaded resumes match this search.' : 'No resumes uploaded yet.' }}
+      </p>
+    }
+  </div>
+</section>

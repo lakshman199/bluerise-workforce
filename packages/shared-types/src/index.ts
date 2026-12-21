@@ -8,3 +8,4 @@ export * from './admin-resume';
 export * from './support-ticket';
 export * from './us-states';
 export * from './parsed-resume';
+export * from './employer-upload';
