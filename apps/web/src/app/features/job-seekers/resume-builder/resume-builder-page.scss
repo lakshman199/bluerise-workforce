@@ -126,6 +126,8 @@ $stack-below: 1100px;
 }
 
 .builder__preview {
+  // Keep browser scroll anchoring from undoing the reset when the document changes.
+  overflow-anchor: none;
   flex: 1 1 35rem;
   background: var(--br-color-surface-sunken);
 }
@@ -482,7 +484,7 @@ $stack-below: 1100px;
 
   &[aria-pressed='true'] {
     background: var(--br-color-primary);
-    color: #fff;
+    color: var(--br-color-text-inverse);
   }
 }
 

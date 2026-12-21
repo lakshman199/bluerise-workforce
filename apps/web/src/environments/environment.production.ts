@@ -6,6 +6,7 @@
  * into the JavaScript. See docs/deployment.md.
  */
 export const environment = {
+  addressConfigUrl: '/address-config.json',
   production: true,
   apiBaseUrl: '/api/v1',
   /**

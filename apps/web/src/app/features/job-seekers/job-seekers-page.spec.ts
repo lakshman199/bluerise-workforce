@@ -32,14 +32,14 @@ describe('JobSeekersPage', () => {
     const text = root.textContent ?? '';
 
     expect(root.querySelector('h1')?.textContent).toContain(SEEKERS_HEADLINE);
-    expect(text).toContain('dignity');
-    expect(text).toContain('career development');
-    expect(text).toContain('Inclusive employment pathways');
-    for (const area of SEEKERS_AREAS) {
-      expect(text).toContain(area.label);
-    }
-    expect(text).toContain('talent pool');
-    expect(text).not.toContain('resume cannot be submitted');
+    expect([...root.querySelectorAll('h2')].map((h) => h.textContent.trim())).toEqual([
+      'Find meaningful work',
+      'Build your career',
+      'Support that continues',
+      'Take your next step',
+      'Need help?',
+    ]);
+    expect(text).not.toContain('Submit Resume');
     expect(text).not.toMatch(/apply now|view opening|now hiring/i);
     expect(text).not.toMatch(/Gusto|ADP/);
   });
@@ -52,22 +52,21 @@ describe('JobSeekersPage', () => {
       'Contact Us',
     );
     expect(root.querySelector('a[href="/inclusion"]')?.textContent).toContain(
-      'inclusion commitment',
+      'Inclusion Commitment',
     );
   });
 
-  it('sends Submit Resume to the talent pool form and keeps Find Jobs as coming soon', () => {
+  it('shows one talent pool link before the three upcoming tools', () => {
     const root = render();
     const links = [...root.querySelectorAll('a[href="/job-seekers/apply"]')].map((a) =>
       a.textContent?.trim(),
     );
-    const findJobs = [...root.querySelectorAll('.seekers__note li')].find((li) =>
-      li.textContent?.includes('Find Jobs'),
+    expect(links).toEqual(['Join the Talent Pool']);
+    const tools = root.querySelectorAll('.seekers__apply + ul li');
+    expect([...tools].map((item) => item.textContent.trim())).toEqual(
+      SEEKERS_AREAS.map((area) => area + ' — Coming soon'),
     );
-
-    expect(links).toEqual(['Submit Resume', 'Join the Talent Pool']);
-    expect(findJobs?.querySelector('a')).toBeNull();
-    expect(findJobs?.textContent).toContain('Coming soon');
+    expect(root.querySelector('.seekers__note li a')).toBeNull();
   });
 
   it('links to the resume builder next to the talent pool button', () => {

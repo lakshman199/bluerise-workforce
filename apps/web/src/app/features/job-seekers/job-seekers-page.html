@@ -1,5 +1,5 @@
 <article class="seekers">
-  <header class="br-section seekers__hero">
+  <header class="br-section seekers__hero br-glow">
     <div class="br-container seekers__hero-inner">
       <p class="br-eyebrow">{{ eyebrow }}</p>
       <h1 [innerHTML]="headlineHtml"></h1>
@@ -7,7 +7,7 @@
     </div>
   </header>
 
-  <div class="br-container seekers__chapters">
+  <div class="br-container seekers__chapters br-glow">
     <section aria-labelledby="seekers-employment">
       <h2 id="seekers-employment">{{ employmentTitle }}</h2>
       <p>{{ employmentBody }}</p>
@@ -16,14 +16,6 @@
       <h2 id="seekers-career">{{ careerTitle }}</h2>
       <p>{{ careerBody }}</p>
     </section>
-    <section aria-labelledby="seekers-training">
-      <h2 id="seekers-training">{{ trainingTitle }}</h2>
-      <p>{{ trainingBody }}</p>
-    </section>
-    <section aria-labelledby="seekers-inclusion">
-      <h2 id="seekers-inclusion">{{ inclusionTitle }}</h2>
-      <p>{{ inclusionBody }}</p>
-    </section>
     <section aria-labelledby="seekers-support">
       <h2 id="seekers-support">{{ supportTitle }}</h2>
       <p>{{ supportBody }}</p>
@@ -31,31 +23,22 @@
   </div>
 
   <section class="br-section br-section--sunken" aria-labelledby="seekers-areas">
-    <div class="br-container">
-      <aside class="seekers__note" role="note">
-        <h2 id="seekers-areas">{{ areasTitle }}</h2>
-        <p>{{ areasBody }}</p>
-        <ul>
-          @for (item of areas; track item.label) {
-            <li>
-              @if (item.href) {
-                <a [routerLink]="item.href">{{ item.label }}</a>
-              } @else {
-                {{ item.label }}
-                <span class="seekers__soon">Coming soon</span>
-              }
-            </li>
-          }
-        </ul>
-        <div class="br-cluster seekers__apply">
-          <a class="br-button br-button--primary br-button--lg" [routerLink]="applyHref">
-            {{ applyCta }}
-          </a>
-          <a class="br-button br-button--secondary br-button--lg" [routerLink]="resumeHref">
-            {{ resumeCta }}
-          </a>
-        </div>
-      </aside>
+    <div class="br-container seekers__note">
+      <h2 id="seekers-areas">{{ areasTitle }}</h2>
+      <p>{{ areasBody }}</p>
+      <div class="br-cluster seekers__apply">
+        <a class="br-button br-button--primary br-button--lg" [routerLink]="applyHref">
+          {{ applyCta }}
+        </a>
+        <a class="br-button br-button--secondary br-button--lg" [routerLink]="resumeHref">
+          {{ resumeCta }}
+        </a>
+      </div>
+      <ul>
+        @for (area of areas; track area) {
+          <li>{{ area }} — Coming soon</li>
+        }
+      </ul>
     </div>
   </section>
 

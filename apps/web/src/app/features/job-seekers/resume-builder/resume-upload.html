@@ -1,0 +1,47 @@
+<p>
+  Upload a resume to fill in details you can review and edit. BlueRise sends the extracted text to
+  Google Gemini for analysis. The file stays in your browser.
+</p>
+<label
+  class="zone"
+  [class.dragging]="dragging()"
+  (dragover)="$event.preventDefault(); dragging.set(true)"
+  (dragleave)="dragging.set(false)"
+  (drop)="drop($event)"
+>
+  <svg
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5" />
+  </svg>
+  <strong>{{ name() ? 'Replace resume' : 'Drop your resume here or click to browse' }}</strong>
+  <small id="rb-file-hint">PDF or DOCX · Up to {{ mb }} MB · DOC requires manual entry</small>
+  <input
+    #picker
+    id="rb-upload"
+    type="file"
+    [accept]="accept"
+    [disabled]="disabled()"
+    aria-describedby="rb-file-hint"
+    (change)="picker.files?.length && selected.emit(picker.files![0]); picker.value = ''"
+  />
+</label>
+@if (name()) {
+  <div class="file">
+    <strong>{{ name() }}</strong>
+    <button type="button" (click)="selected.emit(null)">Remove</button>
+  </div>
+}
+<div role="status">{{ status() }}</div>
+<p>
+  Don't have a resume?
+  <button type="button" (click)="skip.emit()">Skip this step and build one from scratch.</button>
+</p>

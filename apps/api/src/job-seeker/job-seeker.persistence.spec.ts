@@ -79,8 +79,13 @@ describe('JobSeekerService persistence', () => {
       {
         firstName: 'Persistence',
         lastName: 'Check',
-        phone: '201 555 0100',
-        zip: '07306',
+        phone: '+12015550100',
+        email: 'test@example.org',
+        postalCode: '07306',
+        addressLine1: '123 Main St',
+        city: 'Jersey City',
+        stateProvince: 'NJ',
+        country: 'United States',
         workStatus: 'open',
         roles: ['warehouse'],
         experienceYears: 2.5,
@@ -113,7 +118,8 @@ describe('JobSeekerService persistence', () => {
     expect(row.days).toEqual(['sat', 'sun']);
     expect(row.experienceYears).toBe(2.5);
     expect(row.expectedHourlyPay).toBe(19.75);
-    expect(row.email).toBeNull();
+    expect(row.email).toBe('test@example.org');
+    expect(row.postalCode).toBe('07306');
     expect(row.resumeFileName).toBe('check.pdf');
     expect(row.resumeData?.equals(resumeBytes)).toBe(true);
 

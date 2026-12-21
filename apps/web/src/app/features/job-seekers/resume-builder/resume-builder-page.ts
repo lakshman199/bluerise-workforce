@@ -10,17 +10,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  type ElementRef,
+  viewChild,
   computed,
   inject,
   signal,
 } from '@angular/core';
 
-<<<<<<< HEAD
-=======
-import { ResumeTextExtractor } from '../apply/resume-text-extractor.service';
+import { ResumeUpload } from './resume-upload';
+import { ResumeTextExtractor } from './resume-text-extractor.service';
 import { ResumeImport, parseBuilderResume } from './resume-import';
-import { Reveal } from '../../../shared/reveal';
->>>>>>> 6b9ca47 (feat(resume-builder): add Gemini resume parsing and autofill)
 import { toApiError } from '../../../core/api/api-error';
 import { ResumeParserService } from '../../../core/api/resume-parser.service';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
@@ -46,7 +45,7 @@ import {
   JOB_CATEGORY_GROUPS,
   PHOTO_MAX_BYTES,
   POSITION_TYPES,
-  SECTION_WEIGHTS,
+  SECTION_PERCENT,
   type Resume,
   type ResumeFlagField,
   type ResumeTextField,
@@ -109,6 +108,7 @@ type SaveState = 'idle' | 'loading' | 'saving' | 'deleting';
   selector: 'br-resume-builder-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ResumeUpload,
     NgTemplateOutlet,
     PhotoEditor,
     PitchBox,
@@ -199,13 +199,14 @@ export class ResumeBuilderPage {
 
   /** Which sections are done, and the total shown next to the live preview. */
   protected readonly done = computed(() =>
-    completedSections(this.resume(), {
+    completedSections(this.candidate(), {
+      uploadRead: this.uploadRead(),
       hasPhoto: !!this.photo(),
       hasVideo: !!this.videoUrl(),
     }),
   );
   protected readonly percent = computed(() => completionPercent(this.done()));
-  protected readonly weights = SECTION_WEIGHTS;
+  protected readonly sectionPercent = SECTION_PERCENT;
   protected readonly hasVideoLink = computed(() => !!this.resume().videoLink.trim());
 
   /** Item counts shown next to the list section titles. */
@@ -252,7 +253,7 @@ export class ResumeBuilderPage {
   private readonly parser = inject(ResumeParserService);
   private readonly extractor = inject(ResumeTextExtractor);
   private readonly demo = signal<Resume | null>(null);
-  // Exclude unedited example values when importing a resume.
+  // The editable example is never evidence for completion or resume import.
   private readonly candidate = computed(() => {
     const r = this.resume(),
       demo = this.demo();
@@ -297,9 +298,20 @@ export class ResumeBuilderPage {
   });
   private importer = new ResumeImport();
   private reading?: AbortController;
+  private readonly uploadRead = signal(false);
   protected readonly uploadName = signal('');
   protected readonly uploadStatus = signal('');
   protected readonly restoring = signal(true);
+
+  protected skipUpload(personal: HTMLElement) {
+    this.openSections.update((open) => {
+      const next = new Set(open);
+      next.delete('upload');
+      next.add('personal');
+      return next;
+    });
+    personal.querySelector<HTMLButtonElement>('#rb-sec-personal button')?.focus();
+  }
 
   private resetImport() {
     this.demo.set(null);
@@ -309,6 +321,7 @@ export class ResumeBuilderPage {
 
   protected async readUpload(file: File | null) {
     this.reading?.abort();
+    this.uploadRead.set(false);
     this.uploadName.set(file?.name ?? '');
     this.uploadStatus.set('');
     if (!file) return;
@@ -332,6 +345,7 @@ export class ResumeBuilderPage {
         this.uploadStatus.set(failure);
         return;
       }
+      this.uploadRead.set(true);
       const parsed = await this.parser.parse(text, controller.signal);
       if (controller.signal.aborted) return;
       let source: ReturnType<typeof parseBuilderResume>;
@@ -340,6 +354,7 @@ export class ResumeBuilderPage {
       } catch {
         source = parseBuilderResume(text);
       }
+      this.resetPreviewScroll();
       const current = this.resume();
       const next = this.importer.merge(this.candidate(), source, () => this.nextId++);
       const changed = JSON.stringify(next) !== JSON.stringify(current);
@@ -364,6 +379,7 @@ export class ResumeBuilderPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
+      this.photoReader?.abort();
       this.reading?.abort();
       this.reading?.abort();
       this.releaseVideo();
@@ -396,11 +412,13 @@ export class ResumeBuilderPage {
     }
   }
 
+  private photoChanged = false;
   private async restorePhoto(): Promise<void> {
     try {
       const blob = await this.savedResumes.loadPhoto();
       if (!blob) return;
       const url = await blobToDataUrl(blob);
+      if (this.photoChanged) return;
       this.photoOriginal.set(url);
       this.photo.set(url);
       this.photoCrop.set(NO_CROP);
@@ -511,6 +529,7 @@ export class ResumeBuilderPage {
     this.demo.set(sample);
     this.resume.set(sample);
     this.resetCustomChoices();
+    this.resetPreviewScroll();
     this.previewOnly.set(false);
   }
 
@@ -522,10 +541,21 @@ export class ResumeBuilderPage {
     this.removeVideo();
     this.customSkill.set('');
     this.openSections.set(new Set(['personal']));
+    this.resetPreviewScroll();
     this.previewOnly.set(false);
   }
 
+  protected printResume(): void {
+    window.print();
+  }
+
+  private readonly previewPane =
+    viewChild.required<ElementRef<HTMLElement>>('previewPane');
+  private resetPreviewScroll() {
+    this.previewPane().nativeElement.scrollTop = 0;
+  }
   protected togglePreview(): void {
+    this.resetPreviewScroll();
     this.previewOnly.update((v) => !v);
   }
 
@@ -669,7 +699,7 @@ export class ResumeBuilderPage {
     if (!n || this.hasSkill(n)) return;
     this.resume.update((r) => ({
       ...r,
-      skills: [...r.skills, { name: n, level: 'Intermediate' }],
+      skills: [...r.skills, { name: n, level: '' }],
     }));
   }
 
@@ -698,7 +728,8 @@ export class ResumeBuilderPage {
 
   // ---- Photo ----------------------------------------------------------------------------
 
-  /** The photo stays in this browser tab as a data URL. Nothing is uploaded to a server. */
+  private photoReader?: FileReader;
+  /** Only the explicit save action sends this image to the API. */
   protected onPhoto(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -712,7 +743,10 @@ export class ResumeBuilderPage {
       this.photoProblem('That photo is over 5 MB. Please pick a smaller one.');
       return;
     }
+    this.photoChanged = true;
+    this.photoReader?.abort();
     const reader = new FileReader();
+    this.photoReader = reader;
     reader.onload = () => {
       const url = String(reader.result);
       this.photoOriginal.set(url);
@@ -730,6 +764,8 @@ export class ResumeBuilderPage {
   }
 
   protected removePhoto(): void {
+    this.photoChanged = true;
+    this.photoReader?.abort();
     this.photo.set('');
     this.photoOriginal.set('');
     this.photoCrop.set(NO_CROP);

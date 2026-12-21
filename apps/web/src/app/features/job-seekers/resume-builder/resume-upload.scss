@@ -1,0 +1,65 @@
+:host {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  color: var(--br-color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+p {
+  margin: 0;
+}
+.zone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0.75rem;
+  text-align: center;
+  border: 1.5px dashed var(--br-color-primary-border);
+  border-radius: 1rem;
+  background: var(--br-color-primary-surface);
+}
+.zone:hover,
+.zone:focus-within,
+.dragging {
+  background: var(--br-blue-50);
+  border-color: var(--br-color-primary);
+}
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+svg,
+button,
+strong {
+  color: var(--br-blue-800);
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:focus-visible,
+.zone:focus-within {
+  outline: 3px solid var(--br-color-primary);
+  outline-offset: 3px;
+}
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+[role='status']:empty {
+  display: none;
+}

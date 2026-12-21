@@ -7,8 +7,9 @@ import { ResumeParserService } from '../../../core/api/resume-parser.service';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
 import { AuthService } from '../../../core/auth/auth.service';
 
-import { ResumeTextExtractor } from '../apply/resume-text-extractor.service';
+import { ResumeTextExtractor } from './resume-text-extractor.service';
 import { makeQrCode } from './qr-code';
+import { sampleResume } from './resume-builder-data';
 import { ResumeBuilderPage } from './resume-builder-page';
 
 /** A pretend login: signed out unless a test says otherwise. */
@@ -108,12 +109,45 @@ describe('ResumeBuilderPage', () => {
   };
 
   const upload = async (selector: string, file: File) => {
+    if (selector === '#rb-upload') await openSection('Upload Resume');
     const input = root.querySelector<HTMLInputElement>(selector)!;
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
     input.dispatchEvent(new Event('change'));
     await fixture.whenStable();
   };
 
+  it('keeps one toolbar, editor and preview and resets the pane on document changes', async () => {
+    const pane = root.querySelector<HTMLElement>('.builder__preview')!;
+    for (const action of ['Fill sample', 'Preview Mode', 'Back to editor', 'Clear all']) {
+      pane.scrollTop = 220;
+      await click(action);
+      expect(pane.scrollTop).toBe(0);
+      for (const selector of [
+        '.builder__bar',
+        '.builder__crumbs',
+        'h1',
+        '.builder__actions',
+        '.builder__preview',
+        'br-resume-preview',
+      ])
+        expect(root.querySelectorAll(selector)).toHaveLength(1);
+      const editing = action !== 'Preview Mode';
+      expect(root.querySelectorAll('.builder__form')).toHaveLength(editing ? 1 : 0);
+      expect(root.querySelectorAll('.builder__section-toggle')).toHaveLength(
+        editing ? 10 : 0,
+      );
+    }
+  });
+  it('puts optional upload before all nine original sections and skips to personal details', async () => {
+    const sections = root.querySelectorAll('.builder__section-toggle');
+    expect(sections.length).toBe(10);
+    expect(sections[0].textContent).toContain('Upload Resume');
+    await openSection('Upload Resume');
+    await click('Skip this step and build one from scratch.');
+    expect(document.activeElement).toBe(sections[1]);
+    await type('#rb-first', 'Manual');
+    expect(previewText()).toContain('Manual');
+  });
   it('imports locally into the editable preview without automatically saving or switching modes', async () => {
     const text =
       'Alex Walker\nalex@example.com\nExperience\nSoftware Engineer | Example Labs | Jan 2020 - Present';
@@ -163,6 +197,7 @@ describe('ResumeBuilderPage', () => {
     vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(
       'Alex Walker\nSkills: Rust, Docker',
     );
+    await openSection('Upload Resume');
     await upload('#rb-upload', new File(['pdf'], 'demo.pdf'));
     expect(
       [...preview().querySelectorAll('.preview__chips li')].map((x) =>
@@ -208,6 +243,7 @@ describe('ResumeBuilderPage', () => {
     vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(
       'partial header\nSkills: TypeScript',
     );
+    await openSection('Upload Resume');
     await upload('#rb-upload', new File(['pdf'], 'first.pdf'));
     expect(root.textContent).toContain('Reading and analyzing');
     await openSection('Personal Information');
@@ -215,8 +251,10 @@ describe('ResumeBuilderPage', () => {
     finish(result);
     await Promise.resolve();
     await fixture.whenStable();
+    expectProgress(4);
     expect(previewText()).toContain('Edited Stone');
     await type('#rb-last', 'Changed');
+    await openSection('Upload Resume');
     await upload('#rb-upload', new File(['docx'], 'next.docx'));
     expect(previewText()).toContain('Edited Changed');
     const state = fixture.componentInstance['resume']();
@@ -232,6 +270,7 @@ describe('ResumeBuilderPage', () => {
       .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
       .mockResolvedValueOnce({ firstName: 'New' });
     vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue('partial');
+    await openSection('Upload Resume');
     await upload('#rb-upload', new File(['one'], 'one.pdf'));
     await upload('#rb-upload', new File(['two'], 'two.pdf'));
     finish({ firstName: 'Old' });
@@ -239,6 +278,72 @@ describe('ResumeBuilderPage', () => {
     await fixture.whenStable();
     expect(client.parse.mock.calls[0][1].aborted).toBe(true);
     expect(fixture.componentInstance['resume']().first).toBe('New');
+    expectProgress(1);
+  });
+
+  function expectProgress(count: number) {
+    expect(
+      root.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'),
+    ).toBe(String(count * 10));
+    const badges = root.querySelectorAll('.builder__weight');
+    expect(badges).toHaveLength(10);
+    expect(root.querySelectorAll('.builder__weight--done')).toHaveLength(count);
+    for (const badge of badges) expect(badge.textContent).toContain('10%');
+  }
+
+  it('awards credit only for a successful read, independently of accordion state', async () => {
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract')
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce('alex@example.com');
+    expectProgress(0);
+    await openSection('Upload Resume');
+    expectProgress(0);
+    await upload('#rb-upload', new File(['bad'], 'bad.pdf'));
+    expectProgress(0);
+    await upload('#rb-upload', new File(['partial'], 'partial.docx'));
+    expectProgress(1);
+    expect(root.querySelector('#rb-sec-personal .builder__weight--done')).toBeNull();
+    await openSection('Personal Information');
+    expectProgress(1);
+    root.querySelector<HTMLButtonElement>('#rb-sec-personal button')!.click();
+    await fixture.whenStable();
+    expectProgress(1);
+    await openSection('Upload Resume');
+    await click('Remove');
+    expectProgress(0);
+    expect(previewText()).toContain('alex@example.com');
+  });
+
+  it('awards credit for each completed autofilled section and responds to edits', async () => {
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract').mockResolvedValue(
+      'Alex Walker\nWarrensburg, Missouri, United States\nalex@example.com | 660-238-5558\nSummary\nI build tools.\nSkills\nPython\nExperience\nSoftware Engineer | Example Labs | Jan 2020 - Present',
+    );
+    await openSection('Upload Resume');
+    await upload('#rb-upload', new File(['sample'], 'sample.pdf'));
+    expectProgress(5);
+    await openSection('Personal Information');
+    await type('#rb-first', '');
+    expectProgress(4);
+    await type('#rb-first', 'Alex');
+    expectProgress(5);
+  });
+
+  it('reaches 90 percent without a file and 100 with a readable resume', async () => {
+    vi.spyOn(TestBed.inject(ResumeTextExtractor), 'extract')
+      .mockResolvedValueOnce('Existing resume')
+      .mockResolvedValueOnce(null);
+    // A completed candidate draft survives uploads. Fill sample is replaceable demo data.
+    fixture.componentInstance['resume'].set({
+      ...sampleResume(),
+      videoLink: 'https://vimeo.com/123',
+    });
+    await fixture.whenStable();
+    expectProgress(9);
+    await openSection('Upload Resume');
+    await upload('#rb-upload', new File(['sample'], 'sample.pdf'));
+    expectProgress(10);
+    await upload('#rb-upload', new File(['bad'], 'bad.pdf'));
+    expectProgress(9);
   });
 
   it('opens empty, with the sample person as gray examples and a faded preview', async () => {
@@ -361,7 +466,7 @@ describe('ResumeBuilderPage', () => {
     button('+ Forklift').click();
     await fixture.whenStable();
 
-    expect(previewText()).toContain('Forklift · Intermediate');
+    expect(previewText()).toContain('Forklift');
     expect(button('✓ Forklift (added)').disabled).toBe(true);
 
     const custom = root.querySelector<HTMLInputElement>(
@@ -375,7 +480,7 @@ describe('ResumeBuilderPage', () => {
     await type('input[aria-label="Add your own skill"]', 'Spanish');
     custom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await fixture.whenStable();
-    expect(previewText()).toContain('Spanish · Intermediate');
+    expect(previewText()).toContain('Spanish');
     expect(custom.value).toBe('');
   });
 
@@ -506,7 +611,7 @@ describe('ResumeBuilderPage', () => {
   it('shows how complete the resume is next to the live preview', async () => {
     await click('Fill sample');
     const progress = () => root.querySelector<HTMLElement>('[role="progressbar"]')!;
-    expect(progress().getAttribute('aria-valuenow')).toBe('100');
+    expect(progress().getAttribute('aria-valuenow')).toBe('0');
 
     await click('Clear all');
     expect(progress().getAttribute('aria-valuenow')).toBe('0');
@@ -537,11 +642,11 @@ describe('ResumeBuilderPage', () => {
     await choose('#rb-ptype', 'Courier');
     expect(progress().getAttribute('aria-valuenow')).toBe('10');
     await click('Full Time');
-    // Job Preferences is worth 20%.
-    expect(progress().getAttribute('aria-valuenow')).toBe('30');
+    // Job Preferences is worth 10%.
+    expect(progress().getAttribute('aria-valuenow')).toBe('20');
     expect(
       root.querySelector('#rb-sec-prefs .builder__weight--done')?.textContent,
-    ).toContain('20%');
+    ).toContain('10%');
   });
 
   it('puts the country calling code in front of the phone number', async () => {
@@ -642,14 +747,14 @@ describe('ResumeBuilderPage', () => {
 
   it('keeps sections open independently with aria-expanded', async () => {
     const toggles = root.querySelectorAll<HTMLButtonElement>('.builder__section-toggle');
-    expect(toggles[0].getAttribute('aria-expanded')).toBe('true');
-    expect(toggles[8].getAttribute('aria-expanded')).toBe('true');
+    expect(toggles[1].getAttribute('aria-expanded')).toBe('true');
+    expect(toggles[9].getAttribute('aria-expanded')).toBe('true');
 
-    toggles[0].click();
+    toggles[1].click();
     await fixture.whenStable();
-    expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+    expect(toggles[1].getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('#rb-first')).toBeNull();
-    expect(toggles[8].getAttribute('aria-expanded')).toBe('true');
+    expect(toggles[9].getAttribute('aria-expanded')).toBe('true');
   });
 
   describe('saving', () => {

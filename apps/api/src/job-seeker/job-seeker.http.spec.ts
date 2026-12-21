@@ -17,9 +17,17 @@ import { JobSeekerService } from './job-seeker.service';
 const validApplication = {
   firstName: 'Maria',
   lastName: 'Lopez',
-  phone: '201-555-0147',
+  phone: '+12015550147',
+  titlePrefix: 'Ms.',
+  middleName: 'Lou',
+  preferredName: 'Mia',
+  addressLine2: 'Apt 2',
   email: 'Maria@Example.com',
-  zip: '07306',
+  postalCode: '07306',
+  addressLine1: '123 Main St',
+  city: 'Jersey City',
+  stateProvince: 'NJ',
+  country: 'United States',
   workStatus: 'looking',
   roles: ['linecook', 'other'],
   roleOther: 'Baker',
@@ -106,6 +114,15 @@ describe('POST /api/v1/job-seekers', () => {
     expect(saved[0]).toEqual(
       expect.objectContaining({
         email: 'maria@example.com',
+        titlePrefix: 'Ms.',
+        middleName: 'Lou',
+        preferredName: 'Mia',
+        addressLine2: 'Apt 2',
+        postalCode: '07306',
+        addressLine1: '123 Main St',
+        city: 'Jersey City',
+        stateProvince: 'NJ',
+        country: 'United States',
         roleOther: 'Baker',
         resumeFileName: 'Maria Resume.pdf',
         resumeContentType: 'application/pdf',
@@ -166,7 +183,7 @@ describe('POST /api/v1/job-seekers', () => {
         'application',
         JSON.stringify({
           ...validApplication,
-          zip: '7306',
+          postalCode: '7306',
           roles: [],
           consent: false,
           extra: 1,
@@ -175,7 +192,7 @@ describe('POST /api/v1/job-seekers', () => {
       .expect(400);
 
     const text = JSON.stringify(response.body);
-    expect(text).toContain('zip');
+    expect(text).toContain('postalCode');
     expect(text).toContain('consent');
     expect(saved).toHaveLength(0);
   });
