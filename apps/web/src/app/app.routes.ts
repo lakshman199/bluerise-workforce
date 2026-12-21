@@ -1,6 +1,11 @@
 import { type Routes } from '@angular/router';
 
-import { authGuard, guestGuard, adminGuard } from './core/auth/auth.guards';
+import {
+  authGuard,
+  guestGuard,
+  adminGuard,
+  employerGuard,
+} from './core/auth/auth.guards';
 import { seoResolver } from './core/seo/seo';
 import { ABOUT_SEO_DESCRIPTION, ABOUT_SEO_TITLE } from './features/about/about-content';
 import {
@@ -286,6 +291,69 @@ export const routes: Routes = [
       seo: {
         title: 'My account',
         description: 'Manage your BlueRise account details.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/employer-uploads-page').then(
+        (m) => m.EmployerUploadsPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Your people’s resumes',
+        description: 'Upload and see the resumes of your company’s people.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/uploads/:id',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/uploaded-resume-page').then(
+        (m) => m.UploadedResumePage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Resume',
+        description: 'One of your company’s uploaded resumes.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'admin/uploads',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-uploads-page').then((m) => m.AdminUploadsPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'Uploaded by employers (admin)',
+        description: 'BlueRise admin: resumes employers uploaded.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'admin/uploads/:id',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/employer/uploaded-resume-page').then(
+        (m) => m.UploadedResumePage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      admin: true,
+      seo: {
+        title: 'Uploaded resume (admin)',
+        description: 'BlueRise admin: one resume an employer uploaded.',
         noIndex: true,
       },
     },

@@ -37,6 +37,12 @@ export class AuthService {
    */
   readonly isAdmin = computed(() => this.user()?.app_metadata?.['role'] === 'admin');
 
+  /**
+   * Employer accounts (chosen at sign-up). Only shows or hides employer pages; the API
+   * limits every employer request to the company of the logged-in person.
+   */
+  readonly isEmployer = computed(() => this.profile()?.accountType === 'employer');
+
   private readonly initialised: Promise<void>;
 
   constructor() {

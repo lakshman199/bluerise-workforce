@@ -66,6 +66,22 @@ can view photos in the Supabase dashboard under Storage.
 Set up once in the Supabase dashboard: Storage, New bucket, name `resume-photos`, Public
 off.
 
+## Employer resume uploads
+
+Accounts that signed up as an employer (`user_metadata.account_type` is `employer`) get
+a **Company** link to `/employer`. There they drop a folder (or pick files) of PDF and
+Word resumes. The browser reads the text of each file and sends one file at a time to
+`POST /api/v1/employer/uploads` (text only, no photo or video, so it stays under
+Vercel's 4.5 MB request limit). The API reads the details with Gemini and saves them in
+`employer_uploads`. A second resume with the same email for the same company replaces
+the first. The company row in `employers` is created on the first upload, named from
+`user_metadata.company_name` or the email domain.
+
+Each company sees and deletes only its own uploads (`SupabaseAuthGuard`, then
+`EmployerGuard`; every query is limited to that company). Admins see all of them at
+`/admin/uploads`, filterable by company, without photo or video. The API logs each one
+an admin opens, by IDs only. Without `GEMINI_API_KEY` uploads stop with a clear message.
+
 ## Admin
 
 BlueRise admins see every saved resume at `/admin/resumes` (an **Admin** link appears in

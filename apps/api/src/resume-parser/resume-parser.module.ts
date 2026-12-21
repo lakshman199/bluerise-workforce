@@ -5,5 +5,6 @@ import { GeminiResumeClient, ResumeParserService } from './resume-parser.service
 @Module({
   controllers: [ResumeParserController],
   providers: [GeminiResumeClient, ResumeParserService],
+  exports: [ResumeParserService],
 })
 export class ResumeParserModule {}
