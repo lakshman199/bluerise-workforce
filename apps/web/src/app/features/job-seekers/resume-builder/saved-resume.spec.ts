@@ -30,7 +30,7 @@ describe('resumeFromSaved', () => {
     expect(r.relocate).toBe(false);
     expect(r.salaryUnit).toBe('year');
     expect(r.modes).toEqual(['Full Time']);
-    expect(r.skills).toEqual([{ name: 'Forklift', level: 'Intermediate' }]);
+    expect(r.skills).toEqual([{ name: 'Forklift', level: '' }]);
     expect(r.jobs).toEqual([
       { id: 1, title: 'Picker', company: '', place: '', dates: '', desc: '' },
     ]);

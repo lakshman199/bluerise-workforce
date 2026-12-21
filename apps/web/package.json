@@ -6,6 +6,9 @@
   "license": "UNLICENSED",
   "scripts": {
     "ng": "ng",
+    "predev": "node address-config.mjs",
+    "prebuild": "node address-config.mjs",
+    "prebuild:dev": "node address-config.mjs",
     "dev": "ng serve --host 0.0.0.0 --port 4310",
     "build": "ng build",
     "build:dev": "ng build --configuration development",
@@ -23,8 +26,11 @@
     "@bluerise/shared-types": "0.1.0",
     "@bluerise/ui": "0.1.0",
     "@supabase/supabase-js": "^2.120.0",
+    "country-flag-emoji-polyfill": "0.1.10",
     "d3-geo": "^3.1.1",
+    "fflate": "0.8.4",
     "libphonenumber-js": "^1.13.12",
+    "pdfjs-dist": "6.5.438",
     "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

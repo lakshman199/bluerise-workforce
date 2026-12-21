@@ -32,3 +32,5 @@ Thumbs.db
 
 # Local database volumes
 .postgres-data/
+
+/apps/web/public/address-config.json

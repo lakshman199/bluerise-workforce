@@ -30,7 +30,7 @@ export interface ResumeEducation {
 
 export interface ResumeSkill {
   name: string;
-  level: SkillLevel;
+  level: SkillLevel | '';
 }
 
 export interface ResumeAchievement {
@@ -101,6 +101,7 @@ export type ResumeFlagField = {
 }[keyof Resume];
 
 export type SectionId =
+  | 'upload'
   | 'personal'
   | 'prefs'
   | 'digital'
@@ -119,6 +120,7 @@ export interface FormSection {
 
 /** The numbered form sections. Digital Profile (photo, video) comes last, after the written details. */
 export const FORM_SECTIONS: readonly FormSection[] = [
+  { id: 'upload', title: 'Upload Resume', sub: '' },
   {
     id: 'personal',
     title: 'Personal Information',
@@ -557,7 +559,7 @@ export function locationText(r: Pick<Resume, 'city' | 'state' | 'country'>): str
   return [city, place].filter(Boolean).join(', ');
 }
 
-/** Required fields of section 1 that are still empty, by label. */
+/** Required fields of Personal Information that are still empty, by label. */
 export function missingRequired(r: Resume): string[] {
   const required: [string, string][] = [
     ['First name', r.first],
@@ -571,21 +573,12 @@ export function missingRequired(r: Resume): string[] {
   return required.filter(([, value]) => !value.trim()).map(([label]) => label);
 }
 
-/** How much each section adds to the completion score. Job Preferences counts double. */
-export const SECTION_WEIGHTS: Readonly<Record<SectionId, number>> = {
-  personal: 10,
-  prefs: 20,
-  summary: 10,
-  work: 10,
-  edu: 10,
-  skills: 10,
-  ach: 10,
-  refs: 10,
-  digital: 10,
-};
+/** Ten equally weighted sections including the optional upload. */
+export const SECTION_PERCENT = 10;
 
 /** Media that lives outside the resume object (files stay in the page, not the data). */
 export interface ResumeMedia {
+  uploadRead: boolean;
   hasPhoto: boolean;
   hasVideo: boolean;
 }
@@ -598,6 +591,7 @@ export function completedSections(
   media: ResumeMedia,
 ): Record<SectionId, boolean> {
   return {
+    upload: media.uploadRead,
     personal: missingRequired(r).length === 0,
     prefs: filled(r.category) && filled(r.positionType) && r.modes.length > 0,
     summary: filled(r.summary),
@@ -610,11 +604,8 @@ export function completedSections(
   };
 }
 
-/** 0 to 100: the weights of the completed sections added up. */
 export function completionPercent(done: Record<SectionId, boolean>): number {
-  return (Object.keys(SECTION_WEIGHTS) as SectionId[])
-    .filter((id) => done[id])
-    .reduce((sum, id) => sum + SECTION_WEIGHTS[id], 0);
+  return Object.values(done).filter(Boolean).length * SECTION_PERCENT;
 }
 
 /** Speaking pace used to estimate how long a pitch takes to read aloud. */

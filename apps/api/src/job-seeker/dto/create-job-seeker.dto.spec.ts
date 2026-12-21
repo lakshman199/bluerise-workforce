@@ -6,8 +6,13 @@ import { CreateJobSeekerDto } from './create-job-seeker.dto';
 const valid = {
   firstName: 'Maria',
   lastName: 'Lopez',
-  phone: '201-555-0147',
-  zip: '07306',
+  phone: '+12015550147',
+  email: 'sample@example.com',
+  addressLine1: '123 Main St',
+  city: 'Jersey City',
+  stateProvince: 'NJ',
+  country: 'United States',
+  postalCode: '07306',
   workStatus: 'looking',
   roles: ['dish'],
   certifications: [],
@@ -28,11 +33,48 @@ describe('CreateJobSeekerDto', () => {
     expect(await errorsFor(valid)).toEqual([]);
   });
 
+  it('validates international contacts and rejects blank required fields', async () => {
+    expect(
+      await errorsFor({
+        ...valid,
+        phone: '+919876543210',
+        postalCode: '110001',
+        country: 'India',
+      }),
+    ).toEqual([]);
+    expect(
+      await errorsFor({
+        ...valid,
+        firstName: ' ',
+        lastName: ' ',
+        addressLine1: ' ',
+        city: ' ',
+        country: ' ',
+        stateProvince: ' ',
+        postalCode: '',
+        titlePrefix: 'Sir',
+        email: '',
+      }),
+    ).toEqual([
+      'addressLine1',
+      'city',
+      'country',
+      'email',
+      'firstName',
+      'lastName',
+      'postalCode',
+      'stateProvince',
+      'titlePrefix',
+    ]);
+  });
   it('accepts optional answers left blank', async () => {
     expect(
       await errorsFor({
         ...valid,
-        email: '',
+        middleName: '',
+        preferredName: '',
+        titlePrefix: '',
+        addressLine2: '',
         experienceYears: '',
         expectedHourlyPay: null,
         travelMiles: '',
@@ -50,7 +92,7 @@ describe('CreateJobSeekerDto', () => {
         firstName: '',
         phone: 'call me',
         email: 'nope',
-        zip: 'ABCDE',
+        postalCode: 'ABCDE',
         workStatus: 'retired',
         roles: ['astronaut'],
         days: [],
@@ -78,7 +120,7 @@ describe('CreateJobSeekerDto', () => {
         'travelMiles',
         'workAuthorized',
         'workStatus',
-        'zip',
+        'postalCode',
       ].sort(),
     );
   });

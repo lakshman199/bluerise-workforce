@@ -70,6 +70,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": ["pdfjs-dist/legacy/build/pdf.worker.min.mjs"]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "bluerise-web:build:production"

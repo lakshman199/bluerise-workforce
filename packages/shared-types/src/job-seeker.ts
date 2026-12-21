@@ -93,12 +93,31 @@ export const RESUME_ALLOWED_MIME_TYPES = [
 ] as const;
 
 /** The JSON part of the multipart request. The resume travels as a separate file part. */
+export function validPostalCode(value: unknown, country: unknown): boolean {
+  if (typeof value !== 'string' || typeof country !== 'string') return false;
+  if (/^(US|USA|United States(?: of America)?)$/i.test(country.trim()))
+    return /^\d{5}(-\d{4})?$/.test(value);
+  if (/^(IN|India)$/i.test(country.trim())) return /^[1-9]\d{5}$/.test(value);
+  return /^[\p{L}\d][\p{L}\d -]{0,18}[\p{L}\d]$/u.test(value);
+}
+
+export const JOB_SEEKER_PREFIXES = ['Mr.', 'Mrs.', 'Miss', 'Ms.', 'Mx.', 'Dr.'] as const;
+export type JobSeekerPrefix = (typeof JOB_SEEKER_PREFIXES)[number];
+
 export interface CreateJobSeekerRequest {
+  titlePrefix?: JobSeekerPrefix;
+  middleName?: string;
+  preferredName?: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  stateProvince: string;
+  country: string;
   firstName: string;
   lastName: string;
   phone: string;
-  email?: string;
-  zip: string;
+  email: string;
+  postalCode: string;
   workStatus: JobSeekerWorkStatus;
   roles: JobSeekerRole[];
   roleOther?: string;

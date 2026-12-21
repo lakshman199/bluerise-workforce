@@ -179,7 +179,9 @@ export class ResumePreview {
       {
         kind: 'chips',
         title: 'Skills',
-        chips: r.skills.map((s) => (r.showLevels ? `${s.name} · ${s.level}` : s.name)),
+        chips: r.skills.map((s) =>
+          r.showLevels && s.level ? `${s.name} · ${s.level}` : s.name,
+        ),
         empty: 'Add skills on the left',
       },
       {

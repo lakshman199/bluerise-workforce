@@ -1,8 +1,4 @@
-import {
-  type CountryCode,
-  getCountries,
-  getCountryCallingCode,
-} from 'libphonenumber-js/min';
+import { REGION_DIAL_CODES } from './region-dial-codes';
 
 /** One choice in the phone country code dropdown. */
 export interface PhoneCountry {
@@ -23,22 +19,21 @@ function flagEmoji(code: string): string {
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
-function toPhoneCountry(code: CountryCode): PhoneCountry {
+function toPhoneCountry([code, dial]: readonly [string, string]): PhoneCountry {
   return {
     code,
     name: regionNames.of(code) ?? code,
-    dial: `+${getCountryCallingCode(code)}`,
+    dial,
     flag: flagEmoji(code),
   };
 }
 
-const sorted = getCountries()
-  .map(toPhoneCountry)
-  .sort((a, b) => a.name.localeCompare(b.name));
+const sorted = REGION_DIAL_CODES.map(toPhoneCountry).sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 /**
- * Every country with its calling code, from libphonenumber-js (kept up to date by that
- * library, not typed by hand). The United States comes first, then A to Z.
+ * Every country with its calling code from libphonenumber-js. The United States comes first, then A to Z.
  */
 export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
   ...sorted.filter((c) => c.code === DEFAULT_PHONE_COUNTRY),

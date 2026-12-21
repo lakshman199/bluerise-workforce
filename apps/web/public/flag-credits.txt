@@ -1,0 +1,5 @@
+The Twemoji Country Flags font is distributed unchanged from country-flag-emoji-polyfill.
+Flag artwork by Twitter and other Twemoji contributors.
+https://github.com/twitter/twemoji
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/

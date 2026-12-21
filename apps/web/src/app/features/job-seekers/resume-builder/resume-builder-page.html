@@ -73,7 +73,7 @@
 
   <div class="builder__cols" [class.builder__cols--preview]="previewOnly()">
     @if (!previewOnly()) {
-      <div class="builder__col builder__form" aria-label="Resume form" role="region">
+      <div #editor class="builder__col builder__form" aria-label="Resume form" role="region">
         @for (section of sections; track section.id; let n = $index) {
           <section class="builder__section" [id]="'rb-sec-' + section.id">
             <h2 class="builder__section-heading">
@@ -101,7 +101,7 @@
                       @if (done()[section.id]) {
                         <span aria-hidden="true">✓</span>
                       }
-                      {{ weights[section.id] }}%
+                      {{ sectionPercent }}%
                       <span class="br-sr-only">
                         {{
                           done()[section.id]
@@ -111,7 +111,9 @@
                       </span>
                     </span>
                   </span>
-                  <span class="builder__section-sub">{{ section.sub }}</span>
+                  @if (section.sub) {
+                    <span class="builder__section-sub">{{ section.sub }}</span>
+                  }
                 </span>
                 <svg
                   class="builder__chevron"
@@ -129,6 +131,15 @@
             @if (isOpen(section.id)) {
               <div class="builder__panel" [id]="'rb-panel-' + section.id">
                 @switch (section.id) {
+                  @case ('upload') {
+                    <br-resume-upload
+                      [name]="uploadName()"
+                      [status]="uploadStatus()"
+                      [disabled]="restoring()"
+                      (selected)="readUpload($event)"
+                      (skip)="skipUpload(editor)"
+                    />
+                  }
                   @case ('personal') {
                     <div class="builder__grid">
                       <div class="br-field">
@@ -177,8 +188,8 @@
                         <input
                           id="rb-years"
                           class="br-input"
-                          inputmode="numeric"
-                          maxlength="2"
+                          inputmode="decimal"
+                          maxlength="4"
                           [value]="resume().years"
                           [placeholder]="eg(ex.years)"
                           (input)="setDigits('years', $event)"
@@ -911,6 +922,7 @@
                             [attr.aria-label]="'Level for ' + skill.name"
                             (change)="setSkillLevel(i, $event)"
                           >
+                            <option value="" [selected]="!skill.level">Select level</option>
                             @for (level of skillLevels; track level) {
                               <option [value]="level" [selected]="skill.level === level">
                                 {{ level }}
@@ -1134,7 +1146,7 @@
       </div>
     }
 
-    <div class="builder__col builder__preview" role="region" aria-label="Live preview">
+    <div #previewPane class="builder__col builder__preview" role="region" aria-label="Live preview">
       <div class="builder__preview-bar">
         <p class="builder__preview-label">Live preview</p>
         <div class="builder__progress">
