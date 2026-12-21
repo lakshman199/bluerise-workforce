@@ -9,8 +9,8 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
  * Numbered after every migration on main (earlier numbers clashed with other work). "IF NOT EXISTS" lets it run safely on a database that already ran
  * it under an older number.
  */
-export class AddResumeState1788701100000 implements MigrationInterface {
-  name = 'AddResumeState1788701100000';
+export class AddResumeState1788702000000 implements MigrationInterface {
+  name = 'AddResumeState1788702000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
