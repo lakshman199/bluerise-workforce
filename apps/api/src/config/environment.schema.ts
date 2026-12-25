@@ -62,6 +62,17 @@ export const environmentSchema = z
       .string()
       .optional()
       .transform((value) => (value?.trim() ? value.trim() : undefined)),
+    // Optional and SECRET: sends the "your BlueRise profile is ready" emails through
+    // Resend. Emails go out only when both are set. EMAIL_FROM is the sender, e.g.
+    // "BlueRise Workforce <hello@example.com>", on a domain verified in Resend.
+    RESEND_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
+    EMAIL_FROM: z
+      .string()
+      .optional()
+      .transform((value) => (value?.trim() ? value.trim() : undefined)),
   })
   .superRefine((value, ctx) => {
     // A wildcard origin on a credentialed API defeats the point of CORS. Blocking it in

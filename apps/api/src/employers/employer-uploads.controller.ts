@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,6 +20,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -29,6 +31,7 @@ import type {
   EmployerUploadList,
   UploadResumeResult,
 } from '@bluerise/shared-types';
+import type { Response } from 'express';
 
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import type { AuthUser } from '../auth/supabase-auth.service';
@@ -53,7 +56,7 @@ export class EmployerUploadsController {
   @ApiOperation({
     summary: 'Upload one resume (its text) for one of my people',
     description:
-      'Gemini reads the text. A resume with the same email as an earlier upload replaces it.',
+      'Gemini reads the text. A resume with the same email as an earlier upload replaces it. The person on the resume is emailed once, with a link to set up their BlueRise profile, when sending email is switched on.',
   })
   @ApiServiceUnavailableResponse({ description: 'Resume reading is switched off.' })
   @ApiBadGatewayResponse({ description: 'Resume reading failed for this file.' })
@@ -82,6 +85,26 @@ export class EmployerUploadsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<EmployerUploadDetail> {
     return this.uploads.find(user, id);
+  }
+
+  @Get(':id/photo')
+  @ApiOperation({
+    summary: 'The profile photo the person saved on their own BlueRise resume',
+  })
+  @ApiProduces('image/jpeg', 'image/png')
+  @ApiOkResponse({ description: 'The photo.' })
+  @ApiNotFoundResponse({ description: 'Not one of my uploads, or no photo saved.' })
+  async photo(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() response: Response,
+  ): Promise<void> {
+    const photo = await this.uploads.photo(user, id);
+    response
+      .status(HttpStatus.OK)
+      .type(photo.contentType)
+      .setHeader('Cache-Control', 'private, no-store')
+      .send(photo.data);
   }
 
   @Delete(':id')

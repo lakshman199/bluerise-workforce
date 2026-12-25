@@ -12,6 +12,11 @@ export const RESUME_NOT_SAVED_YET =
 export const RESUME_UNSAVED_CHANGES = 'You have unsaved changes.';
 export const RESUME_LOADING = 'Loading your saved resume…';
 export const RESUME_DRAFT_BACK = 'Your resume is back. Press Save resume to keep it.';
+/** Shown when the builder starts from a resume the person's employer uploaded. */
+export function resumeFromEmployerNotice(company: string): string {
+  const who = company.trim() || 'Your employer';
+  return `${who} shared your resume with us, so we filled this in from it. Check the details, add your photo and 90-second pitch, then press Save resume.`;
+}
 export const RESUME_DELETE_CONFIRM =
   'Delete your saved resume? What is on the screen stays until you leave the page.';
 export const RESUME_DELETED = 'Your saved resume was deleted.';

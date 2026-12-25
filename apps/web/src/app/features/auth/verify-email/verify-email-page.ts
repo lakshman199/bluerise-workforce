@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { returnPage } from '../../../core/auth/auth.guards';
 import { AuthService } from '../../../core/auth/auth.service';
 import { sixDigitCode, validationMessage } from '../auth-validation';
 import { FieldError } from '../field-error';
@@ -18,6 +19,9 @@ import { resendCooldown } from '../resend-cooldown';
 export class VerifyEmailPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** Set by sign-up links such as the invitation email; otherwise My account. */
+  private readonly returnUrl = returnPage(this.query.get('returnUrl'));
 
   protected readonly submitting = signal(false);
   protected readonly submitAttempted = signal(false);
@@ -26,10 +30,7 @@ export class VerifyEmailPage {
   protected readonly cooldown = resendCooldown();
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: [
-      inject(ActivatedRoute).snapshot.queryParamMap.get('email') ?? '',
-      [Validators.required, Validators.email],
-    ],
+    email: [this.query.get('email') ?? '', [Validators.required, Validators.email]],
     code: ['', [Validators.required, sixDigitCode]],
   });
 
@@ -59,6 +60,10 @@ export class VerifyEmailPage {
     this.submitting.set(false);
     if (!result.ok) {
       this.failure.set(result.message);
+      return;
+    }
+    if (this.returnUrl) {
+      await this.router.navigateByUrl(this.returnUrl);
       return;
     }
     await this.router.navigate(['/account'], { queryParams: { welcome: 1 } });

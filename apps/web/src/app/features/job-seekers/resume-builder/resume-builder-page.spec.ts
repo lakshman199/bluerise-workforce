@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { SavedResume } from '@bluerise/shared-types';
+import type { EmployerSharedResume, SavedResume } from '@bluerise/shared-types';
 
 import { ResumeParserService } from '../../../core/api/resume-parser.service';
 import { SavedResumeService } from '../../../core/api/saved-resume.service';
@@ -20,9 +20,14 @@ function fakeAuth(signedIn: boolean) {
   };
 }
 
-function fakeSavedResumes(saved: SavedResume | null = null, photo: Blob | null = null) {
+function fakeSavedResumes(
+  saved: SavedResume | null = null,
+  photo: Blob | null = null,
+  fromEmployer: EmployerSharedResume | null = null,
+) {
   return {
     load: vi.fn(() => Promise.resolve(saved)),
+    loadFromEmployer: vi.fn(() => Promise.resolve(fromEmployer)),
     save: vi.fn((resume: object) =>
       Promise.resolve({
         resume: resume as Record<string, unknown>,
@@ -51,9 +56,10 @@ describe('ResumeBuilderPage', () => {
     signedIn = false,
     saved: SavedResume | null = null,
     photo: Blob | null = null,
+    fromEmployer: EmployerSharedResume | null = null,
   ) {
     TestBed.resetTestingModule();
-    savedResumes = fakeSavedResumes(saved, photo);
+    savedResumes = fakeSavedResumes(saved, photo, fromEmployer);
     TestBed.configureTestingModule({
       imports: [ResumeBuilderPage],
       providers: [
@@ -817,6 +823,29 @@ describe('ResumeBuilderPage', () => {
       expect(root.querySelector<HTMLInputElement>('#rb-category-other')?.value).toBe(
         'My own category',
       );
+    });
+
+    it('starts from the resume an employer uploaded when nothing is saved yet', async () => {
+      await setUp(true, null, null, {
+        company: 'Acme Logistics',
+        uploadedAt: '2026-12-20T10:00:00.000Z',
+        text: 'Maria Lopez\nmaria@example.com',
+        parsed: { firstName: 'Maria', lastName: 'Lopez', email: 'maria@example.com' },
+      } as EmployerSharedResume);
+
+      expect(savedResumes.loadFromEmployer).toHaveBeenCalledTimes(1);
+      expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Maria');
+      expect(status()).toContain('Acme Logistics shared your resume with us');
+      expect(savedResumes.save).not.toHaveBeenCalled();
+    });
+
+    it('never replaces a saved resume with the employer’s upload', async () => {
+      await setUp(true, {
+        resume: { first: 'Maria' },
+        updatedAt: '2026-12-14T09:00:00.000Z',
+        hasPhoto: false,
+      });
+      expect(savedResumes.loadFromEmployer).not.toHaveBeenCalled();
     });
 
     it('saves, then notices new changes', async () => {

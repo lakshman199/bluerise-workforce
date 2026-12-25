@@ -18,9 +18,8 @@ import { FormAlert } from '../form-alert';
 export class LogInPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly returnUrl = safeReturnUrl(
-    inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'),
-  );
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly returnUrl = safeReturnUrl(this.query.get('returnUrl'));
 
   protected readonly submitting = signal(false);
   protected readonly submitAttempted = signal(false);
@@ -28,7 +27,11 @@ export class LogInPage {
   protected readonly failure = signal<{ code: string; message: string } | null>(null);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    // Filled in by links such as the invitation email's sign-up page.
+    email: [
+      (this.query.get('email') ?? '').trim().slice(0, 254),
+      [Validators.required, Validators.email],
+    ],
     password: ['', Validators.required],
   });
 
@@ -70,6 +73,11 @@ export class LogInPage {
       this.failure.set(result);
       return;
     }
-    await this.router.navigate(['/verify-email'], { queryParams: { email } });
+    await this.router.navigate(['/verify-email'], {
+      queryParams: {
+        email,
+        ...(this.returnUrl !== '/' ? { returnUrl: this.returnUrl } : {}),
+      },
+    });
   }
 }

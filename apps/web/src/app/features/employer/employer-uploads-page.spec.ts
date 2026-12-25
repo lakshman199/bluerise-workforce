@@ -17,6 +17,8 @@ const SAVED: EmployerUploadSummary = {
   title: 'Forklift Operator',
   city: 'Newark',
   uploadedAt: '2026-12-20T10:00:00.000Z',
+  invitedAt: null,
+  profileComplete: false,
 };
 
 function file(name: string): File {
@@ -66,8 +68,14 @@ describe('EmployerUploadsPage', () => {
 
   it('reads each PDF or Word file one at a time, skips other files and lists the result', async () => {
     service.upload
-      .mockResolvedValueOnce({ ...SAVED, replaced: false })
-      .mockResolvedValueOnce({ ...SAVED, id: 'u-2', name: 'Sam Patel', replaced: true });
+      .mockResolvedValueOnce({ ...SAVED, replaced: false, invitedNow: false })
+      .mockResolvedValueOnce({
+        ...SAVED,
+        id: 'u-2',
+        name: 'Sam Patel',
+        replaced: true,
+        invitedNow: false,
+      });
     const { fixture, root } = await render();
     service.list.mockResolvedValue({ items: [SAVED], total: 1 });
 
@@ -94,7 +102,7 @@ describe('EmployerUploadsPage', () => {
     extractor.extract.mockResolvedValueOnce(null);
     service.upload
       .mockRejectedValueOnce(apiError(429))
-      .mockResolvedValueOnce({ ...SAVED, replaced: false });
+      .mockResolvedValueOnce({ ...SAVED, replaced: false, invitedNow: false });
     const { fixture, root } = await render();
 
     pick(root, [file('scan.pdf'), file('maria.pdf')]);

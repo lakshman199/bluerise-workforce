@@ -43,8 +43,16 @@ export interface AuthConfig {
   supabaseSecretKey: string | null;
 }
 
+export interface EmailConfig {
+  /** Secret. Null when not configured, which switches invitation emails off. */
+  resendApiKey: string | null;
+  /** Sender address; null when not configured. */
+  from: string | null;
+}
+
 export interface Configuration {
   ai: AiConfig;
+  email: EmailConfig;
   auth: AuthConfig;
   app: AppConfig;
   database: DatabaseConfig;
@@ -64,6 +72,10 @@ export function buildConfiguration(env: ValidatedEnvironment): Configuration {
   return {
     ai: {
       anthropicApiKey: env.ANTHROPIC_API_KEY ?? null,
+    },
+    email: {
+      resendApiKey: env.RESEND_API_KEY ?? null,
+      from: env.EMAIL_FROM ?? null,
     },
     auth: {
       supabaseUrl: env.SUPABASE_URL ?? null,

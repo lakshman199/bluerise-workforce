@@ -4,6 +4,7 @@ import type {
   AiConfig,
   AppConfig,
   AuthConfig,
+  EmailConfig,
   Configuration,
   DatabaseConfig,
   LoggingConfig,
@@ -28,6 +29,10 @@ export class AppConfigService {
 
   get app(): AppConfig {
     return this.configuration.app;
+  }
+
+  get email(): EmailConfig {
+    return this.configuration.email;
   }
 
   get auth(): AuthConfig {

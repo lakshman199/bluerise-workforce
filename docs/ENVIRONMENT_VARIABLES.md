@@ -61,3 +61,17 @@ Set `GEMINI_API_KEY` in the API environment only for Gemini parsing. Keep this s
 out of the browser and Git. Resume Builder can fall back to local extraction when the
 parser is unavailable. Employer resume uploads (`/employer`) need it: without it they
 are refused with a 503.
+
+## Invitation emails
+
+When an employer uploads a resume with an email address, the API emails that person once
+("Your BlueRise profile is ready to finish") through [Resend](https://resend.com). The
+link opens sign-up with their email filled in, then the resume builder, which starts
+from the uploaded resume. Once they save it, the employer sees their own BlueRise
+resume.
+
+- `RESEND_API_KEY` (**secret**) and `EMAIL_FROM` (the sender, for example
+  `BlueRise Workforce <hello@your-domain>`, on a domain verified in Resend): set both in
+  the API environment. Without either, uploads still work and no email is sent.
+- `FRONTEND_URL` must be the public website address. The links are built from it, and a
+  production-like API refuses to send links that point at `localhost`.

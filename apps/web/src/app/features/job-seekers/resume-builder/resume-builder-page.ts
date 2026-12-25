@@ -30,6 +30,7 @@ import {
   RESUME_DELETE_CONFIRM,
   RESUME_DELETE_FAILED,
   RESUME_DRAFT_BACK,
+  resumeFromEmployerNotice,
   RESUME_LOADING,
   RESUME_LOAD_FAILED,
   RESUME_MEDIA_NOT_SAVED,
@@ -72,6 +73,7 @@ import { formatPhoneInput } from '../../../core/phone/phone-format';
 import { NO_CROP, PhotoEditor, type PhotoCrop } from './photo-editor';
 import { PitchBox } from './pitch-box';
 import { resumeFromSaved } from './saved-resume';
+import { resumeFromUpload } from '../../employer/uploaded-resume';
 import { ResumePreview } from './resume-preview';
 import { VideoRecorder } from './video-recorder';
 
@@ -405,6 +407,8 @@ export class ResumeBuilderPage {
           this.applyResume(saved.resume);
           this.markSaved(saved.updatedAt);
           if (saved.hasPhoto) await this.restorePhoto();
+        } else if (draft === null) {
+          await this.startFromEmployer();
         }
       } catch (error) {
         this.problem(`${RESUME_LOAD_FAILED} ${toApiError(error).message}`);
@@ -415,6 +419,26 @@ export class ResumeBuilderPage {
     if (draft !== null) {
       this.applyResume(draft);
       if (this.auth.isSignedIn()) this.notice(RESUME_DRAFT_BACK);
+    }
+  }
+
+  /**
+   * Nothing saved yet: start from the resume an employer uploaded with this person's
+   * verified email, if there is one. Not saved until they press Save resume.
+   */
+  private async startFromEmployer(): Promise<void> {
+    try {
+      const shared = await this.savedResumes.loadFromEmployer();
+      if (!shared) return;
+      // Uploads have no photo or video; the person adds their own, so show both again.
+      this.applyResume({
+        ...resumeFromUpload(shared.text, shared.parsed),
+        showPhoto: true,
+        showVideo: true,
+      });
+      this.notice(resumeFromEmployerNotice(shared.company));
+    } catch {
+      // Starting empty is fine: they can still upload their own resume or type it in.
     }
   }
 

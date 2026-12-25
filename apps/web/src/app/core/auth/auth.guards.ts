@@ -59,3 +59,12 @@ export function safeReturnUrl(value: string | null | undefined): string {
   }
   return '/';
 }
+
+/**
+ * A same-site page to return to after sign-up, or null when none was given or it was not
+ * safe to follow (then the usual next page is used).
+ */
+export function returnPage(value: string | null | undefined): string | null {
+  const safe = safeReturnUrl(value);
+  return safe === '/' ? null : safe;
+}
