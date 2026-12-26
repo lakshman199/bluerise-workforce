@@ -45,6 +45,14 @@ export class EmployerUploadRow {
   @Column({ type: 'varchar', length: 120, default: '' })
   city: string;
 
+  /** When the "your BlueRise profile is ready" email was sent; null until then. */
+  @Column({ name: 'invited_at', type: 'timestamptz', nullable: true })
+  invitedAt: Date | null;
+
+  /** The job seeker who logged in with this email (verified), once they have. */
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

@@ -8,14 +8,19 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+  type EmployerSharedResume,
   RESUME_PHOTO_MAX_BYTES,
   SAVED_RESUME_MAX_BYTES,
   type SavedResume,
   resumeCountryCode,
   resumeStateCode,
 } from '@bluerise/shared-types';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
+import type { AuthUser } from '../auth/supabase-auth.service';
+import { EmployerUploadRow } from '../employers/employer-upload.entity';
+import { EmployerRow } from '../employers/employer.entity';
 
 import {
   PhotoStorageService,
@@ -34,14 +39,59 @@ export class ResumesService {
     @InjectRepository(SavedResumeRow)
     private readonly rows: Repository<SavedResumeRow>,
     private readonly photos: PhotoStorageService,
+    @InjectRepository(EmployerUploadRow)
+    private readonly uploads: Repository<EmployerUploadRow>,
+    @InjectRepository(EmployerRow)
+    private readonly employers: Repository<EmployerRow>,
   ) {}
 
-  async find(userId: string): Promise<SavedResume | null> {
-    const row = await this.rows.findOne({ where: { userId } });
+  async find(user: AuthUser): Promise<SavedResume | null> {
+    await this.linkUploads(user);
+    const row = await this.rows.findOne({ where: { userId: user.id } });
     return row ? toSaved(row) : null;
   }
 
-  async save(userId: string, resume: Record<string, unknown>): Promise<SavedResume> {
+  /**
+   * The newest resume an employer uploaded with this person's verified email, for the
+   * resume builder to start from. Null when there is none, or the email is not verified.
+   */
+  async fromEmployer(user: AuthUser): Promise<EmployerSharedResume | null> {
+    const email = verifiedEmail(user);
+    if (!email) return null;
+    await this.linkUploads(user);
+    const upload = await this.uploads.findOne({
+      where: { email },
+      order: { updatedAt: 'DESC' },
+    });
+    if (!upload) return null;
+    const employer = await this.employers.findOne({ where: { id: upload.employerId } });
+    return {
+      company: employer?.companyName ?? '',
+      uploadedAt: upload.updatedAt.toISOString(),
+      text: upload.resumeText,
+      parsed: upload.parsed,
+    };
+  }
+
+  /**
+   * Links employer uploads with this person's verified email to their account, so those
+   * employers see the resume they save themselves. Supabase only confirms an email after
+   * its owner typed in the code sent to it, so nobody can claim someone else's uploads.
+   */
+  private async linkUploads(user: AuthUser): Promise<void> {
+    const email = verifiedEmail(user);
+    if (!email) return;
+    const { affected } = await this.uploads.update(
+      { email, userId: IsNull() },
+      // Keep `updated_at`: it is the date the employer uploaded the resume.
+      { userId: user.id, updatedAt: () => '"updated_at"' },
+    );
+    if (affected)
+      this.logger.log(`Linked ${affected} employer upload(s) to a job seeker`);
+  }
+
+  async save(user: AuthUser, resume: Record<string, unknown>): Promise<SavedResume> {
+    const userId = user.id;
     if (Buffer.byteLength(JSON.stringify(resume), 'utf8') > SAVED_RESUME_MAX_BYTES) {
       throw new PayloadTooLargeException(
         'This resume is too long to save. Please shorten some sections.',
@@ -65,6 +115,7 @@ export class ResumesService {
     const row = await this.rows.findOne({ where: { userId } });
     // Never log the resume itself: it holds names, contact details and work history.
     this.logger.log('Saved resume stored');
+    await this.linkUploads(user);
     return { resume, updatedAt: updatedAt.toISOString(), hasPhoto: !!row?.photoPath };
   }
 
@@ -126,6 +177,12 @@ function toSaved(row: SavedResumeRow): SavedResume {
     updatedAt: row.updatedAt.toISOString(),
     hasPhoto: !!row.photoPath,
   };
+}
+
+/** The login email in lower case, only once Supabase has confirmed the person owns it. */
+function verifiedEmail(user: AuthUser): string | null {
+  const email = user.email?.trim().toLowerCase();
+  return user.emailConfirmed && email ? email : null;
 }
 
 function label(value: unknown): string | null {

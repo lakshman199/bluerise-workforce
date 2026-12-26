@@ -7,6 +7,11 @@
         Upload your workers’ resumes, one file or a whole folder at a time. We read each PDF or Word
         file and fill in the details. Only you and BlueRise can see them.
       </p>
+      <p class="admin__lead">
+        We email each person whose resume has an email address, so they can finish their own
+        BlueRise profile with a photo and a 90-second pitch. Once they save it, you see their
+        profile here.
+      </p>
     </header>
 
     <div
@@ -127,6 +132,7 @@
               <th scope="col">Contact</th>
               <th scope="col">City</th>
               <th scope="col">Uploaded</th>
+              <th scope="col">BlueRise profile</th>
               <th scope="col"><span class="br-sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -155,6 +161,18 @@
                 </td>
                 <td>{{ item.city || '—' }}</td>
                 <td class="admin__nowrap">{{ formatDate(item.uploadedAt) }}</td>
+                <td class="admin__nowrap">
+                  @if (item.profileComplete) {
+                    <span class="br-badge br-badge--success">Completed</span>
+                  } @else if (item.invitedAt) {
+                    <span class="br-badge br-badge--info">Invited</span>
+                    <span class="admin__muted">{{ formatDate(item.invitedAt) }}</span>
+                  } @else if (!item.email) {
+                    <span class="br-badge br-badge--neutral">No email</span>
+                  } @else {
+                    <span class="br-badge br-badge--neutral">Not invited yet</span>
+                  }
+                </td>
                 <td>
                   <button
                     type="button"

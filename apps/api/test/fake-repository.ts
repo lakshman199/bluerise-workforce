@@ -76,7 +76,14 @@ export class FakeRepository<T extends Row> {
 
   async update(where: Where, patch: Partial<T>) {
     const found = this.rows.filter((row) => matches(row, where));
-    for (const row of found) Object.assign(row, patch, { updatedAt: new Date() });
+    // Like TypeORM: `updatedAt` moves on unless the patch sets it. A function is raw SQL,
+    // such as '"updated_at"' to keep the current value.
+    for (const row of found) {
+      const { updatedAt, ...rest } = patch as Partial<T> & { updatedAt?: unknown };
+      Object.assign(row, rest);
+      if (updatedAt === undefined) Object.assign(row, { updatedAt: new Date() });
+      else if (typeof updatedAt !== 'function') Object.assign(row, { updatedAt });
+    }
     return { affected: found.length };
   }
 
@@ -124,6 +131,7 @@ function matches(row: Row, where: Where): boolean {
     if (expected instanceof FindOperator) {
       if (expected.type === 'moreThan')
         return (actual as Date) > (expected.value as Date);
+      if (expected.type === 'isNull') return actual == null;
       if (expected.type === 'in') return (expected.value as unknown[]).includes(actual);
       if (expected.type === 'ilike')
         return likeMatches(String(actual ?? ''), String(expected.value));

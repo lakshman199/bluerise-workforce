@@ -29,7 +29,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { RESUME_PHOTO_MAX_BYTES, type SavedResume } from '@bluerise/shared-types';
+import {
+  type EmployerSharedResume,
+  RESUME_PHOTO_MAX_BYTES,
+  type SavedResume,
+} from '@bluerise/shared-types';
 import type { Response } from 'express';
 
 import { CurrentUser, SupabaseAuthGuard } from '../auth/supabase-auth.guard';
@@ -69,7 +73,18 @@ export class ResumesController {
   })
   @ApiOkResponse({ type: MaybeSavedResumeDto })
   find(@CurrentUser() user: AuthUser): Promise<SavedResume | null> {
-    return this.resumes.find(user.id);
+    return this.resumes.find(user);
+  }
+
+  @Get('from-employer')
+  @ApiOperation({
+    summary: 'The newest resume an employer uploaded with my verified email',
+    description:
+      'For the resume builder to start from. Answers `{ "data": null }` when there is none or the login email is not verified yet.',
+  })
+  @ApiOkResponse({ description: '{ company, uploadedAt, text, parsed } or null' })
+  fromEmployer(@CurrentUser() user: AuthUser): Promise<EmployerSharedResume | null> {
+    return this.resumes.fromEmployer(user);
   }
 
   @Put()
@@ -77,7 +92,7 @@ export class ResumesController {
   @ApiOperation({ summary: 'Save my resume (replaces the saved copy)' })
   @ApiOkResponse({ type: SavedResumeDto })
   save(@CurrentUser() user: AuthUser, @Body() body: SaveResumeDto): Promise<SavedResume> {
-    return this.resumes.save(user.id, body.resume);
+    return this.resumes.save(user, body.resume);
   }
 
   @Delete()

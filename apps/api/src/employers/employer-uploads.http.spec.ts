@@ -18,7 +18,11 @@ import { AdminGuard } from '../auth/admin.guard';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { type AuthUser, SupabaseAuthService } from '../auth/supabase-auth.service';
 import { ResponseEnvelopeInterceptor } from '../common/interceptors/response-envelope.interceptor';
+import { AppConfigService } from '../config/app-config.service';
+import { EmailService, type OutgoingEmail } from '../email/email.service';
 import { ResumeParserService } from '../resume-parser/resume-parser.service';
+import { PhotoStorageService } from '../resumes/photo-storage.service';
+import { SavedResumeRow } from '../resumes/saved-resume.entity';
 import { AdminUploadsController } from './admin-uploads.controller';
 import { EmployerUploadRow } from './employer-upload.entity';
 import { EmployerUploadsController } from './employer-uploads.controller';
@@ -128,7 +132,17 @@ describe('Employer resume uploads', () => {
   let app: INestApplication;
   let employers: FakeRepository<EmployerRow>;
   let uploads: FakeRepository<EmployerUploadRow>;
+  let resumes: FakeRepository<SavedResumeRow>;
   const parser = { parse: jest.fn() };
+  const email = {
+    enabled: true,
+    send: jest.fn<Promise<boolean>, [OutgoingEmail]>(),
+  };
+  const photos = { get: jest.fn() };
+  const config = {
+    app: { frontendUrl: 'https://bluerise.example' },
+    isProductionLike: true,
+  };
 
   beforeAll(async () => {
     jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
@@ -138,6 +152,7 @@ describe('Employer resume uploads', () => {
       companyCode: 'employers_company_code_key',
     });
     uploads = new FakeRepository<EmployerUploadRow>();
+    resumes = new FakeRepository<SavedResumeRow>();
 
     const moduleRef = await Test.createTestingModule({
       controllers: [EmployerUploadsController, AdminUploadsController],
@@ -159,6 +174,10 @@ describe('Employer resume uploads', () => {
         { provide: ResumeParserService, useValue: parser },
         { provide: getRepositoryToken(EmployerRow), useValue: employers },
         { provide: getRepositoryToken(EmployerUploadRow), useValue: uploads },
+        { provide: getRepositoryToken(SavedResumeRow), useValue: resumes },
+        { provide: EmailService, useValue: email },
+        { provide: PhotoStorageService, useValue: photos },
+        { provide: AppConfigService, useValue: config },
       ],
     }).compile();
 
@@ -185,7 +204,12 @@ describe('Employer resume uploads', () => {
   beforeEach(() => {
     employers.rows = [];
     uploads.rows = [];
+    resumes.rows = [];
     parser.parse.mockReset().mockResolvedValue(MARIA);
+    email.enabled = true;
+    email.send.mockReset().mockResolvedValue(true);
+    photos.get.mockReset();
+    config.app.frontendUrl = 'https://bluerise.example';
   });
 
   const server = () => app.getHttpServer();
@@ -316,6 +340,141 @@ describe('Employer resume uploads', () => {
       .set(as('bolt'))
       .expect(404);
     expect(uploads.rows).toHaveLength(2);
+  });
+
+  describe('invitation emails', () => {
+    it('emails the person once with a sign-up link, and shows when', async () => {
+      const first = await upload('acme');
+
+      expect(email.send).toHaveBeenCalledTimes(1);
+      const sent = email.send.mock.calls[0]![0];
+      expect(sent.to).toBe('maria.lopez@example.com');
+      expect(sent.subject).toBe('Your BlueRise profile is ready to finish');
+      expect(sent.text).toContain('Hi Maria,');
+      expect(sent.text).toContain('Acme Logistics shared your resume');
+      expect(sent.text).toContain(
+        'https://bluerise.example/sign-up?email=maria.lopez%40example.com&type=job_seeker&returnUrl=%2Fjob-seekers%2Fresume-builder',
+      );
+      expect(sent.idempotencyKey).toBe(`employer-upload-invite-${first.body.data.id}`);
+      expect(first.body.data.invitedAt).toEqual(expect.any(String));
+      expect(first.body.data.invitedNow).toBe(true);
+      expect(first.body.data.profileComplete).toBe(false);
+
+      // Uploading the same person again does not email them again.
+      const again = await upload('acme', 'maria-new.pdf');
+      expect(email.send).toHaveBeenCalledTimes(1);
+      expect(again.body.data).toMatchObject({ invitedNow: false, replaced: true });
+    });
+
+    it('escapes names in the email', async () => {
+      parser.parse.mockResolvedValue({ ...MARIA, firstName: '<b>Maria</b>' });
+      await upload('acme');
+      expect(email.send.mock.calls[0]![0].html).toContain('Hi &lt;b&gt;Maria&lt;/b&gt;,');
+    });
+
+    it('saves the upload without emailing when there is no email, sending is off or fails', async () => {
+      parser.parse.mockResolvedValueOnce({ ...MARIA, email: null });
+      const noAddress = await upload('acme', 'no-email.pdf');
+      expect(noAddress.status).toBe(200);
+      expect(email.send).not.toHaveBeenCalled();
+
+      email.enabled = false;
+      expect((await upload('acme')).body.data.invitedAt).toBeNull();
+      expect(email.send).not.toHaveBeenCalled();
+
+      // Switched on later: the next upload of the same person sends it.
+      email.enabled = true;
+      email.send.mockResolvedValueOnce(false);
+      expect((await upload('acme')).body.data.invitedAt).toBeNull();
+      expect((await upload('acme')).body.data.invitedAt).toEqual(expect.any(String));
+      expect(uploads.rows).toHaveLength(2);
+    });
+
+    it('never sends a localhost link from production', async () => {
+      config.app.frontendUrl = 'http://localhost:4200';
+      expect((await upload('acme')).status).toBe(200);
+      expect(email.send).not.toHaveBeenCalled();
+    });
+
+    it('does not email someone who already logged in with that email', async () => {
+      await upload('acme');
+      uploads.rows[0]!.userId = PEOPLE['seeker']!.id;
+      uploads.rows[0]!.invitedAt = null;
+      email.send.mockClear();
+      await upload('acme');
+      expect(email.send).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the person’s own BlueRise resume', () => {
+    const SEEKER_ID = PEOPLE['seeker']!.id;
+
+    async function linkedUpload() {
+      const created = (await upload('acme')).body.data as { id: string };
+      uploads.rows[0]!.userId = SEEKER_ID;
+      await resumes.save({
+        userId: SEEKER_ID,
+        data: { first: 'Maria', pitch: 'Hello' },
+        photoPath: `${SEEKER_ID}/photo`,
+      });
+      return created.id;
+    }
+
+    it('shows as complete in the list and replaces the upload in the detail', async () => {
+      const id = await linkedUpload();
+
+      const list = await request(server())
+        .get('/api/v1/employer/uploads')
+        .set(as('acme'))
+        .expect(200);
+      expect(list.body.data.items[0]).toMatchObject({ id, profileComplete: true });
+
+      const detail = await request(server())
+        .get(`/api/v1/employer/uploads/${id}`)
+        .set(as('acme'))
+        .expect(200);
+      expect(detail.body.data.profile).toEqual({
+        resumeId: resumes.rows[0]!.id,
+        resume: { first: 'Maria', pitch: 'Hello' },
+        updatedAt: expect.any(String),
+        hasPhoto: true,
+      });
+    });
+
+    it('serves its photo to that employer only', async () => {
+      const id = await linkedUpload();
+      photos.get.mockResolvedValue({
+        contentType: 'image/jpeg',
+        data: Buffer.from('jpg'),
+      });
+
+      const response = await request(server())
+        .get(`/api/v1/employer/uploads/${id}/photo`)
+        .set(as('acme'))
+        .expect(200);
+      expect(response.headers['content-type']).toContain('image/jpeg');
+      expect(photos.get).toHaveBeenCalledWith(`${SEEKER_ID}/photo`);
+
+      await request(server())
+        .get(`/api/v1/employer/uploads/${id}/photo`)
+        .set(as('bolt'))
+        .expect(404);
+    });
+
+    it('falls back to the upload once the person deletes their resume', async () => {
+      const id = await linkedUpload();
+      resumes.rows = [];
+
+      const detail = await request(server())
+        .get(`/api/v1/employer/uploads/${id}`)
+        .set(as('acme'))
+        .expect(200);
+      expect(detail.body.data.profile).toBeNull();
+      await request(server())
+        .get(`/api/v1/employer/uploads/${id}/photo`)
+        .set(as('acme'))
+        .expect(404);
+    });
   });
 
   describe('admin', () => {

@@ -16,7 +16,7 @@
         @if (failure(); as failure) {
           <br-form-alert [message]="failure.message">
             @if (failure.code === 'user_already_exists') {
-              <a routerLink="/log-in">Go to login</a>
+              <a routerLink="/log-in" [queryParams]="logInParams">Go to login</a>
             }
           </br-form-alert>
         }
@@ -170,7 +170,7 @@
 
       <p class="auth__footer">
         Already have an account?
-        <a routerLink="/log-in">Log in</a>
+        <a routerLink="/log-in" [queryParams]="logInParams">Log in</a>
       </p>
     </div>
   </div>

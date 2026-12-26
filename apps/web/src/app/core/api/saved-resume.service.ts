@@ -1,6 +1,10 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { ApiResponse, SavedResume } from '@bluerise/shared-types';
+import type {
+  ApiResponse,
+  EmployerSharedResume,
+  SavedResume,
+} from '@bluerise/shared-types';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
@@ -25,6 +29,18 @@ export class SavedResumeService {
     const headers = await this.headers();
     const response = await firstValueFrom(
       this.http.get<ApiResponse<SavedResume | null>>(this.url, { headers }),
+    );
+    return response.data;
+  }
+
+  /** The newest resume an employer uploaded with my verified email, or null. */
+  async loadFromEmployer(): Promise<EmployerSharedResume | null> {
+    const headers = await this.headers();
+    const response = await firstValueFrom(
+      this.http.get<ApiResponse<EmployerSharedResume | null>>(
+        `${this.url}/from-employer`,
+        { headers },
+      ),
     );
     return response.data;
   }

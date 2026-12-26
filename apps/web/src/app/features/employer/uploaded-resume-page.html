@@ -19,15 +19,44 @@
             }}
           </p>
           <h1>{{ name(r) || 'No name found' }}</h1>
-          <p class="admin__lead">
-            From {{ fileName() }}, uploaded {{ formatDate(uploadedAt(), true) }}. Read
-            automatically: please check the details.
-          </p>
+          @if (profileUpdatedAt()) {
+            <p class="admin__lead">
+              <span class="br-badge br-badge--success">BlueRise profile completed</span>
+              Their own BlueRise profile, last saved {{ formatDate(profileUpdatedAt(), true) }}.
+              First uploaded as {{ fileName() }}.
+            </p>
+          } @else {
+            <p class="admin__lead">
+              From {{ fileName() }}, uploaded {{ formatDate(uploadedAt(), true) }}. Read
+              automatically: please check the details.
+            </p>
+            <p class="admin__lead">
+              @if (invitedAt()) {
+                Invited to finish their BlueRise profile on {{ formatDate(invitedAt(), true) }}.
+                Once they save it, it shows here with their photo and pitch.
+              } @else if (r.email) {
+                Not invited to BlueRise yet.
+              } @else {
+                No email address was found, so they could not be invited to BlueRise.
+              }
+            </p>
+          }
         </div>
         <div class="admin__actions">
           @if (r.email) {
             <a class="br-button br-button--secondary br-button--sm" [href]="'mailto:' + r.email">
               Email
+            </a>
+          }
+          @if (videoLink(); as video) {
+            <a
+              class="br-button br-button--secondary br-button--sm"
+              [href]="video"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch video
+              <span class="br-sr-only">(opens in a new tab)</span>
             </a>
           }
           <button
@@ -41,7 +70,7 @@
       </header>
 
       <div class="admin__resume">
-        <br-resume-preview [resume]="r" />
+        <br-resume-preview [resume]="r" [photo]="photo()" />
       </div>
     }
   </div>

@@ -11,6 +11,9 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { SAVED_RESUME_MAX_BYTES } from '@bluerise/shared-types';
 import request from 'supertest';
 
+import { FakeRepository } from '../../test/fake-repository';
+import { EmployerUploadRow } from '../employers/employer-upload.entity';
+import { EmployerRow } from '../employers/employer.entity';
 import { ResponseEnvelopeInterceptor } from '../common/interceptors/response-envelope.interceptor';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { SupabaseAuthService } from '../auth/supabase-auth.service';
@@ -21,6 +24,8 @@ import { SavedResumeRow } from './saved-resume.entity';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const AUTH = { Authorization: 'Bearer good-token' };
+/** The same person once Supabase has confirmed their email. */
+const VERIFIED = { Authorization: 'Bearer verified-token' };
 const RESUME = {
   first: 'Daniel',
   last: 'Reyes',
@@ -37,6 +42,8 @@ describe('/api/v1/resumes/me', () => {
     update: jest.fn(),
     delete: jest.fn(),
   };
+  const uploads = new FakeRepository<EmployerUploadRow>();
+  const employers = new FakeRepository<EmployerRow>();
   const storage = {
     pathFor: (userId: string) => `${userId}/photo`,
     put: jest.fn(),
@@ -55,13 +62,17 @@ describe('/api/v1/resumes/me', () => {
           provide: SupabaseAuthService,
           useValue: {
             verify: async (token: string) => {
+              const user = { id: USER_ID, email: 'Daniel@Example.com' };
+              if (token === 'verified-token') return { ...user, emailConfirmed: true };
               if (token !== 'good-token') throw new UnauthorizedException();
-              return { id: USER_ID, email: 'daniel@example.com' };
+              return user;
             },
           },
         },
         { provide: getRepositoryToken(SavedResumeRow), useValue: repo },
         { provide: PhotoStorageService, useValue: storage },
+        { provide: getRepositoryToken(EmployerUploadRow), useValue: uploads },
+        { provide: getRepositoryToken(EmployerRow), useValue: employers },
       ],
     }).compile();
 
@@ -93,6 +104,87 @@ describe('/api/v1/resumes/me', () => {
     storage.put.mockReset().mockResolvedValue(undefined);
     storage.get.mockReset();
     storage.remove.mockReset().mockResolvedValue(undefined);
+    uploads.rows = [];
+    employers.rows = [];
+  });
+
+  describe('resumes an employer uploaded', () => {
+    const OLD = new Date('2026-12-01T10:00:00.000Z');
+    const NEW = new Date('2026-12-20T10:00:00.000Z');
+
+    beforeEach(async () => {
+      employers.rows = [
+        { id: 'e1', companyName: 'Acme Logistics' } as EmployerRow,
+        { id: 'e2', companyName: 'Bolt Freight' } as EmployerRow,
+      ];
+      uploads.rows = [
+        upload('u1', 'e1', 'daniel@example.com', OLD, 'old text'),
+        upload('u2', 'e2', 'daniel@example.com', NEW, 'new text'),
+        upload('u3', 'e1', 'someone@example.com', NEW, 'other'),
+      ];
+    });
+
+    function upload(
+      id: string,
+      employerId: string,
+      email: string,
+      at: Date,
+      text: string,
+    ) {
+      return {
+        id,
+        employerId,
+        email,
+        resumeText: text,
+        parsed: { firstName: 'Daniel' },
+        updatedAt: at,
+        userId: null,
+      } as unknown as EmployerUploadRow;
+    }
+
+    it('gives the newest one with my verified email and links all of them to me', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/resumes/me/from-employer')
+        .set(VERIFIED)
+        .expect(200);
+
+      expect(response.body.data).toEqual({
+        company: 'Bolt Freight',
+        uploadedAt: NEW.toISOString(),
+        text: 'new text',
+        parsed: { firstName: 'Daniel' },
+      });
+      expect(uploads.rows.map((u) => u.userId)).toEqual([USER_ID, USER_ID, null]);
+      // Linking keeps the upload date the employer sees.
+      expect(uploads.rows[0]!.updatedAt).toEqual(OLD);
+    });
+
+    it('gives nothing and links nothing while my email is not verified', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/resumes/me/from-employer')
+        .set(AUTH)
+        .expect(200);
+
+      expect(response.body).toEqual({ data: null });
+      expect(uploads.rows.every((u) => u.userId === null)).toBe(true);
+    });
+
+    it('links my uploads when I save, and never takes over one linked to someone else', async () => {
+      uploads.rows[0]!.userId = '22222222-2222-4222-8222-222222222222';
+      repo.findOne.mockResolvedValue(null);
+
+      await request(app.getHttpServer())
+        .put('/api/v1/resumes/me')
+        .set(VERIFIED)
+        .send({ resume: RESUME })
+        .expect(200);
+
+      expect(uploads.rows.map((u) => u.userId)).toEqual([
+        '22222222-2222-4222-8222-222222222222',
+        USER_ID,
+        null,
+      ]);
+    });
   });
 
   it('refuses every route without a login', async () => {

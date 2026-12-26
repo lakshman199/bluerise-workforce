@@ -15,6 +15,8 @@ const ITEM: AdminUploadSummary = {
   title: 'Forklift Operator',
   city: 'Newark',
   uploadedAt: '2026-12-20T10:00:00.000Z',
+  invitedAt: null,
+  profileComplete: false,
   companyId: 'c-1',
   company: 'Acme Logistics',
 };

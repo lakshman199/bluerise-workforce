@@ -1,11 +1,16 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { SignUpPage } from './sign-up-page';
 
-function setup(signUpResult: unknown = { ok: true }) {
+function setup(signUpResult: unknown = { ok: true }, query: Record<string, string> = {}) {
   const auth = { signUp: vi.fn().mockResolvedValue(signUpResult) };
   TestBed.configureTestingModule({
     imports: [SignUpPage],
@@ -13,6 +18,10 @@ function setup(signUpResult: unknown = { ok: true }) {
       provideZonelessChangeDetection(),
       provideRouter([]),
       { provide: AuthService, useValue: auth },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+      },
     ],
   });
   const router = TestBed.inject(Router);
@@ -44,6 +53,46 @@ async function submit(fixture: ReturnType<typeof setup>['fixture']) {
 }
 
 describe('SignUpPage', () => {
+  it('fills in the email from an invitation link and returns to the resume builder', async () => {
+    const { fixture, root, navigate } = setup(
+      { ok: true },
+      {
+        email: 'maria@example.com',
+        type: 'job_seeker',
+        returnUrl: '/job-seekers/resume-builder',
+      },
+    );
+    expect(root.querySelector<HTMLInputElement>('#signup-email')!.value).toBe(
+      'maria@example.com',
+    );
+    expect(root.querySelector('a[href^="/log-in"]')?.getAttribute('href')).toBe(
+      '/log-in?email=maria@example.com&returnUrl=%2Fjob-seekers%2Fresume-builder',
+    );
+    type(root, 'signup-first-name', 'Maria');
+    type(root, 'signup-last-name', 'Lopez');
+    type(root, 'signup-password', 'Secret123');
+    await submit(fixture);
+
+    expect(navigate).toHaveBeenCalledWith(['/verify-email'], {
+      queryParams: {
+        email: 'maria@example.com',
+        returnUrl: '/job-seekers/resume-builder',
+      },
+    });
+  });
+
+  it('ignores a return page on another website', async () => {
+    const { fixture, root, navigate } = setup(
+      { ok: true },
+      { returnUrl: '//evil.example' },
+    );
+    fillJobSeeker(root);
+    await submit(fixture);
+    expect(navigate).toHaveBeenCalledWith(['/verify-email'], {
+      queryParams: { email: 'ana@example.com' },
+    });
+  });
+
   it('rejects a weak password before contacting Supabase', async () => {
     const { fixture, root, auth } = setup();
     fillJobSeeker(root);

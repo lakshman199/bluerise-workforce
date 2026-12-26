@@ -60,6 +60,17 @@ export class EmployerUploadsService {
     return response.data;
   }
 
+  /** The photo on the person's own saved BlueRise resume. */
+  async photo(id: string): Promise<Blob> {
+    const headers = await this.headers();
+    return firstValueFrom(
+      this.http.get(`${this.url}/${encodeURIComponent(id)}/photo`, {
+        headers,
+        responseType: 'blob',
+      }),
+    );
+  }
+
   async remove(id: string): Promise<void> {
     const headers = await this.headers();
     await firstValueFrom(

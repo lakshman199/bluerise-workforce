@@ -174,7 +174,8 @@ export class EmployerUploadsPage {
         this.setStatus(
           key,
           saved.replaced ? 'replaced' : 'saved',
-          saved.replaced ? `Updated ${who} (same email as before)` : `Saved ${who}`,
+          (saved.replaced ? `Updated ${who} (same email as before)` : `Saved ${who}`) +
+            (saved.invitedNow ? ', invitation emailed' : ''),
         );
         return;
       } catch (error) {
