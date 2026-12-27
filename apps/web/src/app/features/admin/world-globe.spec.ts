@@ -79,4 +79,24 @@ describe('WorldGlobe', () => {
     expect(root.querySelector('.map__chips')).toBeNull();
     expect(root.querySelector('.globe__badges')).toBeNull();
   });
+
+  it('starts facing the home country without picking it', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [WorldGlobe],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const home = TestBed.createComponent(WorldGlobe);
+    home.componentRef.setInput('counts', { US: 8, IN: 3 });
+    home.componentRef.setInput('home', 'IN');
+    const homePicked: string[] = [];
+    home.componentInstance.pick.subscribe((code) => homePicked.push(code));
+    await home.whenStable();
+    const el = home.nativeElement as HTMLElement;
+
+    // India faces us now; Brazil, which faces us at the usual start, is round the back.
+    expect(el.querySelector('path[data-country="IN"]')).not.toBeNull();
+    expect(el.querySelector('path[data-country="BR"]')).toBeNull();
+    expect(homePicked).toEqual([]);
+  });
 });

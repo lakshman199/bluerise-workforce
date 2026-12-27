@@ -26,6 +26,7 @@ import { JOB_CATEGORY_GROUPS } from '../job-seekers/resume-builder/resume-builde
 import { formatDate, safeVideoLink } from './admin-links';
 import { CountryMap } from './country-map';
 import { UsStateMap } from './us-state-map';
+import { browserCountry } from './time-zone-country';
 import { WorldGlobe } from './world-globe';
 
 const PAGE_SIZE = 25;
@@ -45,8 +46,9 @@ function placeLabel(country: string, state: string, city: string): string {
 
 /**
  * Admin only: every saved resume, newest first, with search, a category filter and a world
- * map. Everything about the map lives in the address (?map=1&country=US&state=NJ, or
- * &country=IN&city=Pune), so Back and shared links work.
+ * map. The map shows first; hiding it is remembered in the address (?map=0). Everything
+ * about the map lives in the address (?country=US&state=NJ, or ?country=IN&city=Pune), so
+ * Back and shared links work.
  */
 @Component({
   selector: 'br-admin-resumes-page',
@@ -73,7 +75,9 @@ export class AdminResumesPage {
 
   protected readonly us = US_COUNTRY;
   protected readonly noCountry = NO_COUNTRY;
-  protected readonly showMap = signal(false);
+  protected readonly showMap = signal(true);
+  /** The admin's own country, from their computer's time zone: the globe starts there. */
+  protected readonly homeCountry = browserCountry();
   protected readonly country = signal('');
   protected readonly state = signal('');
   protected readonly city = signal('');
@@ -111,7 +115,8 @@ export class AdminResumesPage {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((params) => {
-        const showMap = params.get('map') === '1';
+        // The map is open unless it was hidden (?map=0). Old links with ?map=1 still work.
+        const showMap = params.get('map') !== '0';
         const country = (params.get('country') ?? '').toUpperCase();
         const state =
           country === US_COUNTRY ? (params.get('state') ?? '').toUpperCase() : '';
@@ -134,7 +139,7 @@ export class AdminResumesPage {
   }
 
   protected toggleMap(): void {
-    this.go({ map: this.showMap() ? null : '1' });
+    this.go({ map: this.showMap() ? '0' : null });
   }
 
   /** Picking the shown country again goes back to the whole world. */

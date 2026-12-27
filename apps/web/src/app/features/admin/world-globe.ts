@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  type OnInit,
   afterNextRender,
   computed,
   effect,
@@ -83,7 +84,7 @@ function reducedMotion(): boolean {
   templateUrl: './world-globe.html',
   styleUrl: './world-globe.scss',
 })
-export class WorldGlobe {
+export class WorldGlobe implements OnInit {
   /** Resumes per country code, e.g. { US: 30, IN: 4 }. Missing countries have none. */
   readonly counts = input.required<Readonly<Record<string, number>>>();
   readonly noCountry = input(0);
@@ -91,6 +92,12 @@ export class WorldGlobe {
   readonly selected = input('');
   /** Small, in the corner next to a country's map: no list, no numbers. */
   readonly compact = input(false);
+  /**
+   * A country to face when the globe first appears, such as the viewer's own (e.g. 'US').
+   * The globe then stays still there instead of turning by itself. Unlike `selected`, it
+   * picks nothing.
+   */
+  readonly home = input('');
   readonly pick = output<string>();
 
   protected readonly size = SIZE;
@@ -167,7 +174,7 @@ export class WorldGlobe {
 
   constructor() {
     afterNextRender(() => {
-      if (!reducedMotion() && !this.selected()) this.startSpin();
+      if (!reducedMotion() && !this.selected() && !this.homeView()) this.startSpin();
     });
     // Picking a country (here or in the address) turns the globe to face it.
     effect(() => {
@@ -177,6 +184,20 @@ export class WorldGlobe {
       });
     });
     inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  ngOnInit(): void {
+    // Inputs are known here, before the first drawing, so the globe never jumps.
+    const home = this.homeView();
+    if (home && !this.selected()) this.rotation.set(home);
+  }
+
+  /** The turn that faces the home country, or null when there is none. */
+  private homeView(): [number, number] | null {
+    const home = this.home();
+    // Some shapes (disputed areas) have no code, so '' must never match one.
+    const country = home ? COUNTRIES.find((c) => c.code === home) : undefined;
+    return country ? facing(country) : null;
   }
 
   protected label(name: string, count: number): string {
@@ -255,11 +276,9 @@ export class WorldGlobe {
     if (!country) return;
     this.stop();
     const from = this.rotation();
-    const to: [number, number] = [
-      // The shorter way round.
-      from[0] + wrap(-country.label[0] - from[0]),
-      clampLat(-country.label[1]),
-    ];
+    const [lon, lat] = facing(country);
+    // The shorter way round.
+    const to: [number, number] = [from[0] + wrap(lon - from[0]), lat];
     if (reducedMotion() || typeof requestAnimationFrame !== 'function') {
       this.rotation.set(to);
       return;
@@ -288,6 +307,11 @@ export class WorldGlobe {
     }
     this.frame = 0;
   }
+}
+
+/** The turn that puts a country in the middle of the globe. */
+function facing(country: Country): [number, number] {
+  return [-country.label[0], clampLat(-country.label[1])];
 }
 
 /** Keeps the poles from flipping over the top. */

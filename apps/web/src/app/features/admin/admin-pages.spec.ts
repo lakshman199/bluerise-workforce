@@ -85,16 +85,13 @@ describe('AdminResumesPage', () => {
       total: 13,
     });
     const { fixture, root } = await render();
-    expect(root.querySelector('br-world-globe')).toBeNull();
-    expect(root.textContent).toContain('Newark, NJ');
-
-    const toggle = button(root, 'World map');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
+    // The map shows first, with the list under it.
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(root.querySelector('br-world-globe')).not.toBeNull();
     });
+    expect(root.textContent).toContain('Newark, NJ');
+    expect(button(root, 'Hide map').getAttribute('aria-expanded')).toBe('true');
     expect(service.countryCounts).toHaveBeenCalledTimes(1);
     expect(service.stateCounts).not.toHaveBeenCalled();
     expect(root.textContent).toContain('17 saved resumes');
@@ -110,7 +107,7 @@ describe('AdminResumesPage', () => {
     expect(root.querySelector('.admin__map-title')?.textContent).toContain(
       'United States',
     );
-    expect(TestBed.inject(Router).url).toBe('/?map=1&country=US#admin-map-top');
+    expect(TestBed.inject(Router).url).toBe('/?country=US#admin-map-top');
     expect(service.list).toHaveBeenLastCalledWith(
       expect.objectContaining({ country: 'US', state: undefined }),
     );
@@ -131,7 +128,7 @@ describe('AdminResumesPage', () => {
       'New Jersey, United States',
     );
     // The address ends with #admin-results, so the router scrolls down to the list.
-    expect(TestBed.inject(Router).url).toBe('/?map=1&country=US&state=NJ#admin-results');
+    expect(TestBed.inject(Router).url).toBe('/?country=US&state=NJ#admin-results');
 
     // Picking a job category applies at once, to the list and to the map's numbers.
     const category = root.querySelector<HTMLSelectElement>('#admin-category')!;
@@ -196,6 +193,15 @@ describe('AdminResumesPage', () => {
     });
     expect(root.querySelector('.admin__world--focused')).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/?map=1#admin-map-top');
+
+    // Hiding the map is remembered in the address, and the list stays.
+    button(root, 'Hide map').click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('br-world-globe')).toBeNull();
+    });
+    expect(TestBed.inject(Router).url).toBe('/?map=0');
+    expect(button(root, 'World map').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('lists saved resumes with links, contact, video and photo', async () => {
