@@ -1,0 +1,142 @@
+<section class="admin">
+  <div class="br-container br-container--wide">
+    <p class="admin__back">
+      <a [routerLink]="backLink">← Talent pool</a>
+    </p>
+
+    @if (loading()) {
+      <p role="status">Loading…</p>
+    } @else if (error()) {
+      <p class="br-alert br-alert--danger" role="alert">{{ error() }}</p>
+    } @else if (entry(); as e) {
+      <header class="admin__header admin__header--row">
+        <div>
+          <p class="admin__eyebrow">{{ audience === 'admin' ? 'Admin only · ' : '' }}Talent pool</p>
+          <h1>{{ fullName(e) || 'No name given' }}</h1>
+          <p class="admin__lead">
+            Joined {{ formatDate(e.submittedAt, true) }}.
+            @if (e.preferredName) {
+              Goes by {{ e.preferredName }}.
+            }
+          </p>
+        </div>
+        <div class="admin__actions">
+          @if (e.email) {
+            <a class="br-button br-button--secondary br-button--sm" [href]="'mailto:' + e.email">
+              Email
+            </a>
+          }
+          @if (e.hasResume) {
+            <button
+              type="button"
+              class="br-button br-button--primary br-button--sm"
+              [disabled]="downloading()"
+              (click)="download(e)"
+            >
+              {{ downloading() ? 'Downloading…' : 'Download resume' }}
+            </button>
+          }
+        </div>
+      </header>
+
+      @if (downloadError()) {
+        <p class="br-alert br-alert--danger" role="alert">{{ downloadError() }}</p>
+      }
+
+      <div class="br-table-wrap">
+        <table class="br-table">
+          <caption class="br-sr-only">Details of {{ fullName(e) }}</caption>
+          <tbody>
+            <tr>
+              <th scope="row">Email</th>
+              <td>{{ e.email || '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Phone</th>
+              <td>{{ e.phone || '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Address</th>
+              <td>
+                {{
+                  placeLabel(
+                    e.addressLine1,
+                    e.addressLine2,
+                    e.city,
+                    e.stateProvince,
+                    e.postalCode,
+                    e.country
+                  ) || '—'
+                }}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Work status</th>
+              <td>{{ workStatusLabel(e.workStatus) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Work wanted</th>
+              <td>{{ rolesLabel(e.roles, e.roleOther) || '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Job type</th>
+              <td>{{ jobTypeLabel(e.jobType) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Experience</th>
+              <td>{{ e.experienceYears === null ? '—' : e.experienceYears + ' years' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Expected pay</th>
+              <td>
+                {{ e.expectedHourlyPay === null ? '—' : '$' + e.expectedHourlyPay + ' an hour' }}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Can start</th>
+              <td>{{ e.earliestStart || '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Travel</th>
+              <td>{{ e.travelMiles === null ? '—' : 'Up to ' + e.travelMiles + ' miles' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Has a car</th>
+              <td>{{ yesNo(e.hasCar) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Authorized to work</th>
+              <td>{{ yesNo(e.workAuthorized) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Languages</th>
+              <td>{{ e.languages || '—' }}</td>
+            </tr>
+            @if (e.certifications.length || e.certificationOther) {
+              <tr>
+                <th scope="row">Certifications</th>
+                <td>{{ certificationsLabel(e.certifications, e.certificationOther) }}</td>
+              </tr>
+            }
+            @if (e.days.length) {
+              <tr>
+                <th scope="row">Days</th>
+                <td>{{ daysLabel(e.days) }}</td>
+              </tr>
+            }
+            @if (e.shifts.length) {
+              <tr>
+                <th scope="row">Shifts</th>
+                <td>{{ shiftsLabel(e.shifts) }}</td>
+              </tr>
+            }
+            <tr>
+              <th scope="row">Resume file</th>
+              <td>{{ e.resumeFileName || 'None sent' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

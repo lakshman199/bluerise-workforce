@@ -10,6 +10,9 @@ export const RESUME_SIGNED_OUT_NOTE = 'Log in to save your resume to your accoun
 export const RESUME_NOT_SAVED_YET =
   'Not saved yet. Press Save resume to keep it in your account.';
 export const RESUME_UNSAVED_CHANGES = 'You have unsaved changes.';
+/** Who can see a saved resume. Shown next to Save resume. */
+export const RESUME_SHARED_NOTE =
+  'Employers on BlueRise and BlueRise staff can see your saved resume, including your contact details, photo and video link, so they can offer you work. Delete it at any time to stop sharing it.';
 export const RESUME_LOADING = 'Loading your saved resume…';
 export const RESUME_DRAFT_BACK = 'Your resume is back. Press Save resume to keep it.';
 /** Shown when the builder starts from a resume the person's employer uploaded. */

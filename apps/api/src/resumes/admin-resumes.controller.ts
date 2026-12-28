@@ -82,7 +82,7 @@ export class AdminResumesController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @CurrentUser() admin: AuthUser,
   ): Promise<AdminResumeDetail> {
-    return this.adminResumes.find(id, admin.id);
+    return this.adminResumes.find(id, `Admin ${admin.id}`);
   }
 
   @Get(':id/photo')

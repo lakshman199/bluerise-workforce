@@ -235,7 +235,7 @@ describe('/api/v1/admin/resumes', () => {
       .get(`/api/v1/admin/resumes/${RESUME_ID}`)
       .set(ADMIN)
       .expect(200);
-    expect(adminResumes.find).toHaveBeenCalledWith(RESUME_ID, 'admin-1');
+    expect(adminResumes.find).toHaveBeenCalledWith(RESUME_ID, 'Admin admin-1');
   });
 
   it('refuses an ID that is not a UUID', async () => {

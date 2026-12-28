@@ -22,8 +22,9 @@ import { SavedResumeRow } from './saved-resume.entity';
 const DEFAULT_LIMIT = 25;
 
 /**
- * Read-only access to every saved resume, for BlueRise admins. Each view is logged with the
- * admin's and the resume's IDs only (never names or contact details).
+ * Read-only access to every saved resume, for BlueRise admins and (list, detail and photo)
+ * employers. Each view is logged with the viewer's and the resume's IDs only (never names
+ * or contact details).
  */
 @Injectable()
 export class AdminResumesService {
@@ -145,10 +146,11 @@ export class AdminResumesService {
     return counts;
   }
 
-  async find(id: string, adminId: string): Promise<AdminResumeDetail> {
+  /** `viewer` is who looked, for the log, e.g. "Admin <id>" or "Employer <id>". */
+  async find(id: string, viewer: string): Promise<AdminResumeDetail> {
     const row = await this.rows.findOne({ where: { id } });
     if (!row) throw new NotFoundException('That resume does not exist.');
-    this.logger.log(`Admin ${adminId} viewed resume ${id}`);
+    this.logger.log(`${viewer} viewed resume ${id}`);
     return {
       id: row.id,
       resume: row.data,

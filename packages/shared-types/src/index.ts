@@ -10,3 +10,4 @@ export * from './support-ticket';
 export * from './us-states';
 export * from './parsed-resume';
 export * from './employer-upload';
+export * from './talent-pool';
