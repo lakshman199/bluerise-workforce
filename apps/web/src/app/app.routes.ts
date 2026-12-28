@@ -328,6 +328,99 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'employer/job-seekers',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/employer/job-seekers-page').then((m) => m.JobSeekersPage),
+    resolve: { seo: seoResolver },
+    data: {
+      seo: {
+        title: 'BlueRise resumes',
+        description: 'Resumes job seekers saved with the BlueRise resume builder.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/job-seekers/:id',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-resume-page').then((m) => m.AdminResumePage),
+    resolve: { seo: seoResolver },
+    data: {
+      audience: 'employer',
+      seo: {
+        title: 'Resume',
+        description: 'One job seeker’s BlueRise resume.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/talent-pool',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/talent-pool/talent-pool-page').then((m) => m.TalentPoolPage),
+    resolve: { seo: seoResolver },
+    data: {
+      audience: 'employer',
+      seo: {
+        title: 'Talent pool',
+        description: 'People who joined the BlueRise talent pool.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'employer/talent-pool/:id',
+    canActivate: [employerGuard],
+    loadComponent: () =>
+      import('./features/talent-pool/talent-pool-entry-page').then(
+        (m) => m.TalentPoolEntryPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      audience: 'employer',
+      seo: {
+        title: 'Talent pool',
+        description: 'One person in the BlueRise talent pool.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'admin/talent-pool',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/talent-pool/talent-pool-page').then((m) => m.TalentPoolPage),
+    resolve: { seo: seoResolver },
+    data: {
+      audience: 'admin',
+      seo: {
+        title: 'Talent pool (admin)',
+        description: 'BlueRise admin: talent pool sign-ups.',
+        noIndex: true,
+      },
+    },
+  },
+  {
+    path: 'admin/talent-pool/:id',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./features/talent-pool/talent-pool-entry-page').then(
+        (m) => m.TalentPoolEntryPage,
+      ),
+    resolve: { seo: seoResolver },
+    data: {
+      audience: 'admin',
+      seo: {
+        title: 'Talent pool (admin)',
+        description: 'BlueRise admin: one talent pool sign-up.',
+        noIndex: true,
+      },
+    },
+  },
+  {
     path: 'admin/uploads',
     canActivate: [adminGuard],
     loadComponent: () =>

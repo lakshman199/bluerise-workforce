@@ -4,6 +4,7 @@ import type { AdminCompany, AdminUploadSummary } from '@bluerise/shared-types';
 
 import { toApiError } from '../../core/api/api-error';
 import { AdminResumeService } from '../../core/api/admin-resume.service';
+import { AreaNav } from '../talent-pool/area-nav';
 import { formatDate } from './admin-links';
 
 const PAGE_SIZE = 25;
@@ -12,7 +13,7 @@ const PAGE_SIZE = 25;
 @Component({
   selector: 'br-admin-uploads-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, AreaNav],
   templateUrl: './admin-uploads-page.html',
   styleUrl: './admin-pages.scss',
 })

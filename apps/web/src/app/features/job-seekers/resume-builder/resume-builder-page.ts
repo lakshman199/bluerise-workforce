@@ -34,6 +34,7 @@ import {
   RESUME_LOADING,
   RESUME_LOAD_FAILED,
   RESUME_MEDIA_NOT_SAVED,
+  RESUME_SHARED_NOTE,
   RESUME_NOT_SAVED_YET,
   RESUME_PHOTO_LOAD_FAILED,
   RESUME_PHOTO_SAVE_FAILED,
@@ -127,6 +128,7 @@ export class ResumeBuilderPage {
   private readonly savedResumes = inject(SavedResumeService);
 
   protected readonly mediaNote = RESUME_MEDIA_NOT_SAVED;
+  protected readonly sharedNote = RESUME_SHARED_NOTE;
   protected readonly signedIn = this.auth.isSignedIn;
   protected readonly loginQuery = { returnUrl: RESUME_PATH };
   protected readonly sections = FORM_SECTIONS;

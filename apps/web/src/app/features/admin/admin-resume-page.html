@@ -1,7 +1,7 @@
 <section class="admin">
   <div class="br-container br-container--wide">
     <p class="admin__back">
-      <a routerLink="/admin/resumes">← All saved resumes</a>
+      <a [routerLink]="backLink">← {{ forEmployer ? 'BlueRise resumes' : 'All saved resumes' }}</a>
     </p>
 
     @if (loading()) {
@@ -11,7 +11,7 @@
     } @else if (resume(); as r) {
       <header class="admin__header admin__header--row">
         <div>
-          <p class="admin__eyebrow">Admin only</p>
+          <p class="admin__eyebrow">{{ forEmployer ? 'BlueRise resume' : 'Admin only' }}</p>
           <h1>{{ name() || 'No name given' }}</h1>
           <p class="admin__lead">Last saved {{ formatDate(updatedAt(), true) }}</p>
         </div>

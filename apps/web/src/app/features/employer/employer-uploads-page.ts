@@ -13,6 +13,7 @@ import { toApiError } from '../../core/api/api-error';
 import { EmployerUploadsService } from '../../core/api/employer-uploads.service';
 import { formatDate } from '../admin/admin-links';
 import { ResumeTextExtractor } from '../job-seekers/resume-builder/resume-text-extractor.service';
+import { AreaNav } from '../talent-pool/area-nav';
 
 const PAGE_SIZE = 25;
 /** How often a file is retried when the API says "too many requests". */
@@ -41,7 +42,7 @@ export const pause = {
 @Component({
   selector: 'br-employer-uploads-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, AreaNav],
   templateUrl: './employer-uploads-page.html',
   styleUrls: ['../admin/admin-pages.scss', './employer-uploads-page.scss'],
 })

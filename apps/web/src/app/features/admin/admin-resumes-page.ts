@@ -23,6 +23,7 @@ import {
 import { toApiError } from '../../core/api/api-error';
 import { AdminResumeService } from '../../core/api/admin-resume.service';
 import { JOB_CATEGORY_GROUPS } from '../job-seekers/resume-builder/resume-builder-data';
+import { AreaNav } from '../talent-pool/area-nav';
 import { formatDate, safeVideoLink } from './admin-links';
 import { CountryMap } from './country-map';
 import { UsStateMap } from './us-state-map';
@@ -53,7 +54,7 @@ function placeLabel(country: string, state: string, city: string): string {
 @Component({
   selector: 'br-admin-resumes-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CountryMap, UsStateMap, WorldGlobe],
+  imports: [RouterLink, AreaNav, CountryMap, UsStateMap, WorldGlobe],
   templateUrl: './admin-resumes-page.html',
   styleUrl: './admin-pages.scss',
 })
