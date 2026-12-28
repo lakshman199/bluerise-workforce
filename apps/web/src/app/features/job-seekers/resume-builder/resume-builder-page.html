@@ -9,16 +9,43 @@
         </p>
       </nav>
       <h1 class="builder__title">Resume Builder</h1>
-      <p class="builder__note" role="status" [class.builder__note--error]="saveError()">
-        {{ saveStatus() }}
-        @if (signedIn() && savedAt() && saveState() === 'idle') {
-          <button type="button" class="builder__delete-saved" (click)="deleteSaved()">
-            Delete saved resume
-          </button>
-        }
+      <!-- Errors and one-off news only; where saving stands is the badge by Save resume. -->
+      <p
+        class="builder__note"
+        role="status"
+        [class.builder__note--error]="saveError()"
+        [class.builder__note--empty]="!saveMessage()"
+      >
+        {{ saveMessage() }}
       </p>
-      <p class="builder__note">{{ mediaNote }}</p>
-      <p class="builder__note builder__note--shared">{{ sharedNote }}</p>
+      <div class="builder__shared">
+        <svg
+          class="builder__shared-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>{{ sharedNote }}</span>
+        <button
+          type="button"
+          class="builder__shared-more"
+          aria-controls="rb-shared-details"
+          [attr.aria-expanded]="sharedOpen()"
+          (click)="sharedOpen.set(!sharedOpen())"
+        >
+          {{ sharedOpen() ? 'Show less' : 'Learn more' }}
+        </button>
+      </div>
+      <p id="rb-shared-details" class="builder__note" [hidden]="!sharedOpen()">
+        {{ sharedDetails }}
+      </p>
     </div>
     <div class="builder__actions">
       @if (signedIn()) {
@@ -30,6 +57,11 @@
         >
           {{ saveState() === 'saving' ? 'Saving…' : 'Save resume' }}
         </button>
+        @if (status(); as s) {
+          <span class="builder__status" [attr.data-state]="s.kind" role="status">
+            {{ s.label }}
+          </span>
+        }
       } @else {
         <a
           class="br-button br-button--primary br-button--sm"
@@ -64,6 +96,12 @@
       >
         {{ previewOnly() ? 'Back to editor' : 'Preview Mode' }}
       </button>
+      <!-- Rare and destructive, so last and link-styled, away from Save. -->
+      @if (signedIn() && savedAt() && saveState() === 'idle') {
+        <button type="button" class="builder__delete-saved" (click)="deleteSaved()">
+          Delete saved resume
+        </button>
+      }
     </div>
   </header>
 
@@ -582,6 +620,9 @@
                         >
                           {{ videoNote() || 'MP4 or MOV, about 90 seconds, up to 100 MB' }}
                         </p>
+                        @if (videoUrl()) {
+                          <p class="builder__file-note">{{ mediaNote }}</p>
+                        }
                         <div class="br-field">
                           <label class="br-label" for="rb-video-link">Or paste a link</label>
                           <input

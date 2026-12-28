@@ -780,13 +780,14 @@ describe('ResumeBuilderPage', () => {
   describe('saving', () => {
     const status = () =>
       root.querySelector('.builder__note[role="status"]')?.textContent?.trim() ?? '';
+    const badge = () => root.querySelector('.builder__status')?.textContent?.trim() ?? '';
     const link = (label: string) =>
       [...root.querySelectorAll<HTMLAnchorElement>('a')].find(
         (a) => a.textContent?.trim() === label,
       );
 
     it('asks a signed-out visitor to log in, and keeps their typing for afterwards', async () => {
-      expect(status()).toContain('Log in to save');
+      expect(badge()).toBe('');
       const login = link('Log in to save')!;
       expect(login.getAttribute('href')).toBe(
         '/log-in?returnUrl=%2Fjob-seekers%2Fresume-builder',
@@ -817,8 +818,7 @@ describe('ResumeBuilderPage', () => {
 
       expect(savedResumes.load).toHaveBeenCalledTimes(1);
       expect(root.querySelector<HTMLInputElement>('#rb-first')?.value).toBe('Maria');
-      expect(status()).toContain('Saved');
-      expect(status()).not.toContain('unsaved');
+      expect(badge()).toMatch(/^Saved · /);
       await openSection('Job Preferences');
       expect(root.querySelector<HTMLInputElement>('#rb-category-other')?.value).toBe(
         'My own category',
@@ -850,7 +850,7 @@ describe('ResumeBuilderPage', () => {
 
     it('saves, then notices new changes', async () => {
       await setUp(true);
-      expect(status()).toContain('Not saved yet');
+      expect(badge()).toBe('Not saved');
 
       await click('Fill sample');
       await click('Save resume');
@@ -858,10 +858,13 @@ describe('ResumeBuilderPage', () => {
       expect(savedResumes.save).toHaveBeenCalledWith(
         expect.objectContaining({ first: 'Daniel' }),
       );
-      expect(status()).toMatch(/^Saved /);
+      expect(badge()).toMatch(/^Saved · /);
+      expect(root.querySelector('.builder__status')?.getAttribute('data-state')).toBe(
+        'saved',
+      );
 
       await type('#rb-first', 'Dan');
-      expect(status()).toContain('You have unsaved changes.');
+      expect(badge()).toBe('Unsaved changes');
     });
 
     it('says so when saving fails', async () => {
@@ -908,7 +911,7 @@ describe('ResumeBuilderPage', () => {
         fixture.detectChanges();
         expect(photoImg()?.src).toMatch(/^data:image\/jpeg;base64,/);
       });
-      expect(status()).not.toContain('unsaved');
+      expect(badge()).toMatch(/^Saved · /);
 
       await click('Save resume');
       await fixture.whenStable();
@@ -947,10 +950,25 @@ describe('ResumeBuilderPage', () => {
       });
       await openSection('Digital Profile');
       await click('Remove photo');
-      expect(status()).toContain('You have unsaved changes.');
+      expect(badge()).toBe('Unsaved changes');
 
       await click('Save resume');
       await vi.waitFor(() => expect(savedResumes.removePhoto).toHaveBeenCalledTimes(1));
+    });
+
+    it('tells everyone employers can see saved resumes, with details on request', async () => {
+      const more = button('Learn more')!;
+      const details = root.querySelector<HTMLElement>('#rb-shared-details')!;
+      expect(root.querySelector('.builder__shared')?.textContent).toContain(
+        'Employers on BlueRise can see your saved resume.',
+      );
+      expect(more.getAttribute('aria-expanded')).toBe('false');
+      expect(details.hidden).toBe(true);
+
+      await click('Learn more');
+      expect(button('Show less')?.getAttribute('aria-expanded')).toBe('true');
+      expect(details.hidden).toBe(false);
+      expect(details.textContent).toContain('Delete your saved resume');
     });
 
     it('says so when the photo cannot be saved', async () => {
