@@ -31,16 +31,17 @@ import {
   RESUME_DELETE_FAILED,
   RESUME_DRAFT_BACK,
   resumeFromEmployerNotice,
-  RESUME_LOADING,
   RESUME_LOAD_FAILED,
   RESUME_MEDIA_NOT_SAVED,
+  RESUME_SHARED_DETAILS,
   RESUME_SHARED_NOTE,
+  RESUME_STATUS_LOADING,
+  resumeSavedStatus,
   RESUME_NOT_SAVED_YET,
   RESUME_PHOTO_LOAD_FAILED,
   RESUME_PHOTO_SAVE_FAILED,
   RESUME_SAVED_PHOTO_NOTE,
   RESUME_SAVE_FAILED,
-  RESUME_SIGNED_OUT_NOTE,
   RESUME_UNSAVED_CHANGES,
 } from './resume-builder-content';
 import {
@@ -129,6 +130,9 @@ export class ResumeBuilderPage {
 
   protected readonly mediaNote = RESUME_MEDIA_NOT_SAVED;
   protected readonly sharedNote = RESUME_SHARED_NOTE;
+  protected readonly sharedDetails = RESUME_SHARED_DETAILS;
+  /** Whether "Learn more" about who sees the saved resume is open. */
+  protected readonly sharedOpen = signal(false);
   protected readonly signedIn = this.auth.isSignedIn;
   protected readonly loginQuery = { returnUrl: RESUME_PATH };
   protected readonly sections = FORM_SECTIONS;
@@ -248,15 +252,19 @@ export class ResumeBuilderPage {
       this.savedPhoto() !== this.photo(),
   );
 
-  /** The line under the title: an error or news first, otherwise where saving stands. */
-  protected readonly saveStatus = computed(() => {
-    if (this.saveState() === 'loading') return RESUME_LOADING;
-    if (this.saveMessage()) return this.saveMessage();
-    if (!this.signedIn()) return RESUME_SIGNED_OUT_NOTE;
-    if (!this.savedAt()) return RESUME_NOT_SAVED_YET;
+  /** The badge next to Save resume: where saving stands (logged in only). */
+  protected readonly status = computed<{
+    kind: 'loading' | 'unsaved' | 'saved';
+    label: string;
+  } | null>(() => {
+    if (!this.signedIn()) return null;
+    if (this.saveState() === 'loading') {
+      return { kind: 'loading', label: RESUME_STATUS_LOADING };
+    }
+    if (!this.savedAt()) return { kind: 'unsaved', label: RESUME_NOT_SAVED_YET };
     return this.unsaved()
-      ? RESUME_UNSAVED_CHANGES
-      : `Saved ${formatTime(this.savedAt())}.`;
+      ? { kind: 'unsaved', label: RESUME_UNSAVED_CHANGES }
+      : { kind: 'saved', label: resumeSavedStatus(formatTime(this.savedAt())) };
   });
 
   private nextId = 100;

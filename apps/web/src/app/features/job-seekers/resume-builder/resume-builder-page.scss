@@ -52,6 +52,63 @@ $stack-below: 1100px;
   color: var(--br-danger);
 }
 
+// Kept in the page (so news is read out) but takes no room while empty.
+.builder__note--empty {
+  margin: 0;
+}
+
+.builder__shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--br-space-1) var(--br-space-2);
+  margin-top: var(--br-space-2);
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+}
+
+.builder__shared-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.builder__shared-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--br-color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// Where saving stands, next to Save resume: a dot and a short word.
+.builder__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--br-text-sm);
+  color: var(--br-color-text-muted);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-state='saved'] {
+    color: var(--br-success);
+  }
+
+  &[data-state='unsaved'] {
+    color: var(--br-warning);
+  }
+}
+
 // Looks like a link: deleting is rare and should not compete with Save.
 .builder__delete-saved {
   margin-left: var(--br-space-2);
@@ -72,6 +129,7 @@ $stack-below: 1100px;
 .builder__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--br-space-2);
 }
 
